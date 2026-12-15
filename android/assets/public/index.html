@@ -1384,7 +1384,6 @@
 
     // 只处理 App 自己认不出的写法：\[ \] / \( \) 以及被 markdown 吃掉反斜杠后剩下的 [ ] / ( )。
     // $…$ 与 $$…$$ 由 App 内置的 katex 处理，这里不抢，免得把「$100 到 $200」当成公式。
-    var RX = /\\\[([\s\S]{1,2000}?)\\\]|\\\(([\s\S]{1,1200}?)\\\)|\[\s*([^\[\]]{1,800}?)\s*\]|\(\s*([^()]{1,600}?)\s*\)/g;
 
     var CACHE = new Map();
     function render(s, display) {
@@ -1410,33 +1409,59 @@
       return /\\[a-zA-Z]|[_^]|[=<>]|[+\-*/]/.test(t);
     }
 
+    function findMathEnd(text, start, close, bareClose) {
+      var stack = bareClose ? [bareClose] : null;
+      for (var i = start; i < text.length; i++) {
+        if (!stack && text.slice(i, i + close.length) === close) return i;
+        var ch = text[i];
+        if (ch === '\\') { i++; continue; }
+        if (!stack) continue;
+        if (ch === '(') stack.push(')');
+        else if (ch === '[') stack.push(']');
+        else if (ch === '{') stack.push('}');
+        else if (stack.length && ch === stack[stack.length - 1]) {
+          stack.pop();
+          if (stack.length === 0) return i;
+        }
+      }
+      return -1;
+    }
+
+    function isEscaped(text, at) {
+      var slashes = 0;
+      for (var i = at - 1; i >= 0 && text[i] === '\\'; i--) slashes++;
+      return slashes % 2 === 1;
+    }
+
     // 把一段文字切成 [普通文字 | 公式] 片段，写入 frag
     function fillText(text, frag, acc) {
-      var last = 0, m;
-      RX.lastIndex = 0;
-      while ((m = RX.exec(text))) {
-        var raw = m[0];
-        var body = null, disp = false;
-        if (m[1] != null) { body = m[1]; disp = true; }
-        else if (m[2] != null) { body = m[2]; disp = false; }
-        else if (m[3] != null) { // [ ... ] 兜底（markdown 吃掉了 \[ ）
-          body = m[3]; disp = true;
-          if (!looksTex(body)) { RX.lastIndex = m.index + 1; continue; }
-        } else if (m[4] != null) { // ( ... ) 兜底
-          body = m[4]; disp = false;
-          if (!looksTex(body)) { RX.lastIndex = m.index + 1; continue; }
-        } else continue;
+      var last = 0, i = 0;
+      while (i < text.length) {
+        var open = text.slice(i, i + 2), bodyStart, close, disp, bareClose = null;
+        if (open === '\\[' && !isEscaped(text, i)) { bodyStart = i + 2; close = '\\]'; disp = true; }
+        else if (open === '\\(' && !isEscaped(text, i)) { bodyStart = i + 2; close = '\\)'; disp = false; }
+        else if (text[i] === '[') { bodyStart = i + 1; close = ']'; disp = true; bareClose = ']'; }
+        else if (text[i] === '(') { bodyStart = i + 1; close = ')'; disp = false; bareClose = ')'; }
+        else { i++; continue; }
 
+        var end = findMathEnd(text, bodyStart, close, bareClose);
+        if (end < 0 || end - bodyStart < 1) { i++; continue; }
+        var body = text.slice(bodyStart, end);
+        if (bareClose) {
+          body = body.trim();
+          if (!looksTex(body)) { i++; continue; }
+        }
         var html = disp ? texBlock(body) : tex(body);
-        if (!html) { RX.lastIndex = m.index + 1; continue; }
+        if (!html) { i++; continue; }
 
-        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        if (i > last) frag.appendChild(document.createTextNode(text.slice(last, i)));
         var span = document.createElement('span');
         span.className = disp ? 'ds-katex ds-katex-block' : 'ds-katex';
         span.innerHTML = html;
         frag.appendChild(span);
         if (acc) acc.n++;
-        last = m.index + raw.length;
+        i = end + close.length;
+        last = i;
       }
       if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
     }
@@ -1453,6 +1478,8 @@
             frag.appendChild(c.cloneNode(true));
             continue;
           }
+          // 行内代码是代码示例，不应被识别成公式。
+          if (c.tagName === 'CODE') { frag.appendChild(c.cloneNode(true)); continue; }
           var clone = c.cloneNode(false);
           fillChildren(c, clone, acc);
           frag.appendChild(clone);
@@ -1492,7 +1519,8 @@
       if (el.closest('pre')) return;
       if (el.hasAttribute('data-ds-raw')) return;
       var st = el.__dsMath;
-      if (!st && el.querySelector('pre, code, div, table, ul, ol, img, svg, p, .katex, .ds-svgv, .ds-math-view')) return;
+      // 代码和 KaTeX 只跳过各自的节点，不跳过同段的其他公式。
+      if (!st && el.querySelector('pre, div, table, ul, ol, img, svg, p, .ds-svgv, .ds-math-view')) return;
       if (st && (!st.holder || !st.holder.isConnected || !st.view || !st.view.isConnected)) {
         delete el.__dsMath;
         st = null;
@@ -1502,12 +1530,12 @@
       if (!/[\\^_=]/.test(src)) { if (st) teardown(el); return; }
       if (st && st.src === src) return;
       if (!window.katex) return;
-      if (!st) st = build(el);
-      if (!st) return;
       var frag = document.createDocumentFragment();
       var acc = { n: 0 };
-      fillChildren(st.holder, frag, acc);
+      fillChildren(st ? st.holder : el, frag, acc);
       if (!acc.n) { teardown(el); return; }
+      if (!st) st = build(el);
+      if (!st) return;
       st.view.innerHTML = '';
       st.view.appendChild(frag);
       st.src = src;
