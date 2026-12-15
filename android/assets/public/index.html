@@ -18,6 +18,9 @@
     #boot.done { opacity: 0; pointer-events: none; }
     #boot-cvs { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1), opacity 150ms cubic-bezier(0.32, 0.72, 0, 1); }
     #boot-logo { position: relative; width: 112px; height: 112px; opacity: 0; }
+    /* 粒子鲸鱼出现期间，首页静态鲸鱼一律隐藏；挂在根节点上，React 重渲染
+       换掉 SVG 节点也不会丢。 */
+    .boot-whale-pending .welcome-logo { visibility: hidden !important; }
     #boot-logo circle { transform-box: fill-box; transform-origin: center; }
     /* 等 App 排版时的「呼吸」交给合成器：主线程被首次提交占住（真机 200-500ms）
        时 CSS opacity 动画照常出帧，而 canvas 逐帧运动会被冻住——这就是
@@ -365,6 +368,9 @@
     function removeBoot() {
       boot.parentNode && boot.parentNode.removeChild(boot);
       if (styleEl) styleEl.parentNode && styleEl.parentNode.removeChild(styleEl);
+      var welcomeMark = document.querySelector('.welcome-logo svg');
+      if (welcomeMark) welcomeMark.style.visibility = '';
+      root.classList.remove('boot-whale-pending');
     }
      function teardown() {
        if (removed) return;
@@ -377,8 +383,9 @@
          clearTimeout(watchdogTimer);
          watchdogTimer = 0;
        }
-       if (variant) root.classList.remove('boot-shared-pending');
-       // 减少动效：不做整屏淡出，直接呈现最终界面。
+      if (variant) root.classList.remove('boot-shared-pending');
+      root.classList.remove('boot-whale-pending');
+      // 减少动效：不做整屏淡出，直接呈现最终界面。
        if (variant && reduce) { removeBoot(); return; }
        boot.classList.add('done');
        setTimeout(removeBoot, 280);
@@ -753,8 +760,13 @@
         gather.idle = true;
         setBreathe(true);
       }
-      ctx.fillStyle = BG;
-      ctx.fillRect(0, 0, W, H);
+      if (GATHER_IN) {
+        // 聚拢阶段只画粒子，不把底色烘焙进画布；文字可先透出，粒子仍能继续落位。
+        ctx.clearRect(0, 0, W, H);
+      } else {
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, W, H);
+      }
       if (GATHER_IN) { drawGather(); return; }
       var cols = RIPPLE_COLS;
       var cell = W / cols;
@@ -828,9 +840,9 @@
     // 只移除 boot-shared-pending 会让 CSS 的 rise-in 重新从 opacity:0 播一遍，
     // 用户会看到文字「先出来、又消失、再出来」——这也是之前判定突兀的来源之一。
     // 揭幕时不再「瞬间就位」：先冻回最终状态（防止 rise-in 重播），
-    // 再用 WAAPI 依次浮现——鲸鱼处只淡入（粒子刚落在那儿，位移会穿帮），
-    // 文字做上浮 + 模糊消散，延迟 110/200/280ms 跟上。
-    function settleWelcome() {
+    // 欢迎文字在粒子仍聚拢时先入场；粒子动画结束的那一帧再统一换成页面静态鲸鱼，
+    // 两者不重叠显示，避免粒子鲸鱼快落位时又冒出一只鲸鱼。
+    function settleWelcome(includeLogo) {
       var els = document.querySelectorAll('.welcome > *');
       if (!els.length) return;
       for (var i = 0; i < els.length; i++) {
@@ -843,7 +855,8 @@
       for (var j = 0; j < els.length; j++) {
         var el = els[j];
         var isLogo = el.classList && el.classList.contains('welcome-logo');
-        var delay = isLogo ? 0 : (110 + (j - 1) * 90);
+        if (isLogo && includeLogo === false) continue;
+        var delay = isLogo ? 0 : ((j - 1) * 30);
         var frames = isLogo
           ? [{ opacity: 0 }, { opacity: 1 }]
           : [
@@ -853,7 +866,7 @@
             ];
         try {
           var anim = el.animate(frames, {
-            duration: isLogo ? 240 : 620,
+            duration: isLogo ? 240 : 360,
             delay: delay,
             easing: ease,
             fill: 'both'
@@ -898,14 +911,14 @@
       }
       run('.topbar',
         [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: 460, delay: 40, easing: ease, fill: 'both' });
+        { duration: 320, delay: 0, easing: ease, fill: 'both' });
       run('.chat-input-container',
         [
           { opacity: 0, transform: 'translateY(20px)' },
           { opacity: 1, offset: 0.6 },
           { opacity: 1, transform: 'translateY(0)' }
         ],
-        { duration: 620, delay: 150, easing: ease, fill: 'both' });
+        { duration: 360, delay: 20, easing: ease, fill: 'both' });
       // 欢迎区本来就嵌在 .messages-container 里，两层同时淡入会叠成「更慢更淡」，
       // 所以有欢迎区时只让里面的元素自己动，没有时才整块列表淡入。
       if (!document.querySelector('.welcome')) {
@@ -914,14 +927,14 @@
             { opacity: 0, transform: 'translateY(10px)' },
             { opacity: 1, transform: 'translateY(0)' }
           ],
-          { duration: 520, delay: 90, easing: ease, fill: 'both' });
+          { duration: 340, delay: 0, easing: ease, fill: 'both' });
       }
     }
     // 自动化测试入口：直接驱动揭幕那一整段（壳子 + 欢迎区文字）
     window.__dsSettleWelcome = function () { settleWelcome(); revealChrome(); };
 
-    // 激进版：粒子聚拢到首页鲸鱼的真实位置，落位后交叉淡出启动幕。
-    // 没有第二段飞行，所以不会出现「飞到一半 App 已经透出来」的错位。
+    // 激进版：粒子聚拢到首页鲸鱼的真实位置；文字提前揭开，粒子落定后一次性切换静态鲸鱼。
+    // 没有第二段飞行，也不会同时显示粒子鲸鱼和页面鲸鱼。
     function gatherReveal() {
       var target = document.querySelector('.welcome-logo svg');
       if (reduce) { teardown(); return; }
@@ -933,21 +946,48 @@
         target = null;
       } else {
         target.style.visibility = 'hidden';
+        root.classList.add('boot-whale-pending');
       }
       if (logoEl) logoEl.style.opacity = '0';   // 只留粒子，避免两个鲸鱼
       startGather(to);
       var land = GATHER_DUR + 40;
+      var overlapStarted = false;
       window.__launchHandoff = {
         variant: variant,
         to: { x: to.left, y: to.top, size: to.width },
         duration: GATHER_DUR,
+        startedAt: performance.now(),
       };
+      if (target) {
+        // 开始揭开欢迎内容时粒子仍在飞行：标题/说明/输入框与鲸鱼落位重叠，
+        // 粒子画布保持透明背景，只作为前景动效，不再挡住已开始的入场动画。
+        setTimeout(function () {
+          overlapStarted = true;
+          window.__launchHandoff.textStartedAt = performance.now();
+          boot.style.background = 'transparent';
+          boot.style.pointerEvents = 'none';
+          root.classList.remove('boot-shared-pending');
+          settleWelcome(false);
+          revealChrome();
+        }, Math.round(GATHER_DUR * 0.42));
+      }
       setTimeout(function () {
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
-        // 落位这一刻粒子与首页鲸鱼完全重合，先把鲸鱼换回静态、把首页各元素就位，
-        // 再让整块启动幕淡出——淡出过程中露出的是一个已经完整的页面，
-        // 不会出现「页面先空一下、文字再飞进来」的两段感。
-        if (target) target.style.visibility = '';
+        if (overlapStarted) {
+          if (cvs) {
+            cvs.style.transition = 'none';
+            cvs.style.opacity = '0';
+            cvs.style.visibility = 'hidden';
+          }
+          if (target) {
+            target.style.visibility = '';
+            var holder = target.closest('.welcome-logo');
+            if (holder) holder.style.opacity = '1';
+          }
+          removeBoot();
+          return;
+        }
+        // 无欢迎页时维持原来的收尾方式。
         settleWelcome();
         revealChrome();
         root.classList.remove('boot-shared-pending');
@@ -984,6 +1024,7 @@
       // 停掉首页自己的独立入场，避免它躲在启动幕后提前播完。
       children.forEach(function (el) { el.style.animation = 'none'; });
       target.style.visibility = 'hidden';
+      root.classList.add('boot-whale-pending');
 
       logo.style.position = 'fixed';
       logo.style.left = from.left + 'px';
