@@ -1402,11 +1402,12 @@
     function tex(s) { return render(s, false); }
     function texBlock(s) { return render(s, true); }
 
-    // 裸括号只有当内容明显是公式时才处理，免得把「(见下)」「[2024-01-01]」当成公式
+    // 裸括号只有当内容带明确的 TeX 信号（命令、上下标）时才处理，
+    // 免得把「(and/or)」「(A/B)」「[node-js]」这类正文当成公式。
     function looksTex(t) {
       if (/[\u4e00-\u9fff]/.test(t)) return false;      // 有中文的括号是正文
       if (!/[A-Za-z\\]/.test(t)) return false;          // 纯数字/日期不是公式
-      return /\\[a-zA-Z]|[_^]|[=<>]|[+\-*/]/.test(t);
+      return /\\[a-zA-Z]|[_^]/.test(t);
     }
 
     function findMathEnd(text, start, close, bareClose) {
@@ -1727,7 +1728,7 @@
         });
         return btn;
       }
-      // 每帧把胶囊钉在输入卡片上沿上方 12px：键盘、窗口、布局怎么变都跟着
+      // 每帧把胶囊钉在输入卡片上沿上方 24px，避免贴住输入区边缘。
       var lastKey = '';
       function anchorBtn() {
         if (!btn) return;
@@ -1742,7 +1743,7 @@
         var key = Math.round(hr.bottom - r.top) + '/' + Math.round(hr.right - r.right);
         if (key === lastKey) return;   // 位置没变就别每帧写样式
         lastKey = key;
-        btn.style.bottom = Math.round(hr.bottom - r.top + 12) + 'px';
+        btn.style.bottom = Math.round(hr.bottom - r.top + 24) + 'px';
         btn.style.right = Math.max(0, Math.round(hr.right - r.right)) + 'px';
       }
       function loopAnchor() {
@@ -3423,8 +3424,12 @@
           });
           t.appendChild(tbody); wrapT.appendChild(t);
           var nm = sh.name || ('工作表 ' + (si + 1));
-          foot.innerHTML = '<span>' + nm + ' · ' + sh.rows.length + ' 行 × ' + head.length + ' 列</span>' +
-            '<span>' + (sh.rows.length > MAXROWS + 1 ? '仅预览前 ' + MAXROWS + ' 行' : '左右滑动查看全部列') + '</span>';
+          foot.textContent = '';
+          var f1 = document.createElement('span');
+          f1.textContent = nm + ' · ' + sh.rows.length + ' 行 × ' + head.length + ' 列';
+          var f2 = document.createElement('span');
+          f2.textContent = sh.rows.length > MAXROWS + 1 ? '仅预览前 ' + MAXROWS + ' 行' : '左右滑动查看全部列';
+          foot.appendChild(f1); foot.appendChild(f2);
         }
         if (tabs) list.forEach(function (sh, i) {
           var b = document.createElement('button');
@@ -3478,7 +3483,11 @@
               body.scrollTop = 0;
               resolve(null);
             }).catch(function (e) {
-              body.innerHTML = '<div class="ds-fe-empty">预览失败：' + (e && e.message ? e.message : e) + '</div>';
+              body.textContent = '';
+              var errBox = document.createElement('div');
+              errBox.className = 'ds-fe-empty';
+              errBox.textContent = '预览失败：' + (e && e.message ? e.message : String(e));
+              body.appendChild(errBox);
               reject(e);
             });
           }, 40);
@@ -4106,22 +4115,67 @@
     function byId(id) { var a = convs(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
     function activeConvId() { var s = S(); return s ? s.getState().activeId : null; }
 
-    /* ---------- 分支数据（覆盖层，存本机） ---------- */
-    function loadData(id) { try { return JSON.parse(localStorage.getItem(KEY + id) || 'null'); } catch (e) { return null; } }
+    /* ---------- 分支数据（覆盖层，存本机；内存为唯一权威，落盘防抖） ---------- */
+    var mem = {}, saveTs = {};
+    function loadData(id) {
+      if (mem[id]) return mem[id];
+      try {
+        var d = JSON.parse(localStorage.getItem(KEY + id) || 'null');
+        if (d) mem[id] = d;
+        return d;
+      } catch (e) { return null; }
+    }
     function putNow(id, d) {
+      clearTimeout(saveTs[id]); delete saveTs[id];
+      mem[id] = d;
       try { localStorage.setItem(KEY + id, JSON.stringify(d)); }
       catch (e) { if (!window.__dsBrQuota) { window.__dsBrQuota = 1; console.warn('[branch] 本机存储已满，分支未能保存'); } }
     }
-    var saveT = null;
-    function put(id, d) { clearTimeout(saveT); saveT = setTimeout(function () { putNow(id, d); }, 220); }
+    function put(id, d) {
+      mem[id] = d;
+      clearTimeout(saveTs[id]);
+      saveTs[id] = setTimeout(function () {
+        delete saveTs[id];
+        if (mem[id]) putNow(id, mem[id]);
+      }, 220);
+    }
+    /* 会话被删除/清除/覆盖导入后，分支覆盖层也要跟着清掉，免得正文残留或被重新套上 */
+    function syncCleanup() {
+      var ids = {}, list = convs();
+      for (var i = 0; i < list.length; i++) ids[list[i].id] = 1;
+      var keys = [];
+      try { for (var j = 0; j < localStorage.length; j++) { var k = localStorage.key(j); if (k && k.indexOf(KEY) === 0) keys.push(k); } } catch (e) { }
+      keys.forEach(function (k) {
+        var id = k.slice(KEY.length);
+        if (!ids[id]) {
+          try { localStorage.removeItem(k); } catch (e) { }
+          delete mem[id]; clearTimeout(saveTs[id]); delete saveTs[id];
+        }
+      });
+      Object.keys(mem).forEach(function (id) {
+        if (!ids[id]) { delete mem[id]; clearTimeout(saveTs[id]); delete saveTs[id]; }
+      });
+    }
+    window.__dsBranchSync = function () {
+      Object.keys(mem).forEach(function (k) { delete mem[k]; });
+      Object.keys(saveTs).forEach(function (k) { clearTimeout(saveTs[k]); delete saveTs[k]; });
+      syncCleanup();
+      if (el && el.classList.contains('on')) render();
+    };
 
     function dataOf(id) {
       var c = byId(id); if (!c) return null;
       var d = loadData(id);
-      if (!d || !d.branches || !d.branches[d.active]) {
-        d = { branches: { b0: { id: 'b0', name: '主线', msgs: (c.messages || []).slice() } }, active: 'b0' };
-        putNow(id, d);
+      if (d && d.branches) {
+        var ks = Object.keys(d.branches);
+        if (ks.length) {
+          if (!d.branches[d.active]) d.active = ks[0];
+          if (!Array.isArray(d.branches[d.active].msgs)) d.branches[d.active].msgs = [];
+          return d;
+        }
       }
+      d = { branches: { b0: { id: 'b0', name: '主线', msgs: (c.messages || []).slice() } }, active: 'b0' };
+      putNow(id, d);
       return d;
     }
     var syncing = false;
@@ -4162,6 +4216,7 @@
       });
     }
     function switchBranch(convId, bid) {
+      if ((S().getState().streamingIds || {})[convId]) return false;
       var c = byId(convId), d = dataOf(convId);
       if (!c || !d || !d.branches[bid]) return false;
       d.branches[d.active].msgs = (c.messages || []).slice();
@@ -4223,6 +4278,7 @@
 
     function forkAt(rid) {
       var convId = activeConvId(); if (!convId) return null;
+      if ((S().getState().streamingIds || {})[convId]) return null;
       var d = dataOf(convId); if (!d) return null;
       var hit = branchOfRound(d, rid); if (!hit) return null;
       var arr = d.branches[hit.bid].msgs;
@@ -4307,7 +4363,7 @@
       p.querySelector('[data-act="go"]').addEventListener('click', function () {
         var rid = ui.sel; if (!rid) return;
         var convId = activeConvId(), d = dataOf(convId), hit = d && branchOfRound(d, rid);
-        if (hit) switchBranch(convId, hit.bid);
+        if (hit && !switchBranch(convId, hit.bid)) { flash('正在生成中，先停止再切换分支'); return; }
         close();
         setTimeout(function () { toastOut('已切到这一轮所在的分支'); }, 260);
       });
@@ -4330,7 +4386,14 @@
         var convId = activeConvId(), d0 = dataOf(convId);
         var hit = d0 && branchOfRound(d0, rid);
         if (!hit) { flash('这一轮不在当前会话里'); return; }
-        var r = delBranch(hit.bid);
+        var targetBid = hit.bid, curB = d0.branches[d0.active];
+        if (curB && d0.active !== hit.bid) {
+          var crs = roundsOf(curB.msgs || []);
+          for (var ci = 0; ci < crs.length; ci++) {
+            if (roundId(crs[ci]) === rid) { targetBid = d0.active; break; }
+          }
+        }
+        var r = delBranch(targetBid);
         if (r === 'last') { flash('至少要留一条分支'); return; }
         closeSheet();
         render();
@@ -4339,6 +4402,8 @@
 
       p.querySelector('[data-act="fork"]').addEventListener('click', function () {
         var rid = ui.sel; if (!rid) return;
+        var convId = activeConvId();
+        if (convId && (S().getState().streamingIds || {})[convId]) { flash('正在生成中，先停止再新建分支'); return; }
         if (!forkAt(rid)) { flash('这一轮不在当前会话里'); return; }
         close();
         setTimeout(function () { toastOut('已按这一轮新开分支，接着往下问就行'); }, 260);
@@ -4353,7 +4418,19 @@
       return p;
     }
 
-    function toastOut(msg) { try { window.__dsToast && window.__dsToast(msg); } catch (e) { } }
+    function toastOut(msg) {
+      try { if (window.__dsToast) { window.__dsToast(msg); return; } } catch (e) { }
+      var t = document.getElementById('ds-br-gtoast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'ds-br-gtoast';
+        t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(20,20,24,.9);color:#fff;padding:8px 14px;border-radius:999px;font-size:12.5px;z-index:99999;pointer-events:none;transition:opacity .2s;opacity:0;';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg; t.style.opacity = '1';
+      clearTimeout(t.__t);
+      t.__t = setTimeout(function () { t.style.opacity = '0'; }, 1800);
+    }
     function flash(msg) {
       var t = el && el.querySelector('.ds-br-toast');
       if (!t) return;
@@ -4819,9 +4896,11 @@
       if (window.__dsStore && !window.__dsBrSub) {
         window.__dsBrSub = true;
         window.__dsStore.subscribe(function () {
+          syncCleanup();
           syncBack();
           if (el && el.classList.contains('on')) render();
         });
+        syncCleanup();
       }
       var mo = new MutationObserver(function () {
         if (!document.querySelector('.ds-br-chip')) {
@@ -4843,7 +4922,7 @@
 
     // attachFloating 暴露出来，便于自动化测试与后续注入点复用（结构保证的唯一入口）
     window.__dsFloating = attachFloating;
-    window.__dsBranch = { open: open, close: close, render: render, forkAt: forkAt, dataOf: dataOf, roundsOf: roundsOf, floating: attachFloating };
+    window.__dsBranch = { open: open, close: close, render: render, forkAt: forkAt, dataOf: dataOf, roundsOf: roundsOf, floating: attachFloating, sync: window.__dsBranchSync };
   })();
   </script>
 

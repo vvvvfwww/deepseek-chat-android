@@ -17,15 +17,23 @@
 # instance fields
 .field final synthetic this$0:Lcom/dsh/deepseekchat/MainActivity;
 
+.field private final cancelledStreams:Ljava/util/concurrent/ConcurrentHashMap;
+
 
 # direct methods
 .method private constructor <init>(Lcom/dsh/deepseekchat/MainActivity;)V
-    .locals 0
+    .locals 1
 
     .line 432
     iput-object p1, p0, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->this$0:Lcom/dsh/deepseekchat/MainActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    new-instance v0, Ljava/util/concurrent/ConcurrentHashMap;
+
+    invoke-direct {v0}, Ljava/util/concurrent/ConcurrentHashMap;-><init>()V
+
+    iput-object v0, p0, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->cancelledStreams:Ljava/util/concurrent/ConcurrentHashMap;
 
     return-void
 .end method
@@ -35,6 +43,36 @@
 
     .line 432
     invoke-direct {p0, p1}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;-><init>(Lcom/dsh/deepseekchat/MainActivity;)V
+
+    return-void
+.end method
+
+.method private isCancelled(I)Z
+    .locals 2
+
+    iget-object v0, p0, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->cancelledStreams:Ljava/util/concurrent/ConcurrentHashMap;
+
+    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object p1
+
+    invoke-virtual {v0, p1}, Ljava/util/concurrent/ConcurrentHashMap;->containsKey(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method private clearCancelled(I)V
+    .locals 2
+
+    iget-object v0, p0, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->cancelledStreams:Ljava/util/concurrent/ConcurrentHashMap;
+
+    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object p1
+
+    invoke-virtual {v0, p1}, Ljava/util/concurrent/ConcurrentHashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 
     return-void
 .end method
@@ -105,11 +143,21 @@
 
 # virtual methods
 .method public abortChat(I)V
-    .locals 1
+    .locals 3
     .annotation runtime Landroid/webkit/JavascriptInterface;
     .end annotation
 
     .line 772
+    iget-object v0, p0, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->cancelledStreams:Ljava/util/concurrent/ConcurrentHashMap;
+
+    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v1
+
+    sget-object v2, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+
+    invoke-virtual {v0, v1, v2}, Ljava/util/concurrent/ConcurrentHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
     iget-object v0, p0, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->this$0:Lcom/dsh/deepseekchat/MainActivity;
 
     invoke-static {v0}, Lcom/dsh/deepseekchat/MainActivity;->access$1400(Lcom/dsh/deepseekchat/MainActivity;)Ljava/util/concurrent/ConcurrentHashMap;
@@ -445,6 +493,18 @@
 
     move/from16 v4, p4
 
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->isCancelled(I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_fix0
+
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->clearCancelled(I)V
+
+    return-void
+
+    :cond_fix0
+
     .line 643
     const-string v5, ", "
 
@@ -510,6 +570,18 @@
     invoke-virtual {v12}, Ljava/net/HttpURLConnection;->getResponseCode()I
 
     move-result v0
+
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->isCancelled(I)Z
+
+    move-result v8
+
+    if-eqz v8, :cond_fix1
+
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->clearCancelled(I)V
+
+    goto/16 :goto_6
+
+    :cond_fix1
 
     .line 658
     :cond_0
@@ -581,6 +653,18 @@
 
     .line 663
     :cond_2
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->isCancelled(I)Z
+
+    move-result v8
+
+    if-eqz v8, :cond_fix2
+
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->clearCancelled(I)V
+
+    goto/16 :goto_6
+
+    :cond_fix2
+
     iget-object v0, v1, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->this$0:Lcom/dsh/deepseekchat/MainActivity;
 
     invoke-static {v0}, Lcom/dsh/deepseekchat/MainActivity;->access$1400(Lcom/dsh/deepseekchat/MainActivity;)Ljava/util/concurrent/ConcurrentHashMap;
@@ -633,6 +717,8 @@
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     if-nez v8, :cond_3
+
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->clearCancelled(I)V
 
     if-eqz v12, :cond_a
 
@@ -727,6 +813,8 @@
 
     move-result-object v0
 
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->clearCancelled(I)V
+
     if-eqz v0, :cond_5
 
     .line 676
@@ -795,6 +883,8 @@
 
     invoke-virtual {v8, v9}, Ljava/util/concurrent/ConcurrentHashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->clearCancelled(I)V
+
     if-nez v11, :cond_7
 
     const/4 v8, 0x1
@@ -802,6 +892,15 @@
     if-ge v13, v8, :cond_7
 
     .line 684
+    invoke-direct {v1, v4}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->isCancelled(I)Z
+
+    move-result v8
+
+    if-nez v8, :cond_fix3
+
+    goto :cond_7
+
+    :cond_fix3
     invoke-direct {v1, v0}, Lcom/dsh/deepseekchat/MainActivity$DshBridge;->isConnAbort(Ljava/lang/Throwable;)Z
 
     move-result v8
