@@ -1,0 +1,32 @@
+# Generated output
+build/
+dist/
+node_modules/
+android/build/
+android/dist/
+android/original/
+__pycache__/
+*.pyc
+*.idsig
+*.log
+*.zip
+
+# Credentials, signing keys and local state
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+KEYS.txt
+local.properties
+key.properties
+signing.properties
+*diagnostics*
+*chat-backup*
+playwright-report/
+test-results/
+.DS_Store

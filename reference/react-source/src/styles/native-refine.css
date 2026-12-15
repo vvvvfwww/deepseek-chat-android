@@ -1,0 +1,164 @@
+/* Native Minimal v0 — Redesign · Preserve
+   Scope: shared rhythm, top bar, welcome, and conversation sidebar only.
+   Keep brand assets, color schemes, glass materials, component APIs and motion intact. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+/* Top bar: optical alignment and a full 44 px touch target. */
+.topbar-title {
+  padding: 0 var(--space-1);
+  text-align: left;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+.topbar > .icon-btn {
+  width: 44px;
+  height: 44px;
+}
+
+/* Welcome: centered hero with a strong title and explicit vertical rhythm. */
+.welcome {
+  align-items: center;
+  gap: 0;
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+.welcome .welcome-logo {
+  margin-bottom: var(--space-8);
+}
+.welcome > h1 {
+  max-width: 100%;
+  /* 中间这行字整体小一档（用户 m05526「中间背景的字变小点」，原 34/41） */
+  font-size: 27px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.welcome .welcome-sub {
+  max-width: 300px;
+  margin-top: var(--space-3);
+  font-size: 14px;
+  line-height: 23px;
+}
+.welcome .setup-btn {
+  min-height: 44px;
+  margin-top: var(--space-6);
+}
+
+/* Sidebar: consistent 16 px outer gutter, 44 px rows, quieter group labels. */
+.sider-header {
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+.sider-brand {
+  gap: 10px;
+  padding: var(--space-1) var(--space-1) var(--space-4);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.new-chat-btn {
+  height: 44px;
+  margin-top: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.sider-search-wrap {
+  min-height: 40px;
+  margin: var(--space-2) var(--space-4) var(--space-1);
+}
+.sider-search {
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.new-folder-row {
+  margin: var(--space-2) var(--space-3) var(--space-1);
+  padding: 0 var(--space-1);
+}
+.sider-list {
+  padding: var(--space-1) var(--space-3) var(--space-4);
+}
+.sider-group {
+  margin-bottom: var(--space-6);
+}
+.group-label {
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.sider-item {
+  min-height: 44px;
+  padding: 10px var(--space-3);
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 22px;
+}
+.sider-hit {
+  min-height: 44px;
+  padding: 10px var(--space-3);
+}
+.hit-title {
+  font-size: 14px;
+  line-height: 20px;
+}
+.hit-snippet {
+  font-size: 12px;
+  line-height: 18px;
+}
+.folder-row {
+  min-height: 40px;
+  font-size: 14px;
+}
+.sider-footer {
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+.sider-footer button {
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* Minimal style: visible gray/white planes and a decisive selected state.
+   These are solid monochrome surfaces, never decorative background artwork. */
+html[data-style='minimal'][data-theme='light'] .sider {
+  background: #f5f5f7;
+}
+html[data-style='minimal'][data-theme='dark'] .sider {
+  background: #161616;
+}
+html[data-style='minimal'][data-theme='light'] .sider-search-wrap {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+html[data-style='minimal'][data-theme='dark'] .sider-search-wrap {
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+html[data-style='minimal'][data-theme='light'] .sider-item.active {
+  background: #e5e5ea;
+  font-weight: 600;
+}
+html[data-style='minimal'][data-theme='dark'] .sider-item.active {
+  background: #2c2c2e;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .welcome {
+    padding: var(--space-8) var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* This layer introduces no animation; existing reduced-motion rules remain authoritative. */
+}

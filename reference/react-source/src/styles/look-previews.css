@@ -1,0 +1,186 @@
+/* Four opt-in, non-persisted appearance previews: ?look=paper|graphite|sage|clay.
+   Shared geometry and interaction stay intact; only surface, type color, border and emphasis change. */
+html[data-look][data-style] {
+  --bar-bg: var(--bg-base);
+  --card-bg: var(--bg-elevated);
+  --sep: var(--border-light);
+  --seg-track: var(--bg-sunken);
+  --seg-thumb: var(--bg-elevated);
+  --font-display: var(--font-ui);
+  --glass-alpha: 0;
+  --user-bubble: var(--bg-sunken);
+  --shadow-input: none;
+  --shadow-pop: 0 12px 32px rgba(20, 22, 20, .12);
+}
+
+html[data-look='paper'] {
+  --bg-base: #f5f4f0;
+  --bg-side: #eeede8;
+  --bg-elevated: #fcfbf8;
+  --bg-input: #ebe9e3;
+  --bg-sunken: #e9e7e1;
+  --bg-hover: rgba(38, 37, 33, .055);
+  --bg-active: rgba(38, 37, 33, .1);
+  --fill-chip: rgba(38, 37, 33, .12);
+  --fill-chip-strong: rgba(38, 37, 33, .2);
+  --text-primary: #24231f;
+  --text-secondary: #625f57;
+  --text-muted: #746f65;
+  --text-dim: #746f65;
+  --border: #d4d0c6;
+  --border-light: #e1ddd4;
+  --border-strong: #bbb5a9;
+  --border-subtle: #e1ddd4;
+  --accent: #343a35;
+  --accent-fill: #303530;
+  --accent-hover: #484e48;
+  --accent-active: #252a25;
+  --accent-rgb: 52, 58, 53;
+  --accent-soft: #e3e4de;
+  --accent-soft-2: #d9dcd4;
+  --on-accent: #ffffff;
+  --scroll: rgba(38, 37, 33, .14);
+  --scroll-hover: rgba(38, 37, 33, .25);
+  --code-bg: #252824;
+  --code-header: #1e211e;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 9px;
+}
+
+html[data-look='graphite'][data-style] {
+  --bg-base: #131514;
+  --bg-side: #191b1a;
+  --bg-elevated: #202321;
+  --bg-input: #232624;
+  --bg-sunken: #292d2a;
+  --bg-hover: rgba(238, 241, 236, .065);
+  --bg-active: rgba(238, 241, 236, .12);
+  --fill-chip: rgba(238, 241, 236, .14);
+  --fill-chip-strong: rgba(238, 241, 236, .23);
+  --text-primary: #eceee9;
+  --text-secondary: #afb5ae;
+  --text-muted: #949b93;
+  --text-dim: #949b93;
+  --border: #383d39;
+  --border-light: #2b2f2c;
+  --border-strong: #555c56;
+  --border-subtle: #2b2f2c;
+  --accent: #c6d0c4;
+  --accent-fill: #d4dcd2;
+  --accent-hover: #e1e7df;
+  --accent-active: #bcc7ba;
+  --accent-rgb: 198, 208, 196;
+  --accent-soft: #2c332d;
+  --accent-soft-2: #39433a;
+  --on-accent: #171a17;
+  --scroll: rgba(238, 241, 236, .16);
+  --scroll-hover: rgba(238, 241, 236, .28);
+  --code-bg: #0e100f;
+  --code-header: #1b1e1c;
+  --danger: #efaaa2;
+  --shadow-pop: 0 16px 36px rgba(0, 0, 0, .4);
+}
+
+html[data-look='sage'] {
+  --bg-base: #f3f5f1;
+  --bg-side: #e9ede7;
+  --bg-elevated: #fbfcf9;
+  --bg-input: #e5eae2;
+  --bg-sunken: #e3e9e0;
+  --bg-hover: rgba(43, 72, 54, .055);
+  --bg-active: rgba(43, 72, 54, .11);
+  --fill-chip: rgba(43, 72, 54, .12);
+  --fill-chip-strong: rgba(43, 72, 54, .2);
+  --text-primary: #202a23;
+  --text-secondary: #56645a;
+  --text-muted: #637165;
+  --text-dim: #637165;
+  --border: #cbd5c9;
+  --border-light: #dce4d9;
+  --border-strong: #adbdaf;
+  --border-subtle: #dce4d9;
+  --accent: #365c46;
+  --accent-fill: #31543f;
+  --accent-hover: #456b54;
+  --accent-active: #294836;
+  --accent-rgb: 54, 92, 70;
+  --accent-soft: #dfe8df;
+  --accent-soft-2: #d3e0d4;
+  --on-accent: #ffffff;
+  --scroll: rgba(43, 72, 54, .14);
+  --scroll-hover: rgba(43, 72, 54, .25);
+  --code-bg: #213128;
+  --code-header: #1a2820;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+}
+
+html[data-look='clay'] {
+  --bg-base: #f7f3ee;
+  --bg-side: #eee7df;
+  --bg-elevated: #fffaf5;
+  --bg-input: #eee5dd;
+  --bg-sunken: #ece2da;
+  --bg-hover: rgba(91, 59, 43, .055);
+  --bg-active: rgba(91, 59, 43, .11);
+  --fill-chip: rgba(91, 59, 43, .12);
+  --fill-chip-strong: rgba(91, 59, 43, .2);
+  --text-primary: #302520;
+  --text-secondary: #6e5c51;
+  --text-muted: #7a675c;
+  --text-dim: #7a675c;
+  --border: #d8c9bd;
+  --border-light: #e7dcd2;
+  --border-strong: #c2ac9c;
+  --border-subtle: #e7dcd2;
+  --accent: #89513d;
+  --accent-fill: #844b38;
+  --accent-hover: #9a604a;
+  --accent-active: #70402f;
+  --accent-rgb: 137, 81, 61;
+  --accent-soft: #eedfd6;
+  --accent-soft-2: #e7d2c6;
+  --on-accent: #ffffff;
+  --scroll: rgba(91, 59, 43, .14);
+  --scroll-hover: rgba(91, 59, 43, .25);
+  --code-bg: #2d2926;
+  --code-header: #24211f;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+}
+
+html[data-look] body,
+html[data-look] .app,
+html[data-look] .main,
+html[data-look] .settings-page,
+html[data-look] .settings-body { background: var(--bg-base); }
+html[data-look] .main > .topbar { background: var(--bar-bg); }
+html[data-look][data-style] .sider { background: var(--bg-side); }
+html[data-look][data-style] .sider-search-wrap {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
+}
+html[data-look][data-style] .sider-item.active {
+  background: var(--accent-soft-2);
+  font-weight: 500;
+}
+html[data-look] :is(.chat-input-wrapper, .new-chat-btn, .tool-chip) {
+  background: var(--bg-input);
+  border-color: var(--border-light);
+}
+html[data-look] .chat-input-wrapper:focus-within { border-color: var(--accent); }
+html[data-look] .tool-chip.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+html[data-look] .user-bubble { background: var(--user-bubble); }
+html[data-look] .settings-item-icon { color: var(--accent); }
+html[data-look] .settings-page,
+html[data-launch] .settings-page { padding-bottom: 160px; }
+html[data-look] .welcome > h1 { letter-spacing: -.6px; }
+html[data-look='paper'] .welcome > h1 { font-weight: 550; }
+html[data-look='graphite'] .welcome > h1 { letter-spacing: -.8px; }

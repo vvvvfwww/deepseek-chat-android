@@ -1,0 +1,44 @@
+!!brut.androlib.meta.MetaInfo
+apkFileName: app-2.7.4.apk
+compressionType: false
+doNotCompress:
+- classes.dex
+- resources.arsc
+- png
+- assets/public/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2
+- assets/public/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2
+- assets/public/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2
+- assets/public/assets/KaTeX_Math-Italic-t53AETM-.woff2
+- assets/public/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2
+- assets/public/assets/KaTeX_Main-Regular-B22Nviop.woff2
+- assets/public/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2
+- assets/public/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2
+- assets/public/assets/KaTeX_Script-Regular-D3wIWfF6.woff2
+- assets/public/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2
+- assets/public/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2
+- assets/public/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2
+- assets/public/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2
+- assets/public/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2
+- assets/public/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2
+- assets/public/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2
+- assets/public/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2
+- assets/public/assets/KaTeX_Main-Bold-Cx986IdX.woff2
+- assets/public/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2
+isFrameworkApk: false
+packageInfo:
+  forcedPackageId: '127'
+  renameManifestPackage: null
+sdkInfo:
+  minSdkVersion: '24'
+  targetSdkVersion: '34'
+sharedLibrary: false
+sparseResources: false
+unknownFiles: {}
+usesFramework:
+  ids:
+  - 1
+  tag: null
+version: 2.7.0-dirty
+versionInfo:
+  versionCode: '274'
+  versionName: 2.7.4
