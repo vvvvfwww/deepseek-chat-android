@@ -15,6 +15,10 @@ try {
   const content = [
     String.raw`嵌套圆括号：\(\sqrt{(a+b)^2}\)`,
     String.raw`嵌套方括号：\[\sqrt[n]{x_1}+\frac{1}{2}\]`,
+    String.raw`P\{X < 15\} = P\!\left\{\frac{X-12}{2} < \frac{15-12}{2}\right\} = P\{Z < 1.5\} = \Phi(1.5) = 0.9332`,
+    String.raw`P\{X < 10\} = P\!\left\{Z < \frac{10-12}{2}\right\} = P\{Z < -1\} = \Phi(-1) = 1 - \Phi(1) = 0.1587`,
+    String.raw`The probability is \Phi(1.5), so we get 0.9332.`,
+    String.raw`\text{Probability} = \Phi(1.5) = 0.9332`,
     '`' + inlineCode + '` ' + String.raw`和公式 \(x_1\)`,
     String.raw`混用 $x^2$ 和 \(y_2\)`,
     '普通括号：[node-js] 和（见下）',
@@ -43,17 +47,24 @@ try {
     const visible = selector => [...el.querySelectorAll(selector)].filter(node => !node.closest('.ds-math-holder'));
     return {
       formulas: visible('.katex annotation').map(node => node.textContent),
+      errors: visible('.katex-error').map(node => node.textContent),
       displays: visible('.katex-display').length,
       code: visible('code').map(node => node.textContent.trim()),
       text: el.innerText,
     };
   });
   assert.deepEqual(result.formulas, [
-    String.raw`\sqrt{(a+b)^2}`, String.raw`\sqrt[n]{x_1}+\frac{1}{2}`, 'x_1', 'x^2', 'y_2',
+    String.raw`\sqrt{(a+b)^2}`, String.raw`\sqrt[n]{x_1}+\frac{1}{2}`,
+    String.raw`P\{X < 15\} = P\!\left\{\frac{X-12}{2} < \frac{15-12}{2}\right\} = P\{Z < 1.5\} = \Phi(1.5) = 0.9332`,
+    String.raw`P\{X < 10\} = P\!\left\{Z < \frac{10-12}{2}\right\} = P\{Z < -1\} = \Phi(-1) = 1 - \Phi(1) = 0.1587`,
+    String.raw`\text{Probability} = \Phi(1.5) = 0.9332`,
+    'x_1', 'x^2', 'y_2',
   ]);
-  assert.equal(result.displays, 1);
+  assert.equal(result.displays, 4);
+  assert.deepEqual(result.errors, []);
   assert.deepEqual(result.code, [inlineCode, fencedCode]);
   assert.match(result.text, /\[node-js\] 和（见下）/);
+  assert.match(result.text, /The probability is \\Phi\(1\.5\), so we get 0\.9332\./);
   assert.deepEqual(errors, []);
   console.log('PASS: nested LaTeX, mixed delimiters, code samples and plain text');
 } finally {

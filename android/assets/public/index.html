@@ -1427,17 +1427,28 @@
     // $…$ 与 $$…$$ 由 App 内置的 katex 处理，这里不抢，免得把「$100 到 $200」当成公式。
 
     var CACHE = new Map();
+    function normalizeTex(s) {
+      // Markdown consumes the escape in `\{` / `\}` before the renderer sees it;
+      // restore escaped delimiters when they belong to \left / \right.
+      return s.replace(/\bP!(?=\\left\b)/g, 'P\\!')
+        .replace(/\bP\{([^{}]*)\}/g, 'P\\{$1\\}')
+        .replace(/\\left\s*\{/g, '\\left\\{')
+        .replace(/\\right\s*\}/g, '\\right\\}');
+    }
     function render(s, display) {
       var k = window.katex;
       if (!k) return null;
+      s = normalizeTex(s);
       var key = (display ? 'D' : 'I') + s;
       if (CACHE.has(key)) return CACHE.get(key);
       var html = null;
       try {
         html = k.renderToString(s, { displayMode: display, throwOnError: false, strict: false });
       } catch (e) { html = null; }
+      if (html && html.indexOf('class="katex-error"') >= 0) html = null;
       if (CACHE.size > 400) CACHE.clear();
-      CACHE.set(key, html);
+      // Parse errors are not useful cache entries; leave them retryable after normalization or rerender.
+      if (html) CACHE.set(key, html);
       return html;
     }
     function tex(s) { return render(s, false); }
@@ -1449,6 +1460,21 @@
       if (/[\u4e00-\u9fff]/.test(t)) return false;      // 有中文的括号是正文
       if (!/[A-Za-z\\]/.test(t)) return false;          // 纯数字/日期不是公式
       return /\\[a-zA-Z]|[_^]/.test(t);
+    }
+
+    // 有些模型会输出一整行裸 TeX 等式，不带 $、\(...\) 或 \[...\]。
+    // 只接管“几乎全由数学符号组成”的独立等式，避免把含公式的自然语言整句吞进 KaTeX。
+    function looksBareEquation(text) {
+      var s = text.trim();
+      if (!s || /[\u4e00-\u9fff]/.test(s)) return false;
+      if (!/(?:=|<|>|≤|≥|≈|≠)/.test(s)) return false;
+      var commands = s.match(/\\[a-zA-Z]+/g) || [];
+      if (commands.length < 2) return false;
+      // 剥掉 TeX 命令后，数学变量通常是单字母；连续英文单词说明仍是正文。
+      var proseWords = s.replace(/\\text\s*\{[^{}]*\}/g, ' ')
+        .replace(/\\[a-zA-Z]+/g, ' ').match(/[a-zA-Z]{2,}/g);
+      if (proseWords) return false;
+      return /^[a-zA-Z0-9\\{}()[\]_^=<>+\-*/.,!|≤≥≈≠\s]+$/.test(s);
     }
 
     function findMathEnd(text, start, close, bareClose) {
@@ -1477,6 +1503,17 @@
 
     // 把一段文字切成 [普通文字 | 公式] 片段，写入 frag
     function fillText(text, frag, acc) {
+      if (looksBareEquation(text)) {
+        var bareHtml = texBlock(text.trim());
+        if (bareHtml) {
+          var bareSpan = document.createElement('span');
+          bareSpan.className = 'ds-katex ds-katex-block';
+          bareSpan.innerHTML = bareHtml;
+          frag.appendChild(bareSpan);
+          if (acc) acc.n++;
+          return;
+        }
+      }
       var last = 0, i = 0;
       while (i < text.length) {
         var open = text.slice(i, i + 2), bodyStart, close, disp, bareClose = null;
