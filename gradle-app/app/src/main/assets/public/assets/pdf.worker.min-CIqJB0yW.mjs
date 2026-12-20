@@ -1,3 +1,11 @@
+/* __dsCompatPolyfill: 让新版 pdf.js 在旧版 WebView 里可用 */
+(function(){
+  var U8=Uint8Array.prototype;
+  if(typeof U8.toHex!=='function'){Object.defineProperty(U8,'toHex',{value:function(){var s='',i=0;for(;i<this.length;i++)s+=(this[i]<16?'0':'')+this[i].toString(16);return s;},writable:true,configurable:true});}
+  if(typeof U8.toBase64!=='function'){Object.defineProperty(U8,'toBase64',{value:function(){var s='',CH=0x8000;for(var i=0;i<this.length;i+=CH){s+=String.fromCharCode.apply(null,this.subarray(i,i+CH));}return btoa(s);},writable:true,configurable:true});}
+  if(typeof Uint8Array.fromBase64!=='function'){Uint8Array.fromBase64=function(str){var bin=atob(String(str)),out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;};}
+  if(typeof Promise!=='undefined'&&!Promise.withResolvers){Promise.withResolvers=function(){var res,rej;var promise=new Promise(function(r,j){res=r;rej=j;});return{promise:promise,resolve:res,reject:rej};};}
+})();
 /**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
