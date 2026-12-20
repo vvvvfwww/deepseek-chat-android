@@ -20,7 +20,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 `release/DeepSeek-Chat-3.0.0.apk`（或从 [Releases](https://github.com/vvvvfwww/deepseek-chat-android/releases/latest) 下载）并安装。当前版本为 **3.0.0**（`versionCode 300`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4`。
+1. 下载仓库内已签名的 `release/DeepSeek-Chat-3.0.2.apk`（或从 [Releases](https://github.com/vvvvfwww/deepseek-chat-android/releases/latest) 下载）并安装。当前版本为 **3.0.2**（`versionCode 302`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` / `3.0.1`。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -30,12 +30,12 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 发布版本 | `3.0.0`（`versionCode 300`） |
+| 发布版本 | `3.0.2`（`versionCode 302`） |
 | Android 包名 | `com.dsh.deepseekchat` |
 | 最低 Android 版本 | Android 7.0（API 24） |
 | 历史发布标签 | [`v2.7.4`](https://github.com/vvvvfwww/deepseek-chat-android/releases/tag/v2.7.4) |
 
-`3.0.0` 签名 APK 的证书 SHA-256（与 `2.7.4` 一致，支持覆盖升级）：
+`3.0.2` 签名 APK 的证书 SHA-256（与 `2.7.4` 一致，支持覆盖升级）：
 
 ```text
 a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
@@ -70,7 +70,7 @@ bash scripts/build-apk.sh
 | 目录 / 文件 | 说明 |
 | --- | --- |
 | `gradle-app/` | **3.0.0 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 300`，已关闭 `allowBackup`） |
-| `release/DeepSeek-Chat-3.0.0.apk` | 3.0.0 已签名发布包（原发布签名，支持覆盖升级 `2.7.4`） |
+| `release/DeepSeek-Chat-3.0.2.apk` | 3.0.2 已签名发布包（完整保留 2.7.4 前端优化 + 3.0.2 动效衔接，支持覆盖升级 `2.7.4`） |
 | `reference/react-source/` | React 18 + TypeScript + Vite 前端源码（已统一 SSE 解析器并修复原生桥 Bug） |
 | `reference/android-java/` | Java 壳参考源码 |
 | `android/assets/public/` | 2.7.4 历史发布版前端资源 |

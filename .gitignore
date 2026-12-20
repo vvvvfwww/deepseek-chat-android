@@ -30,3 +30,8 @@ signing.properties
 playwright-report/
 test-results/
 .DS_Store
+# Gradle & APK temporary build artifacts
+gradle-app/.gradle/
+gradle-app/build/
+gradle-app/app/build/
+release/*-aligned.apk
