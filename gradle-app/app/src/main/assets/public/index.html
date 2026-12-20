@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>DeepSeek Chat</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' rx='2.2' fill='%23ffffff'/><g fill='%233964FE'><circle cx='4.5' cy='1.5' r='0.32'/><circle cx='1.5' cy='2.5' r='0.353'/><circle cx='2.5' cy='2.5' r='0.36'/><circle cx='3.5' cy='2.5' r='0.36'/><circle cx='4.5' cy='2.5' r='0.359'/><circle cx='5.5' cy='2.5' r='0.308'/><circle cx='7.5' cy='2.5' r='0.357'/><circle cx='8.5' cy='2.5' r='0.33'/><circle cx='9.5' cy='2.5' r='0.341'/><circle cx='0.5' cy='3.5' r='0.338'/><circle cx='1.5' cy='3.5' r='0.354'/><circle cx='2.5' cy='3.5' r='0.36'/><circle cx='3.5' cy='3.5' r='0.36'/><circle cx='4.5' cy='3.5' r='0.36'/><circle cx='5.5' cy='3.5' r='0.36'/><circle cx='6.5' cy='3.5' r='0.314'/><circle cx='7.5' cy='3.5' r='0.34'/><circle cx='8.5' cy='3.5' r='0.346'/><circle cx='0.5' cy='4.5' r='0.335'/><circle cx='3.5' cy='4.5' r='0.345'/><circle cx='4.5' cy='4.5' r='0.36'/><circle cx='5.5' cy='4.5' r='0.326'/><circle cx='6.5' cy='4.5' r='0.348'/><circle cx='7.5' cy='4.5' r='0.358'/><circle cx='0.5' cy='5.5' r='0.346'/><circle cx='4.5' cy='5.5' r='0.348'/><circle cx='5.5' cy='5.5' r='0.351'/><circle cx='6.5' cy='5.5' r='0.334'/><circle cx='7.5' cy='5.5' r='0.358'/><circle cx='0.5' cy='6.5' r='0.323'/><circle cx='1.5' cy='6.5' r='0.32'/><circle cx='5.5' cy='6.5' r='0.358'/><circle cx='6.5' cy='6.5' r='0.36'/><circle cx='7.5' cy='6.5' r='0.322'/><circle cx='1.5' cy='7.5' r='0.341'/><circle cx='2.5' cy='7.5' r='0.328'/><circle cx='3.5' cy='7.5' r='0.342'/><circle cx='4.5' cy='7.5' r='0.333'/><circle cx='5.5' cy='7.5' r='0.322'/><circle cx='6.5' cy='7.5' r='0.358'/><circle cx='7.5' cy='7.5' r='0.319'/><circle cx='2.5' cy='8.5' r='0.313'/><circle cx='3.5' cy='8.5' r='0.333'/><circle cx='4.5' cy='8.5' r='0.332'/><circle cx='5.5' cy='8.5' r='0.309'/></g></svg>" />
+  <style id="boot-style">
+    /* 启动幕（App 内联，先于任何 CSS/JS 出现）。淡出曲线与全站 --ease-out 同值
+       （此时样式表尚未加载，无法引用 var，故直接写同一条曲线）。 */
+    #boot { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+      transition: opacity 220ms cubic-bezier(0.32, 0.72, 0, 1); }
+    #boot.done { opacity: 0; pointer-events: none; }
+    #boot-cvs { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1), opacity 150ms cubic-bezier(0.32, 0.72, 0, 1); }
+    #boot-logo { position: relative; width: 112px; height: 112px; }
+    #boot-logo circle { transform-box: fill-box; transform-origin: center; }
+    /* 等 App 排版时的「呼吸」交给合成器：主线程被首次提交占住（真机 200-500ms）
+       时 CSS opacity 动画照常出帧，而 canvas 逐帧运动会被冻住——这就是
+       「刚开始那一下小卡」的观感来源。聚拢一开始就摘掉这个类。 */
+    @keyframes boot-breathe { from { opacity: 0.8; transform: scale(1); } to { opacity: 1; transform: scale(1.008); } }
+    #boot.boot-breathe #boot-cvs { animation: boot-breathe 1700ms cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite alternate; }
+    @media (prefers-reduced-motion: reduce) { #boot.boot-breathe #boot-cvs { animation: none; } }
+  </style>
+  <script type="module" crossorigin src="./assets/index-BklwuqVG.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/react-CC_ZIGTP.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-D1Sxvv6z.css">
+</head>
+<body>
+  <div id="boot" aria-hidden="true">
+    <canvas id="boot-cvs"></canvas>
+    <svg id="boot-logo" viewBox="0 0 18 18" fill="none"><g id="boot-logo-dots" fill="#3964FE"><circle cx='8.5' cy='2.5' r='0.269'/><circle cx='12.5' cy='2.5' r='0.273'/><circle cx='2.5' cy='3.5' r='0.261'/><circle cx='3.5' cy='3.5' r='0.292'/><circle cx='4.5' cy='3.5' r='0.305'/><circle cx='5.5' cy='3.5' r='0.308'/><circle cx='6.5' cy='3.5' r='0.304'/><circle cx='7.5' cy='3.5' r='0.31'/><circle cx='8.5' cy='3.5' r='0.308'/><circle cx='12.5' cy='3.5' r='0.309'/><circle cx='13.5' cy='3.5' r='0.28'/><circle cx='17.5' cy='3.5' r='0.273'/><circle cx='1.5' cy='4.5' r='0.27'/><circle cx='2.5' cy='4.5' r='0.31'/><circle cx='3.5' cy='4.5' r='0.31'/><circle cx='4.5' cy='4.5' r='0.31'/><circle cx='5.5' cy='4.5' r='0.31'/><circle cx='6.5' cy='4.5' r='0.31'/><circle cx='7.5' cy='4.5' r='0.31'/><circle cx='8.5' cy='4.5' r='0.31'/><circle cx='9.5' cy='4.5' r='0.278'/><circle cx='12.5' cy='4.5' r='0.308'/><circle cx='13.5' cy='4.5' r='0.31'/><circle cx='14.5' cy='4.5' r='0.289'/><circle cx='15.5' cy='4.5' r='0.297'/><circle cx='16.5' cy='4.5' r='0.307'/><circle cx='17.5' cy='4.5' r='0.296'/><circle cx='1.5' cy='5.5' r='0.309'/><circle cx='2.5' cy='5.5' r='0.31'/><circle cx='3.5' cy='5.5' r='0.31'/><circle cx='4.5' cy='5.5' r='0.31'/><circle cx='5.5' cy='5.5' r='0.31'/><circle cx='6.5' cy='5.5' r='0.31'/><circle cx='7.5' cy='5.5' r='0.31'/><circle cx='8.5' cy='5.5' r='0.31'/><circle cx='9.5' cy='5.5' r='0.31'/><circle cx='10.5' cy='5.5' r='0.284'/><circle cx='12.5' cy='5.5' r='0.282'/><circle cx='13.5' cy='5.5' r='0.31'/><circle cx='14.5' cy='5.5' r='0.31'/><circle cx='15.5' cy='5.5' r='0.31'/><circle cx='16.5' cy='5.5' r='0.31'/><circle cx='17.5' cy='5.5' r='0.268'/><circle cx='0.5' cy='6.5' r='0.285'/><circle cx='1.5' cy='6.5' r='0.31'/><circle cx='2.5' cy='6.5' r='0.31'/><circle cx='3.5' cy='6.5' r='0.31'/><circle cx='4.5' cy='6.5' r='0.31'/><circle cx='5.5' cy='6.5' r='0.31'/><circle cx='6.5' cy='6.5' r='0.31'/><circle cx='7.5' cy='6.5' r='0.31'/><circle cx='8.5' cy='6.5' r='0.31'/><circle cx='9.5' cy='6.5' r='0.31'/><circle cx='10.5' cy='6.5' r='0.31'/><circle cx='11.5' cy='6.5' r='0.284'/><circle cx='13.5' cy='6.5' r='0.293'/><circle cx='14.5' cy='6.5' r='0.31'/><circle cx='15.5' cy='6.5' r='0.296'/><circle cx='16.5' cy='6.5' r='0.267'/><circle cx='0.5' cy='7.5' r='0.303'/><circle cx='1.5' cy='7.5' r='0.261'/><circle cx='4.5' cy='7.5' r='0.282'/><circle cx='5.5' cy='7.5' r='0.308'/><circle cx='6.5' cy='7.5' r='0.31'/><circle cx='7.5' cy='7.5' r='0.31'/><circle cx='8.5' cy='7.5' r='0.31'/><circle cx='9.5' cy='7.5' r='0.292'/><circle cx='10.5' cy='7.5' r='0.296'/><circle cx='11.5' cy='7.5' r='0.31'/><circle cx='12.5' cy='7.5' r='0.297'/><circle cx='13.5' cy='7.5' r='0.303'/><circle cx='14.5' cy='7.5' r='0.31'/><circle cx='0.5' cy='8.5' r='0.308'/><circle cx='1.5' cy='8.5' r='0.261'/><circle cx='6.5' cy='8.5' r='0.298'/><circle cx='7.5' cy='8.5' r='0.31'/><circle cx='8.5' cy='8.5' r='0.31'/><circle cx='9.5' cy='8.5' r='0.292'/><circle cx='11.5' cy='8.5' r='0.293'/><circle cx='12.5' cy='8.5' r='0.31'/><circle cx='13.5' cy='8.5' r='0.31'/><circle cx='14.5' cy='8.5' r='0.304'/><circle cx='0.5' cy='9.5' r='0.302'/><circle cx='1.5' cy='9.5' r='0.278'/><circle cx='7.5' cy='9.5' r='0.299'/><circle cx='8.5' cy='9.5' r='0.31'/><circle cx='9.5' cy='9.5' r='0.31'/><circle cx='10.5' cy='9.5' r='0.269'/><circle cx='12.5' cy='9.5' r='0.31'/><circle cx='13.5' cy='9.5' r='0.31'/><circle cx='14.5' cy='9.5' r='0.286'/><circle cx='0.5' cy='10.5' r='0.287'/><circle cx='1.5' cy='10.5' r='0.303'/><circle cx='8.5' cy='10.5' r='0.308'/><circle cx='9.5' cy='10.5' r='0.31'/><circle cx='10.5' cy='10.5' r='0.31'/><circle cx='11.5' cy='10.5' r='0.308'/><circle cx='12.5' cy='10.5' r='0.31'/><circle cx='13.5' cy='10.5' r='0.31'/><circle cx='14.5' cy='10.5' r='0.26'/><circle cx='0.5' cy='11.5' r='0.261'/><circle cx='1.5' cy='11.5' r='0.31'/><circle cx='2.5' cy='11.5' r='0.276'/><circle cx='8.5' cy='11.5' r='0.273'/><circle cx='9.5' cy='11.5' r='0.31'/><circle cx='10.5' cy='11.5' r='0.31'/><circle cx='11.5' cy='11.5' r='0.31'/><circle cx='12.5' cy='11.5' r='0.31'/><circle cx='13.5' cy='11.5' r='0.289'/><circle cx='1.5' cy='12.5' r='0.29'/><circle cx='2.5' cy='12.5' r='0.309'/><circle cx='3.5' cy='12.5' r='0.267'/><circle cx='6.5' cy='12.5' r='0.301'/><circle cx='7.5' cy='12.5' r='0.261'/><circle cx='9.5' cy='12.5' r='0.291'/><circle cx='10.5' cy='12.5' r='0.31'/><circle cx='11.5' cy='12.5' r='0.31'/><circle cx='12.5' cy='12.5' r='0.297'/><circle cx='2.5' cy='13.5' r='0.3'/><circle cx='3.5' cy='13.5' r='0.31'/><circle cx='4.5' cy='13.5' r='0.285'/><circle cx='5.5' cy='13.5' r='0.261'/><circle cx='6.5' cy='13.5' r='0.302'/><circle cx='7.5' cy='13.5' r='0.31'/><circle cx='8.5' cy='13.5' r='0.275'/><circle cx='10.5' cy='13.5' r='0.294'/><circle cx='11.5' cy='13.5' r='0.31'/><circle cx='12.5' cy='13.5' r='0.306'/><circle cx='13.5' cy='13.5' r='0.279'/><circle cx='3.5' cy='14.5' r='0.289'/><circle cx='4.5' cy='14.5' r='0.31'/><circle cx='5.5' cy='14.5' r='0.31'/><circle cx='6.5' cy='14.5' r='0.31'/><circle cx='7.5' cy='14.5' r='0.31'/><circle cx='8.5' cy='14.5' r='0.31'/><circle cx='9.5' cy='14.5' r='0.305'/><circle cx='10.5' cy='14.5' r='0.283'/><circle cx='11.5' cy='14.5' r='0.269'/><circle cx='12.5' cy='14.5' r='0.28'/><circle cx='13.5' cy='14.5' r='0.275'/><circle cx='5.5' cy='15.5' r='0.275'/><circle cx='6.5' cy='15.5' r='0.286'/><circle cx='7.5' cy='15.5' r='0.287'/><circle cx='8.5' cy='15.5' r='0.279'/></g></svg>
+  </div>
+  <div id="root"></div>
+  <script>
+  /* 启动幕：同心波纹点阵——涟漪从中心（logo 处）一圈圈往外散开，
+     波前经过的球胀大、过后收回。HTML 一解析就开始画，不等 React；
+     App 挂载后调 window.__bootDone() 淡出揭幕。
+     自动化测试（navigator.webdriver）直接跳过，避免拖慢 e2e。 */
+  (function () {
+    'use strict';
+    var boot = document.getElementById('boot');
+    if (!boot) return;
+    var done = function () {};
+    window.__bootDone = function () { done(); };
+
+    // 三套共享元素启动预览：?launch=conservative / normal / bold。
+    // 不带 launch 参数时保持原启动行为，选定方案前不改正式入口。
+    var query = new URLSearchParams(location.search);
+    var asked = query.get('launch') || '';
+    var explicit = ['conservative', 'normal', 'bold'].indexOf(asked) >= 0;
+    // 不带 launch 参数 = 正式入口：默认就用「聚拢」这套（APK 里打开没有任何参数）
+    var variant = explicit ? asked : 'bold';
+    var root = document.documentElement;
+    // 原生壳（APK）里 DshNative 由 MainActivity 注入：预览用的 launch/look 参数一律不认，
+    // 避免任何带参地址在正式 App 里改主题或露出调试条。
+    var NATIVE = !!(window.DshNative);
+    if (NATIVE) { explicit = false; variant = 'bold'; }
+    var look = NATIVE ? '' : (query.get('look') || '');
+    if (['paper', 'graphite', 'sage', 'clay'].indexOf(look) < 0) look = '';
+    if (look) root.setAttribute('data-look', look);
+    if (explicit) root.setAttribute('data-launch', variant);
+
+    // 自动化环境：不演动画，立即撤幕（e2e 每轮几十次导航，不能每次白等 600ms）
+    // 需要核对启动幕本身时加 ?boot=1；三套 launch 预览始终强制演示。
+    // 注意：必须在加 boot-shared-pending 之前返回，否则页面会永久停在隐藏状态。
+    if (navigator.webdriver && !explicit && location.search.indexOf('boot=1') < 0) {
+      boot.parentNode && boot.parentNode.removeChild(boot);
+      return;
+    }
+    if (variant) root.classList.add('boot-shared-pending');
+
+    // 深浅色：读持久化设置（zustand persist 的 {state,version} 包装），读不到跟系统
+    var dark = false;
+    if (look) {
+      dark = look === 'graphite';
+    } else {
+      try {
+        var raw = JSON.parse(localStorage.getItem('deepseek-settings') || 'null');
+        // 结构是 { state: { settings: {...}, ... }, version }，少取一层会把深色判断成浅色
+        var st = (raw && raw.state && raw.state.settings) || (raw && raw.settings) || {};
+        var theme = st.theme, style = st.styleId;
+        if (style === 'ink') dark = true;
+        else if (theme === 'dark') dark = true;
+        else if (theme === 'light') dark = false;
+        else dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (e) {
+        dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+    }
+    var LOOK_BG = { paper: '#f5f4f0', graphite: '#131514', sage: '#f3f5f1', clay: '#f7f3ee' };
+    var BG = look ? LOOK_BG[look] : (dark ? '#151517' : '#ffffff');
+    // 与 APK 原生窗口底色（launch_bg）一致，系统白屏→网页启动幕无缝衔接
+    document.documentElement.style.background = BG;
+    boot.style.background = BG;
+    // 中心 logo 走黑白（用户 m05189）：浅色黑鲸、深色白鲸
+    var logoDots = document.getElementById('boot-logo-dots');
+    if (logoDots) logoDots.setAttribute('fill', dark ? '#ffffff' : '#000000');
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var FREEZE = parseFloat((location.search.match(/[?&]t=([0-9.]+)/) || [])[1] || '');
+    // ?t= 定格时同时加 ?gt=1：把聚拢起点当成 0，配合 t=0.1/0.3/0.5 精确核对每一帧
+    var GT = location.search.indexOf('gt=1') >= 0;
+    var EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+    var GATHER = 'cubic-bezier(0.65, 0, 0.35, 1)';
+
+    // 激进预览的「聚拢」：背景点阵由外向内收，鲸鱼点从外圈沿径向归位。
+    // 两段共用同一条聚合曲线，读起来是一个向心收束的动作，而不是两段动画。
+    var GATHER_IN = variant === 'bold';
+    // 整场聚拢的时长：背景点阵收完的时刻 = 鲸鱼点阵归位的时刻
+    var GATHER_DUR = 640;
+
+    // 激进版不再单独给鲸鱼做一段「散开再弹回」——那正是看起来突兀的来源。
+    // 鲸鱼的 144 个点由背景粒子飞入后原地就位，只有一个动作。
+    var logoEl = document.getElementById('boot-logo');
+    var gather = null;
+    var pendingGather = null;
+    // 等 App 挂载这段时间：画面由合成器上的 CSS 呼吸带动，canvas 只画一张静态点阵。
+    // 主线程被首次提交占住时 canvas 停笔也看不出来，但点阵本身不能有「跳变」。
+    var breathe = false;
+    var breatheT0 = 0;
+    function setBreathe(on) {
+      if (breathe === on || reduce) return;
+      breathe = on;
+      if (!on && cvs) {
+        // 摘呼吸时不做任何测量（getComputedStyle 会强制全文档样式重算，
+        // 34ms 起步——放在起飞那一拍就是「衔接卡」）。相位用解析式算：
+        // 1700ms 周期、三角波 + smoothstep，和 keyframes 的缓动一致。
+        var period = 1700, half = period / 2;
+        var ph = ((performance.now() - breatheT0) % period) / half;  // 0..2
+        var k = ph < 1 ? ph : 2 - ph;                                // 三角波 0..1
+        var eased = k * k * (3 - 2 * k);                             // ≈ sine 缓动
+        cvs.style.transform = 'scale(' + (1 + 0.008 * eased) + ')';
+        cvs.style.opacity = '' + (0.8 + 0.2 * eased);
+        boot.classList.remove('boot-breathe');
+        requestAnimationFrame(function () {
+          cvs.style.transform = 'scale(1)';
+          cvs.style.opacity = '1';
+        });
+        return;
+      }
+      if (on) breatheT0 = performance.now();
+      boot.classList.toggle('boot-breathe', on);
+    }
+
+    var t0 = performance.now();
+    var MIN_SHOW = 420;   // 最短展示 ms，免得一闪而过
+    var removed = false;
+
+    function removeBoot() {
+      boot.parentNode && boot.parentNode.removeChild(boot);
+      if (styleEl) styleEl.parentNode && styleEl.parentNode.removeChild(styleEl);
+    }
+    function teardown() {
+      if (removed) return;
+      removed = true;
+      if (variant) root.classList.remove('boot-shared-pending');
+      // 减少动效：不做整屏淡出，直接呈现最终界面。
+      if (variant && reduce) { removeBoot(); return; }
+      boot.classList.add('done');
+      setTimeout(removeBoot, 280);
+    }
+    var styleEl = document.getElementById('boot-style');
+
+    // 激进版：把鲸鱼自己的 144 个点当成粒子，开屏时它们均匀散布在整屏，
+    // 挂载后沿直线飞向首页鲸鱼的真实位置——只有一个动作：聚拢。
+    // 落位那一刻粒子与首页 SVG 完全重合，所以不飞、不换位，直接淡出启动幕。
+    function buildField() {
+      // 只保留粒子：静态鲸鱼一出现就藏起来，否则会先闪一下再散开
+      if (logoEl) logoEl.style.opacity = '0';
+      var circles = logoDots ? logoDots.querySelectorAll('#boot-logo-dots circle') : null;
+      var n = circles ? circles.length : 0;
+      if (!n) return;
+      var cols = 12;
+      var rows = Math.ceil(n / cols);
+      var padX = W * 0.07, padY = H * 0.07;
+      var stepX = (W - padX * 2) / (cols - 1);
+      var stepY = (H - padY * 2) / Math.max(1, rows - 1);
+      var parts = [];
+      for (var i = 0; i < n; i++) {
+        // 确定性抖动：像浮尘，不像调试网格；顺序与鲸鱼点一致，收拢时轨迹基本不交叉
+        var h1 = Math.abs(Math.sin((i + 1) * 12.9898) * 43758.5453) % 1;
+        var h2 = Math.abs(Math.sin((i + 1) * 78.233) * 24634.6345) % 1;
+        var h3 = Math.abs(Math.sin((i + 1) * 39.425) * 19472.1183) % 1;
+        parts.push({
+          sx: padX + (i % cols) * stepX + (h1 - 0.5) * stepX * 0.72,
+          sy: padY + Math.floor(i / cols) * stepY + (h2 - 0.5) * stepY * 0.72,
+          tx: 0, ty: 0, d: 0, nd: 0, d2: 0, nd2: 0,
+          r0: 1.1 + h3 * 0.45,         // 散布大小对齐图标点：84px 鲸鱼的点 ≈1.2–1.4px（m02315）
+          r: 1.6,
+          grow: 0,                     // 起飞时在 startGather 里按 r0/r 比值算，静场→起飞大小连续
+          tint: 0.55 + h3 * 0.45,
+          bow: h2 < 0.5 ? -1 : 1,
+          bowLen: 0,
+          jit: h1 * 0.045,
+        });
+      }
+      // 落点坐标全部预计算（除以 svg viewBox 的 18）：起飞那一拍只做乘法，
+      // 不再逐点 getAttribute + 强制布局。
+      var tn = { x: [], y: [], r: [] };
+      for (var k = 0; k < n && circles; k++) {
+        tn.x.push(parseFloat(circles[k].getAttribute('cx')) / 18);
+        tn.y.push(parseFloat(circles[k].getAttribute('cy')) / 18);
+        tn.r.push(parseFloat(circles[k].getAttribute('r')) / 18);
+      }
+      gather = {
+        parts: parts,
+        tn: tn,
+        start: null,
+        fill: logoDots ? getComputedStyle(logoDots).fill : (dark ? '#fff' : '#000'),
+      };
+    }
+
+    // 以首页鲸鱼的真实矩形为落点：粒子飞到哪，首页的鲸鱼就在哪。
+    function startGather(rect, startAt) {
+      if (!gather) buildField();
+      if (!gather || !rect) return;
+      // 聚拢开始：摘掉呼吸，canvas 从此每帧重绘接管全部运动
+      setBreathe(false);
+      var parts = gather.parts, tn = gather.tn;
+      var maxD = 1, maxD2 = 1, i, q;
+      var ctrX = rect.left + rect.width / 2, ctrY = rect.top + rect.height / 2;
+      for (i = 0; i < parts.length && tn && i < tn.x.length; i++) {
+        q = parts[i];
+        q.tx = rect.left + tn.x[i] * rect.width;
+        q.ty = rect.top + tn.y[i] * rect.height;
+        q.r = Math.max(tn.r[i] * rect.width, 0.8);
+        q.grow = Math.max(0, q.r0 / q.r - 1);   // 起飞一瞬的大小 = 静场 r0，收尾 = 图标点 r
+        var ddx = q.sx - q.tx, ddy = q.sy - q.ty;
+        q.d = Math.sqrt(ddx * ddx + ddy * ddy);
+        q.bowLen = Math.min(16, q.d * 0.085) * q.bow;
+        if (q.d > maxD) maxD = q.d;
+        // 到落点的距离：落位收尾按它从鲸鱼中心向外扫
+        var tdx = q.tx - ctrX, tdy = q.ty - ctrY;
+        q.d2 = Math.sqrt(tdx * tdx + tdy * tdy);
+        if (q.d2 > maxD2) maxD2 = q.d2;
+      }
+      for (i = 0; i < parts.length; i++) {
+        parts[i].nd = parts[i].d / maxD;
+        parts[i].nd2 = parts[i].d2 / maxD2;
+      }
+      gather.rect = rect;
+      gather.start = typeof startAt === 'number' ? startAt : t;
+    }
+
+    function drawGather() {
+      if (!gather) buildField();
+      if (!gather) return;
+      if (pendingGather && gather.start === null) {
+        var pg = pendingGather;
+        pendingGather = null;
+        startGather(pg.rect, pg.start);   // 重排后续飞，落点不变
+      }
+      // 聚拢还没开始（等 React 首次提交）：点阵是静止的，圆柱只画一次。
+      // 定格的 QA 路径（GT）除外，它需要每帧按 ?t= 重画。
+      // 定格核对：没有真实揭幕，就用首页鲸鱼的实时位置直接铺一遍落点
+      if (gather.start === null && GT) {
+        var gTarget = document.querySelector('.welcome-logo svg');
+        if (!gTarget) {
+          // 定格时这一帧比 React 挂载更早，等首页鲸鱼出现后再补画一次
+          if (!gather.retry) {
+            gather.retry = true;
+            requestAnimationFrame(function () { draw(performance.now()); });
+          }
+          return;
+        }
+        startGather(gTarget.getBoundingClientRect(), 0);
+      }
+      var parts = gather.parts;
+      var started = gather.start !== null;
+      var p = started ? Math.min(1, (t - gather.start) / (GATHER_DUR / 1000)) : 0;
+      for (var i = 0; i < parts.length; i++) {
+        var q = parts[i];
+        var x, y, rad, alpha;
+        if (!started) {
+          // 等待期画面是静态点阵：粒子位置/透明度一步到位，重绘也省掉，
+          // 让出主线程给 React 首次提交。视觉上的呼吸由合成器 CSS 动画带动。
+          x = q.sx; y = q.sy;
+          rad = q.r0;
+          alpha = q.tint;
+        } else {
+          // 远的先出发、近的后出发；出发与落位各带一点错峰，画面分层次但仍是一个动作
+          // 出发错峰：远的先动；同距离下小（远）点再让一拍，飞行有前后层次
+          var delay = (1 - q.nd) * 0.15 + (1.55 - q.r0) / 0.45 * 0.05;
+          // 落位从鲸鱼中心向外扫：中心先定，边缘最后收，鲸鱼是「长」出来的
+          var end = 0.56 + 0.08 * q.nd2;
+          var dur = Math.max(0.18, end - delay - q.jit);
+          var u = Math.max(0, Math.min(1, (t - gather.start - delay) / Math.max(0.12, dur)));
+          // smootherstep: u^3(u(6u-15)+10)，起步与落位速度都接近 0，
+          // 不像 ease-out 那样一上来就全速、末尾又拖一段。
+          var e = u * u * u * (u * (u * 6 - 15) + 10);
+          // 中段轻微绕行（sin 在 0/1 处为 0），落点仍严格等于鲸鱼点
+          var bow = Math.sin(Math.PI * u) * q.bowLen;
+          var dx = q.tx - q.sx, dy = q.ty - q.sy;
+          var len = Math.sqrt(dx * dx + dy * dy) || 1;
+          x = q.sx + dx * e - (dy / len) * bow;
+          y = q.sy + dy * e + (dx / len) * bow;
+          // 半径随行程收：前段收得快，落位最后几帧安静下来
+          rad = q.r * (1 + q.grow * Math.pow(1 - u, 1.7));
+          alpha = q.tint + (1 - q.tint) * Math.pow(u, 0.72);
+        }
+        ctx.beginPath();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = gather.fill;
+        ctx.arc(x, y, rad, 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ---------- 点阵渲染 ----------
+    var cvs = document.getElementById('boot-cvs');
+    var ctx = cvs ? cvs.getContext('2d') : null;
+    if (!ctx) { done = teardown; return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, t = 0, raf = 0, last = performance.now(), hidden = false;
+
+    // 同心波纹参数（用户 m05118：要波纹散开那种）
+    // 只播一个波浪：从中心散开一圈，到达屏幕最远角后立刻揭幕（用户 m05233）
+    var ONE_SHOT = true;
+    // 以下参数由用户 m05200 在调参页定稿
+    var RIPPLE_PERIOD = 0.75;  // 每 0.75s 落一滴
+    var RIPPLE_LIFE = 1.50;    // 涟漪 1.5s 后淡尽
+    var RIPPLE_KEEP = 1;       // 同时只保留最近 2 圈
+    var RIPPLE_EDGE = 0.75;    // 前缘比后缘更陡（<1），像水波推过去
+    var RIPPLE_SIGMA = 4.20;   // 环厚（单位：格距，用户 m05347 再加厚）
+    var RIPPLE_COLS = 28;      // 横向球数（疏密）
+    var RIPPLE_R0 = 0.030;     // 静息球半径
+    var RIPPLE_DR = 0.06;      // 波峰胀大量
+    var RIPPLE_LUM = 0.95;     // 亮度对比
+    var RIPPLE_HOLE = 40;      // 中心留白半径 px（给 logo）
+
+    var ANIM_DUR = 1200;   // 一个波浪播完所需 ms，fit() 里按屏幕尺寸重算
+    function fit() {
+      W = window.innerWidth; H = window.innerHeight;
+      cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // 尺寸变了粒子要重新铺开；如果正在聚拢，记下落点，重建后接着飞
+      if (gather && gather.start !== null && gather.rect) {
+        pendingGather = { rect: gather.rect, start: gather.start };
+      }
+      gather = null;
+      if (ONE_SHOT) {
+        var far = Math.sqrt(Math.pow(W / 2, 2) + Math.pow(H / 2, 2));
+        if (GATHER_IN) {
+          // 激进版：聚拢在 App 挂载后才开始（落点要等首页鲸鱼排好版），
+          // 所以启动幕只需满足最短展示时间，不再按屏幕尺寸推算时长。
+          ANIM_DUR = 260;
+        } else {
+          // 常规版：波前从中心跑到最远角；结束取「到达最远角」与「淡尽」的较大者
+          var spd = Math.max(W, H) * 0.85;
+          ANIM_DUR = Math.round(far / spd * 1000) + 120;
+        }
+      }
+    }
+    fit();
+    window.addEventListener('resize', fit);
+
+
+    function draw(now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!hidden && !isFinite(FREEZE)) t += dt;
+      // 聚拢未开始的等待期：点阵静止，画一帧后就跳过全部重绘（含清屏），
+      // 把主线程完整让给 React 首次提交；呼吸改由合成器 CSS 动画承担。
+      if (GATHER_IN && gather && gather.start === null && !GT) {
+        if (gather.idle) return;
+        gather.idle = true;
+        setBreathe(true);
+      }
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, W, H);
+      if (GATHER_IN) { drawGather(); return; }
+      var cols = RIPPLE_COLS;
+      var cell = W / cols;
+      var rows = Math.max(4, Math.ceil(H / cell));
+      var cx = W / 2, cy = H / 2;
+      var speed = Math.max(W, H) * 0.85;
+      var sigma = cell * RIPPLE_SIGMA;        // 波前厚度（高斯包络）
+      var k = Math.floor(t / RIPPLE_PERIOD);
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var x = (c + 0.5) * cell, y = (r + 0.5) * cell;
+          var d = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+          var inf = 0, fade = 1;
+          var iFrom = ONE_SHOT ? 0 : Math.max(0, k - RIPPLE_KEEP);
+          var iTo = ONE_SHOT ? 0 : k;
+          for (var i = iFrom; i <= iTo; i++) {
+            var age = t - i * RIPPLE_PERIOD;
+            var rr = age * speed;
+            // d > rr：球还在环前（前缘，更陡）；d < rr：环已过（后缘）
+            var sg = d > rr ? sigma * RIPPLE_EDGE : sigma;
+            var g = Math.exp(-((d - rr) * (d - rr)) / (2 * sg * sg));
+            // 波形强度决定球的「大小」；淡出只压透明度。
+            // 若把 fade 乘进大小，球会先缩成看不见的小点再消失（留空白尾）。
+            var life = ONE_SHOT ? (ANIM_DUR / 1000) : RIPPLE_LIFE;
+            var f = Math.max(0, 1 - age / life);
+            if (ONE_SHOT) f = Math.sqrt(f);        // ease-out：全程清晰、末尾收干净
+            if (g > inf) { inf = g; fade = f; }
+            else if (g === inf && f > fade) fade = f;
+          }
+          var v01 = Math.min(1, inf);
+          var rad = cell * (RIPPLE_R0 + RIPPLE_DR * v01);
+          var lum = dark ? (0.10 + RIPPLE_LUM * v01) : (0.85 - RIPPLE_LUM * 0.74 * v01);
+          // 中心留白给 logo：紧贴 logo 几乎透明，越外越显
+          var alpha = Math.min(1, Math.max(0.05, (d - RIPPLE_HOLE) / (RIPPLE_HOLE * 1.12))) * fade;
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(' + Math.round(lum * 255) + ',' + Math.round(lum * 255) + ',' + Math.round(lum * 255) + ',' + alpha.toFixed(3) + ')';
+          ctx.arc(x, y, rad, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+    }
+
+    function loop(now) {
+      raf = requestAnimationFrame(loop);
+      draw(now);
+    }
+
+    if (isFinite(FREEZE)) {
+      t = FREEZE;                       // ?t=秒 定格，供截图核对
+      draw(performance.now());
+      // 布局稳定、canvas 尺寸重算之后还要补画，否则定格可能停在一张空白画布上
+      var fFrames = 0;
+      (function holdFrame() {
+        if (fFrames++ > 80) return;        // 约 1.3s 后停手
+        t = FREEZE;
+        draw(performance.now());
+        requestAnimationFrame(holdFrame);
+      })();
+    } else if (reduce) {
+      t = 0.9;                          // 静态帧也带几圈波纹
+      draw(performance.now());
+    } else {
+      raf = requestAnimationFrame(loop);
+      document.addEventListener('visibilitychange', function () {
+        hidden = document.hidden;       // 切后台暂停推进（帧还在但画面冻结，省电）
+        last = performance.now();
+      });
+    }
+
+    // 收尾：把欢迎页各元素就地冻结在最终状态。
+    // 只移除 boot-shared-pending 会让 CSS 的 rise-in 重新从 opacity:0 播一遍，
+    // 用户会看到文字「先出来、又消失、再出来」——这也是之前判定突兀的来源之一。
+    function settleWelcome() {
+      var els = document.querySelectorAll('.welcome > *');
+      for (var i = 0; i < els.length; i++) {
+        els[i].style.animation = 'none';
+        els[i].style.opacity = '1';
+        els[i].style.transform = 'none';
+      }
+    }
+
+    // 激进版：粒子聚拢到首页鲸鱼的真实位置，落位后交叉淡出启动幕。
+    // 没有第二段飞行，所以不会出现「飞到一半 App 已经透出来」的错位。
+    function boldReveal() {
+      var target = document.querySelector('.welcome-logo svg');
+      if (reduce) { teardown(); return; }
+      var to = target ? target.getBoundingClientRect() : null;
+      if (!to || !to.width) {
+        // 已有会话时首页没有欢迎鲸鱼：粒子聚到屏幕中心，页面照样淡出。
+        var side = 84;
+        to = { left: (W - side) / 2, top: (H - side) / 2 - 40, width: side, height: side };
+        target = null;
+      } else {
+        target.style.visibility = 'hidden';
+      }
+      if (logoEl) logoEl.style.opacity = '0';   // 只留粒子，避免两个鲸鱼
+      startGather(to);
+      var land = GATHER_DUR + 40;
+      window.__launchHandoff = {
+        variant: 'bold',
+        to: { x: to.left, y: to.top, size: to.width },
+        duration: GATHER_DUR,
+      };
+      setTimeout(function () {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        // 落位这一刻粒子与首页鲸鱼完全重合，先把鲸鱼换回静态、把首页各元素就位，
+        // 再让整块启动幕淡出——淡出过程中露出的是一个已经完整的页面，
+        // 不会出现「页面先空一下、文字再飞进来」的两段感。
+        if (target) target.style.visibility = '';
+        settleWelcome();
+        root.classList.remove('boot-shared-pending');
+        boot.style.transition = 'opacity 280ms ' + EASE;
+        requestAnimationFrame(function () {
+          boot.style.opacity = '0';
+          if (cvs) {
+            cvs.style.transition = 'opacity 200ms ' + EASE;
+            cvs.style.opacity = '0';
+          }
+        });
+        setTimeout(removeBoot, 300);
+      }, land);
+    }
+
+    // 三套预览共用一次真实几何测量：启动鲸鱼本身移动到首页目标的左上角，
+    // 从 112px 连续缩到首页实际尺寸；末帧才交换 DOM 可见性，没有第二套位置估算。
+    function sharedReveal() {
+      var target = document.querySelector('.welcome-logo svg');
+      var logo = document.getElementById('boot-logo');
+      if (!target || !logo || reduce || typeof logo.animate !== 'function') {
+        teardown();
+        return;
+      }
+      var from = logo.getBoundingClientRect();
+      var to = target.getBoundingClientRect();
+      if (!from.width || !to.width) { teardown(); return; }
+
+      removed = true;
+      if (raf) cancelAnimationFrame(raf);
+      var welcome = target.closest('.welcome');
+      var children = welcome ? Array.prototype.slice.call(welcome.children) : [target];
+      // 停掉首页自己的独立入场，避免它躲在启动幕后提前播完。
+      children.forEach(function (el) { el.style.animation = 'none'; });
+      target.style.visibility = 'hidden';
+
+      logo.style.position = 'fixed';
+      logo.style.left = from.left + 'px';
+      logo.style.top = from.top + 'px';
+      logo.style.width = from.width + 'px';
+      logo.style.height = from.height + 'px';
+      logo.style.margin = '0';
+      logo.style.transformOrigin = '0 0';
+      logo.style.zIndex = '2';
+      boot.style.background = 'transparent';
+      boot.style.transition = 'none';
+      boot.style.pointerEvents = 'none';
+
+      var dx = to.left - from.left;
+      var dy = to.top - from.top;
+      var scale = to.width / from.width;
+      var duration = variant === 'conservative' ? 220 : 320;
+      var animations = [];
+      var frames;
+      if (variant === 'bold') {
+        // 清晰的短弧：先向左侧带出，再收回首页；终点仍严格等于实时测量值。
+        // 位移和姿态都由同一条全站曲线驱动，避免正常版只换色的错觉。
+        frames = [
+          { transform: 'translate(0,0) scale(1) rotate(0deg)', offset: 0 },
+          {
+            transform: 'translate(' + (dx * .38 - 34) + 'px,' + (dy * .38 + 6) + 'px) scale(' + (1 + (scale - 1) * .38) + ') rotate(-8deg)',
+            offset: .42,
+          },
+          {
+            transform: 'translate(' + (dx * .78 - 18) + 'px,' + (dy * .78) + 'px) scale(' + (1 + (scale - 1) * .78) + ') rotate(-4deg)',
+            offset: .76,
+          },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ') rotate(0deg)', offset: 1 },
+        ];
+      } else {
+        frames = [
+          { transform: 'translate(0,0) scale(1)' },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')' },
+        ];
+      }
+      animations.push(logo.animate(frames, {
+        duration: duration,
+        easing: variant === 'bold' ? GATHER : EASE,
+        fill: 'forwards',
+      }));
+
+      if (logoDots) {
+        var targetGroup = target.querySelector('g');
+        var endColor = targetGroup ? getComputedStyle(targetGroup).fill : '#3964FE';
+        animations.push(logoDots.animate([
+          { fill: dark ? '#ffffff' : '#000000' },
+          { fill: endColor },
+        ], { duration: duration, easing: EASE, fill: 'forwards' }));
+      }
+
+      if (cvs) {
+        var canvasFrames = variant === 'bold' ? [
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0, transform: 'scale(.82)' },
+        ] : [
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0, transform: 'scale(1)' },
+        ];
+        animations.push(cvs.animate(canvasFrames, {
+          duration: duration,
+          easing: EASE,
+          fill: 'forwards',
+        }));
+      }
+
+      var parts = Array.prototype.slice.call(document.querySelectorAll('.welcome > *:not(.welcome-logo)'));
+      var delays = [60, 110, 160];
+      var lastEnd = duration;
+      parts.forEach(function (el, i) {
+        var delay = variant === 'conservative' ? 0
+          : (variant === 'bold' ? duration * 0.72 + (delays[i] || 160) * 0.5
+            : (delays[i] || 160));
+        var framesIn = variant === 'conservative' ? [
+          { opacity: 0, transform: 'translateY(0)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ] : [
+          { opacity: 0, transform: 'translateY(10px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ];
+        animations.push(el.animate(framesIn, {
+          duration: duration,
+          delay: delay,
+          easing: EASE,
+          fill: 'both',
+        }));
+        lastEnd = Math.max(lastEnd, delay + duration);
+      });
+
+      // 供浏览器验收读取的真实交接参数，不参与动画计算。
+      window.__launchHandoff = {
+        variant: variant,
+        from: { x: from.left, y: from.top, size: from.width },
+        to: { x: to.left, y: to.top, size: to.width },
+        scale: scale,
+        duration: duration,
+      };
+
+      setTimeout(function () {
+        // 先冻结到最终状态，再撤幕：顺序反了文字会重播一遍入场
+        animations.forEach(function (animation) { animation.cancel(); });
+        settleWelcome();
+        target.style.visibility = '';
+        root.classList.remove('boot-shared-pending');
+        removeBoot();
+      }, lastEnd + 24);
+    }
+
+    // 揭幕条件：①App 已挂载（React 调 __bootDone）②一个波浪播完 ③不早于 MIN_SHOW。
+    // 三者都满足才交接，所以动画总是完整播一遍才打开（用户 m05233）。
+    // ?hold=1 供调试/截图：暂停揭幕，动画一直停在幕上。
+    var HOLD = location.search.indexOf('hold=1') >= 0;
+    var reactReady = false;
+    function tryReveal() {
+      if (HOLD) return;
+      if (!reactReady) return;
+      var elapsed = performance.now() - t0;
+      var need = Math.max(variant === 'bold' ? 300 : MIN_SHOW, ANIM_DUR);
+      if (elapsed < need) {
+        setTimeout(tryReveal, need - elapsed + 8);
+        return;
+      }
+      if (variant === 'bold') {
+        // 起飞挪到下一个 rAF：不在 __bootDone 的调用栈里同步跑——
+        // 那一拍刚被 React 首次提交的收尾 effects 写过样式，同步执行
+        // 会把强制布局和重算叠在一起，真机上就是「第一帧后衔接卡」。
+        requestAnimationFrame(function () { boldReveal(); });
+      }
+      else if (variant) sharedReveal();
+      else {
+        if (raf) cancelAnimationFrame(raf);
+        teardown();
+      }
+    }
+    done = function () { reactReady = true; tryReveal(); };
+    setTimeout(tryReveal, 8000);   // 兜底：8 秒必撤
+  })();
+  </script>
+</body>
+</html>
