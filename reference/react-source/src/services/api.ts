@@ -499,8 +499,8 @@ export async function streamChat(
         if (sig.aborted) break
         throw readErr
       }
-      const { done, value } = read
-      if (done) break
+      const { done: streamDone, value } = read
+      if (streamDone) break
       let streamErr: Error | null = null
       const res = feedSseChunk(sse, decoder.decode(value, { stream: true }), useResponses, {
         onDelta: (t) => { full += t; emitDelta(t) },
