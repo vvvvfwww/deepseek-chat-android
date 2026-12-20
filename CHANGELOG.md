@@ -1,5 +1,27 @@
 # Changelog
 
+## 3.0.2 — 2026-12-20
+
+- 以 `2.7.4` 实际发布的 `android/assets/public/` 为前端基线，恢复启动幕、统一卡片样式、数学公式、文件解析、分支工具栏等既有优化。
+- 在启动幕、Canvas、消息项和分支面板之间统一动效曲线与时序，改善进入首页、打开/关闭面板时的衔接。
+- 增加 `prefers-reduced-motion` 适配，减少对用户系统动效偏好的干扰。
+- Gradle 工程版本升级为 `3.0.2`（`versionCode 302`），生成 `release/DeepSeek-Chat-3.0.2.apk`。
+- 使用原发布证书签名并通过 v2/v3 校验，支持覆盖安装 `2.7.4` 和 `3.0.1`。
+- 清理仓库中的 Gradle 缓存跟踪，并更新 README 的当前版本、构建边界和发布资产说明。
+
+## 3.0.1 — 2026-12-20
+
+- 将 `2.7.4` 实际发布的 HTML、KaTeX、Markdown、PDF/XLSX 等资源恢复到标准 Gradle 工程。
+- 版本升级为 `3.0.1`（`versionCode 301`），生成原签名 APK。
+- 修正首版 Gradle 包缺少发布版内联优化和静态资源的问题。
+
+## 3.0.0 — 2026-12-20
+
+- 新增标准 Gradle Android 工程 `gradle-app/`，包名保持为 `com.dsh.deepseekchat`。
+- 在 `reference/react-source/` 中新增统一 SSE 解析器，供浏览器 `fetch` 与 Android 原生桥接路径复用。
+- 修复 Responses 协议流式事件、截断提示和原生桥 `abort` 监听器清理等参考源码问题。
+- 首版 Gradle 发布包仅作为工程化过渡版本，后续由 `3.0.1` 恢复完整 `2.7.4` 发布资源。
+
 ## 2.7.4 — 2026-12-15
 
 - 修复未加数学定界符的独立裸 TeX 等式，以及 Markdown 吞掉 `\left\{` / `\right\}` 花括号转义后导致的 KaTeX 解析失败。
