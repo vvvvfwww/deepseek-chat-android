@@ -4,6 +4,7 @@ import { setTrace, type StreamTrace } from './trace'
 import { toast } from '../store/ui'
 import { rehydrateAttachments } from './attStore'
 import { buildDrawHint } from './drawStyle'
+import { createSseParserState, feedSseChunk } from './sse'
 
 export interface StreamCallbacks {
   onDelta?: (content: string) => void
@@ -408,6 +409,7 @@ export async function streamChat(
         url: nativeUrl,
         apiKey: settings.apiKey,
         bodyStr: JSON.stringify({ ...body, stream: true }),
+        useResponses,
         onDelta: (t) => { full += t; emitDelta(t) },
         onReasoning: (t) => emitReason(t),
         onDone: () => { settled = true; done(full); resolve() },
@@ -484,9 +486,7 @@ export async function streamChat(
     if (!reader) throw new Error('No response body')
 
     const decoder = new TextDecoder()
-    let buffer = ''
-    let sawEnd = false
-    let truncated = false
+    const sse = createSseParserState()
 
     try {
     while (true) {
@@ -501,70 +501,26 @@ export async function streamChat(
       }
       const { done, value } = read
       if (done) break
-      buffer += decoder.decode(value, { stream: true })
-
-      const lines = buffer.split('\n')
-      buffer = lines.pop() || ''
-
-      for (const line of lines) {
-        const trimmed = line.trim()
-        if (!trimmed || !trimmed.startsWith('data:')) continue
-        const dataStr = trimmed.slice(5).trim()
-        if (dataStr === '[DONE]') {
-          sawEnd = true
-          // 达到单次输出上限时内容是被硬截断的：交给 onIncomplete 提示「继续生成」
-          if (truncated && callbacks.onIncomplete) {
-            incomplete(full, '回复达到单次长度上限')
-            return
-          }
-          callbacks.onDone?.(full)
+      let streamErr: Error | null = null
+      const res = feedSseChunk(sse, decoder.decode(value, { stream: true }), useResponses, {
+        onDelta: (t) => { full += t; emitDelta(t) },
+        onReasoning: (t) => emitReason(t),
+        onError: (e) => { streamErr = e },
+      })
+      if (streamErr) throw streamErr
+      if (res.done) {
+        if (sse.truncated && callbacks.onIncomplete) {
+          incomplete(full, sse.incompleteReason || '回复达到单次长度上限')
           return
         }
-        let data: any
-        try {
-          data = JSON.parse(dataStr)
-        } catch {
-          continue
-        }
-        if (useResponses) {
-          const t = data?.type
-          if (t === 'response.output_text.delta' && typeof data.delta === 'string') {
-            full += data.delta
-            emitDelta(data.delta)
-          } else if (
-            (t === 'response.reasoning_summary_text.delta' || t === 'response.reasoning_text.delta') &&
-            typeof data.delta === 'string'
-          ) {
-            emitReason(data.delta)
-          } else if (t === 'error' || t === 'response.error' || t === 'response.failed') {
-            throw new Error(data?.message || data?.response?.error?.message || 'Responses API 请求失败')
-          } else if (t === 'response.completed' || t === 'response.incomplete') {
-            sawEnd = true
-              const reason = data?.response?.incomplete_details?.reason
-            if (t === 'response.incomplete' && callbacks.onIncomplete) {
-              callbacks.onIncomplete(full, reason === 'max_output_tokens' ? '回复达到单次长度上限' : '回复被服务端中断')
-              return
-            }
-            callbacks.onDone?.(full)
-            return
-          }
-          continue
-        }
-        const delta = data.choices?.[0]?.delta
-        if (delta?.reasoning_content) {
-          emitReason(String(delta.reasoning_content))
-        }
-        if (delta?.content) {
-          full += delta.content
-          emitDelta(String(delta.content))
-        }
-        if (data.choices?.[0]?.finish_reason === 'length') truncated = true
+        done(full)
+        return
       }
     }
 
     // 用户主动停止：不要给消息追加「连接被提前切断」的提示
     if (sig.aborted) return
-    if (sawEnd) {
+    if (sse.sawEnd) {
       done(full)
     } else if (callbacks.onIncomplete) {
       // 读到 EOF 但没收到结束标记：对端半关闭（代理超时切断），保留内容并提示续写

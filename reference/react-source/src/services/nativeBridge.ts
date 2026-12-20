@@ -1,3 +1,5 @@
+import { createSseParserState, feedSseChunk, type SseParserState } from './sse'
+
 // APK（WebView）专用原生桥：由 MainActivity 注入的 DshNative 对象直接发 HTTP 请求，
 // 绕开页面源（https://appassets.local）对第三方 API 的 CORS 限制。
 // 网页版没有 window.DshNative，自动回落回普通 fetch。
@@ -131,6 +133,7 @@ export interface NativeStreamArgs {
   url: string
   apiKey: string
   bodyStr: string
+  useResponses?: boolean
   onDelta: (text: string) => void
   onReasoning: (text: string) => void
   onDone: () => void
@@ -142,11 +145,10 @@ export interface NativeStreamArgs {
 
 type StreamHandle = NativeStreamArgs & {
   stopped: boolean
-  buffer: string
-  sawEnd: boolean
-  gotContent: boolean
+  sse: SseParserState
   /** 每条流独立的解码器：共用同一个会让并发的两条流互相污染多字节字符 */
   decoder: TextDecoder
+  cleanupAbort: () => void
 }
 
 const streamCbs = new Map<number, StreamHandle>()
@@ -164,16 +166,43 @@ function installStreamHandler(): void {
         const bin = atob(b64)
         const bytes = new Uint8Array(bin.length)
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-        feedSse(h, h.decoder.decode(bytes, { stream: true }))
+        const text = h.decoder.decode(bytes, { stream: true })
+        let streamErr: Error | null = null
+        const res = feedSseChunk(h.sse, text, !!h.useResponses, {
+          onDelta: h.onDelta,
+          onReasoning: h.onReasoning,
+          onError: (e) => { streamErr = e },
+        })
+        if (streamErr) {
+          h.stopped = true
+          streamCbs.delete(cb)
+          h.cleanupAbort()
+          try { w().DshNative?.abortChat?.(cb) } catch { /* 忽略 */ }
+          h.onError(streamErr)
+          return
+        }
+        if (res.done && h.sse.truncated) {
+          h.stopped = true
+          streamCbs.delete(cb)
+          h.cleanupAbort()
+          try { w().DshNative?.abortChat?.(cb) } catch { /* 忽略 */ }
+          h.onIncomplete?.(h.sse.incompleteReason || '回复达到单次长度上限')
+        }
       } catch { /* 解码失败忽略该块 */ }
     },
     done: (cb: number) => {
       const h = streamCbs.get(cb)
       if (!h) return
       streamCbs.delete(cb)
+      h.cleanupAbort()
       if (h.stopped) return
-      feedSse(h, h.decoder.decode())
-      if (h.gotContent && !h.sawEnd) {
+      feedSseChunk(h.sse, h.decoder.decode(), !!h.useResponses, {
+        onDelta: h.onDelta,
+        onReasoning: h.onReasoning,
+      })
+      if (h.sse.truncated && h.onIncomplete) {
+        h.onIncomplete(h.sse.incompleteReason || '回复达到单次长度上限')
+      } else if (h.sse.gotContent && !h.sse.sawEnd) {
         // 读到 EOF 但从没收到 [DONE] / response.completed：对端半关闭（代理超时切断），
         // 内容停在一半。保留已收到的内容，走 onIncomplete 提示续写。
         h.onIncomplete?.('连接被提前切断')
@@ -185,55 +214,36 @@ function installStreamHandler(): void {
       const h = streamCbs.get(cb)
       if (!h) return
       streamCbs.delete(cb)
+      h.cleanupAbort()
       if (h.stopped) return
       h.onError(new Error(message || '连接失败'))
     },
   }
 }
 
-/** 逐行解析 SSE：与 fetch 版 streamChat 相同的 data: 行协议 */
-function feedSse(
-  h: NativeStreamArgs & { buffer: string; sawEnd: boolean; gotContent: boolean },
-  text: string
-): void {
-  h.buffer += text
-  let idx: number
-  while ((idx = h.buffer.indexOf('\n')) >= 0) {
-    const line = h.buffer.slice(0, idx).trim()
-    h.buffer = h.buffer.slice(idx + 1)
-    if (!line.startsWith('data:')) continue
-    const dataStr = line.slice(5).trim()
-    if (dataStr === '[DONE]') { h.sawEnd = true; continue }
-    if (!dataStr) continue
-    try {
-      const parsed = JSON.parse(dataStr)
-      // Responses 协议的结束标记
-      const t = parsed?.type
-      if (t === 'response.completed' || t === 'response.incomplete') { h.sawEnd = true; continue }
-      const delta = parsed.choices?.[0]?.delta || {}
-      if (delta.reasoning_content) { h.gotContent = true; h.onReasoning(String(delta.reasoning_content)) }
-      if (delta.content) { h.gotContent = true; h.onDelta(String(delta.content)) }
-    } catch { /* 不完整/非 JSON 行忽略 */ }
-  }
-}
-
 export function nativeChatStream(args: NativeStreamArgs): void {
   installStreamHandler()
   const cb = ++streamSeq
-  const h: StreamHandle = {
-    ...args, buffer: '', stopped: false, sawEnd: false, gotContent: false,
-    decoder: new TextDecoder('utf-8'),
-  }
-  streamCbs.set(cb, h)
-  args.signal.addEventListener('abort', () => {
+  const onAbort = () => {
     h.stopped = true
     streamCbs.delete(cb)
+    h.cleanupAbort()
     try { w().DshNative.abortChat?.(cb) } catch { /* 忽略 */ }
-  })
+  }
+  const h: StreamHandle = {
+    ...args,
+    sse: createSseParserState(),
+    stopped: false,
+    decoder: new TextDecoder('utf-8'),
+    cleanupAbort: () => args.signal.removeEventListener('abort', onAbort),
+  }
+  streamCbs.set(cb, h)
+  args.signal.addEventListener('abort', onAbort)
   try {
     w().DshNative.chatStream(args.url, args.apiKey, args.bodyStr, cb)
   } catch (e) {
     streamCbs.delete(cb)
+    h.cleanupAbort()
     args.onError(e instanceof Error ? e : new Error(String(e)))
   }
 }

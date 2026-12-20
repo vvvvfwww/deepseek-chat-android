@@ -46,14 +46,9 @@ export const useSettingsStore = create<SettingsStore>()(
       updateProfile: (id, patch) => set(s => {
         const cur = s.settings
         // 编辑当前生效配置时，同步顶层字段，聊天请求立即用新值
-        const active = id === cur.activeProfileId
         const profiles = cur.profiles.map(p => (p.id === id ? { ...p, ...patch } : p))
-        const merged = active ? { ...cur, baseUrl: patch.baseUrl ?? cur.baseUrl, apiKey: patch.apiKey ?? cur.apiKey, model: patch.model ?? cur.model } : cur
-        if (active) {
-          const p = profiles.find(x => x.id === id)!
-          return {
-            settings: { ...merged, profiles, baseUrl: p.baseUrl, apiKey: p.apiKey, model: p.model, apiKind: p.apiKind ?? 'chat' },
-          }
+        if (id === cur.activeProfileId) {
+          return { settings: { ...cur, profiles, ...applyProfile(profiles, id) } }
         }
         return { settings: { ...cur, profiles } }
       }),
