@@ -19,6 +19,15 @@ async function check(browser) {
   await page.locator('.welcome').waitFor()
   const chip = page.locator('.ds-br-chip')
   assert.equal(await chip.count(), 0)
+  await page.locator('.welcome').evaluate(async el => {
+    await Promise.all(el.getAnimations({ subtree: true })
+      .filter(a => Number.isFinite(a.effect.getComputedTiming().endTime))
+      .map(a => a.finished.catch(() => {})))
+  })
+  const search = page.locator('.composer-tools [title="联网搜索"]')
+  await search.click()
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.composer-tools .tool-chip.on')).backgroundColor === 'rgb(113, 113, 119)')
+  await search.click()
   for (const selector of ['.input-plus', '.send-btn']) {
     const box = await page.locator(selector).boundingBox()
     assert.ok(box.width >= 44 && box.height >= 44)

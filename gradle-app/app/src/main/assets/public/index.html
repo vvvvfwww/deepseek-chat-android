@@ -4092,17 +4092,28 @@
       color: #dedee2 !important;
     }
     html body .chat-input-row { align-items: center; }
+    .chat-input-row .attach-menu-wrap { position: relative; left: -3px; top: -2px; }
+    .chat-input-row .send-btn { position: relative; right: -3px; top: -2px; }
+    .composer-tools { --chip-bg: #e5e5e7; --chip-text: #55555a; }
+    html[data-theme="dark"] .composer-tools, html[data-style="ink"] .composer-tools {
+      --chip-bg: #505055; --chip-text: #ededee;
+    }
+    html body .chat-input-inner .composer-tools .tool-chip {
+      background: var(--chip-bg) !important;
+      color: var(--chip-text) !important;
+      box-shadow: none !important;
+    }
     html body .composer-tools .tool-chip {
       padding: 0 10px !important;
       min-width: 0; white-space: nowrap;
     }
-    html body .composer-tools .tool-chip.on {
-      background: var(--text-primary) !important; color: var(--bg-base) !important;
+    html body .chat-input-inner .composer-tools .tool-chip.on {
+      background: #717177 !important; color: white !important;
     }
     html body .composer-tools .chip-wrap { min-width: 0; }
     html body .composer-tools .tool-chip.ds-br-chip {
-      margin-left: auto; box-shadow: none !important;
-      background: var(--accent-soft) !important;
+      margin-left: auto;
+      flex: 0 0 auto;
     }
     @media (max-width: 410px) {
       html body .composer-tools .tool-chip { padding: 0 7px !important; gap: 4px; }
@@ -4122,21 +4133,6 @@
       border-radius: 999px; border: 1px solid var(--border, rgba(0,0,0,.12));
       background: var(--bg-elevated, #fff); color: var(--text-secondary, #61666b);
       font-size: 12.5px; font-weight: 500; cursor: pointer;
-    }
-    /* 按钮要实心白底：盖掉 .tool-chip 的半透明底（那条规则带 !important 且选择器更具体） */
-    html body .tool-chip.ds-br-chip {
-      flex: 0 0 auto;
-      pointer-events: auto;
-      background: var(--bg-elevated, #fff) !important;
-      background-image: none !important;
-      border: 1px solid var(--ds-card-border, rgba(0,0,0,.08)) !important;
-      color: var(--text-secondary) !important;
-      box-shadow: 0 1px 2px rgba(16,18,24,.05), 0 4px 14px rgba(16,18,24,.07) !important;
-      font-weight: 500 !important;
-    }
-    html[data-theme="dark"] body .tool-chip.ds-br-chip {
-      background: #1f1f24 !important;
-      color: #d8d8dd !important;
     }
     html body .tool-chip.ds-br-chip:active { transform: scale(.96); }
 
