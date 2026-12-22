@@ -3,7 +3,7 @@
 一个基于 OpenAI 兼容 API 的 Android 聊天客户端。配置自己的服务地址、API Key 和模型，即可在手机上进行流式对话。项目独立维护，不是 DeepSeek 官方 Android 应用，也不代表官方背书。
 
 <p>
-  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.0.2.apk"><strong>下载 3.0.2 APK</strong></a>
+  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.1.0.apk"><strong>下载 3.1.0 APK</strong></a>
   ·
   <a href="https://github.com/vvvvfwww/deepseek-chat-android/releases">查看 Releases</a>
 </p>
@@ -20,7 +20,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.0.2.apk`](release/DeepSeek-Chat-3.0.2.apk)。当前版本为 **3.0.2**（`versionCode 302`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` / `3.0.1`。
+1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.1.0.apk`](release/DeepSeek-Chat-3.1.0.apk)。当前版本为 **3.1.0**（`versionCode 310`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` / `3.0.1` / `3.0.2`。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -30,13 +30,13 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 发布版本 | `3.0.2`（`versionCode 302`） |
+| 发布版本 | `3.1.0`（`versionCode 310`） |
 | Android 包名 | `com.dsh.deepseekchat` |
 | 最低 Android 版本 | Android 7.0（API 24） |
 | 当前分支 | `main` |
 | 历史发布标签 | [`v2.7.4`](https://github.com/vvvvfwww/deepseek-chat-android/releases/tag/v2.7.4) |
 
-`3.0.2` 签名 APK 的证书 SHA-256（与 `2.7.4` 一致，支持覆盖升级）：
+`3.1.0` 签名 APK 的证书 SHA-256（与 `2.7.4` 一致，支持覆盖升级）：
 
 ```text
 a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
@@ -44,7 +44,7 @@ a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
 
 ## 构建 APK
 
-当前 `3.0.2` 发布包使用标准 **Gradle Android 工程**构建，发布版前端资源以 `2.7.4` 实际发布资源为基线，并叠加 `3.0.2` 动效衔接优化。
+当前 `3.1.0` 使用 Gradle 构建，在 3.0.2 发布资源上更新首页、消息动效、输入框和分支工具栏。
 
 ### 前端参考工程
 
@@ -81,21 +81,22 @@ bash scripts/build-apk.sh
 
 | 目录 / 文件 | 说明 |
 | --- | --- |
-| `gradle-app/` | **3.0.2 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 302`，`allowBackup=false`） |
-| `release/DeepSeek-Chat-3.0.2.apk` | 3.0.2 已签名发布包，保留 2.7.4 发布资源并加入动效衔接优化 |
+| `gradle-app/` | **3.1.0 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 310`，`allowBackup=false`） |
+| `release/DeepSeek-Chat-3.1.0.apk` | 3.1.0 已签名发布包，保留 2.7.4 发布资源并加入动效衔接优化 |
 | `reference/react-source/` | React 18 + TypeScript + Vite 参考工程；包含协议层修复和可独立构建的前端源码 |
 | `reference/android-java/` | Java WebView 壳参考源码 |
-| `android/assets/public/` | 2.7.4 实际发布版前端资源快照，作为 3.0.2 发布前端的基线 |
+| `android/assets/public/` | 2.7.4 实际发布版前端资源快照，作为 3.1.0 发布前端的基线 |
 | `android/smali/` | 2.7.4 发布 APK 反编译得到的 Smali 快照 |
 | `android/res/`、`android/AndroidManifest.xml`、`android/apktool.yml` | 2.7.4 历史 Apktool 构建配置 |
 | `scripts/` | APK 构建及发布快照校验脚本 |
 | `third_party/` | 依赖清单、上游许可及第三方许可证/NOTICE |
 
-## 3.0.x 工程更新
+## 3.x 工程更新
 
 - `3.0.0`：建立标准 Gradle Android 工程，并在参考 React 源码中统一 SSE 解析器、修复原生桥接路径的协议处理与监听器清理问题。
 - `3.0.1`：将 `2.7.4` 实际发布的 HTML、KaTeX、Markdown、PDF/XLSX 等前端资源恢复到 Gradle 工程，避免发布包丢失既有优化。
 - `3.0.2`：在完整 `2.7.4` 发布资源基线上加入启动幕、画布、消息项和分支面板的衔接动效优化；统一缓动曲线，并尊重 `prefers-reduced-motion`。
+- `3.1.0`：将分支入口移入输入工具栏，空白新对话隐藏入口。扩大附件和发送按钮，优化消息、启动及分支切换过渡。
 
 当前 APK 直接打包 `gradle-app/app/src/main/assets/public/`。修改参考源码后，需将对应变更移植到该目录，再构建 APK 并进行真机回归。
 
@@ -121,7 +122,11 @@ npm run dev
 
 ## 修复与测试
 
-`3.0.2` 保留 `2.7.4` 的启动回调兜底、启动动画防重复揭幕、数学渲染、文件卡识别、角色空帧和分支工具栏修复，并新增启动幕到首页、消息项和分支面板的动效衔接调整。已验证 `3.0.2` 的包名、`versionCode 302`、原签名、APK 完整性和前端资源存在性；`npm run build` 与 Gradle Release 构建均已通过。
+已在 Android 15 真机上从 3.0.2 覆盖安装 3.1.0，验证冷启动、键盘开合、输入、发送按钮状态和附件菜单。APK 使用原证书，v2/v3 签名验证通过。
+
+在参考工程安装依赖后，从仓库根目录运行 `node scripts/check-ui.cjs`。默认使用 Playwright Chromium，已安装 Edge 时可设置环境变量 `BROWSER_CHANNEL=msedge`。测试直接加载发布资源，模拟消息与流式状态，不调用模型服务。
+
+3.1.0 APK 文件 SHA-256 为 `0b4900d279fede5c92c5e086e09994e0b77668c958cbb6f78304043e016d9f93`。
 
 这些结果不代表所有设备和全部功能均经过完整自动化测试。更多版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 

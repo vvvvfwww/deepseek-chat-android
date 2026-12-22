@@ -40,24 +40,29 @@
     html body .chat-input-container {
       transition-timing-function: var(--ds-ease-smooth) !important;
     }
-    html body .msg-item,
-    html body .welcome-logo {
-      will-change: transform, opacity;
-      transition: opacity 260ms var(--ds-ease-smooth), transform 280ms var(--ds-ease-smooth);
-    }
-    html.ds-br-open .ds-br-panel {
-      transition: transform 380ms var(--ds-ease-smooth), opacity 260ms var(--ds-ease-smooth) !important;
+    html .ds-br-panel.on {
+      transition: transform 320ms var(--ds-ease-smooth), opacity 220ms ease-out;
     }
     html.ds-br-closing .ds-br-panel {
-      transition: transform 260ms var(--ds-ease-exit), opacity 200ms var(--ds-ease-exit) !important;
+      transition: transform 240ms var(--ds-ease-exit), opacity 200ms ease-in !important;
+    }
+    @keyframes dsEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .messages-list { animation: dsEnter 220ms var(--ds-ease-smooth); }
+      .message.ds-new, .message-content.streaming, .message-assistant:last-child .message-actions {
+        animation: dsEnter 180ms var(--ds-ease-smooth);
+      }
+      .chat-input-row button, .composer-tools .tool-chip {
+        transition: background-color 180ms, color 180ms, transform 120ms, opacity 160ms;
+      }
+      .chat-input-row button:enabled:active, .composer-tools .tool-chip:enabled:active { transform: scale(.95); }
+      .send-btn.stop svg { animation: dsEnter 160ms ease-out; }
     }
     @media (prefers-reduced-motion: reduce) {
-      html body .msg-item,
-      html body .welcome-logo,
-      html.ds-br-open .ds-br-panel,
-      html.ds-br-closing .ds-br-panel {
-        transition: none !important;
-      }
+      html body .ds-br-panel, html.ds-br-closing .ds-br-panel { transition: none !important; }
     }
   </style>
   <style id="ds-unified">
@@ -1131,7 +1136,7 @@
       }
 
       var parts = Array.prototype.slice.call(document.querySelectorAll('.welcome > *:not(.welcome-logo)'));
-      var delays = [60, 110, 160];
+      var delays = [40, 90, 140];
       var lastEnd = duration;
       parts.forEach(function (el, i) {
         var delay = variant === 'conservative' ? 0
@@ -4035,14 +4040,60 @@
   <style id="ds-br-style">
     /* 整行绝对定位浮在输入卡上方，不占布局高度：
        否则 App 量到的 --composer-h 会变，空白页图标位置和聚焦上移动画都会跟着错位 */
-    .ds-br-bar {
-      display: flex; align-items: center; gap: 8px;
-      /* !important：万一 App 侧有 .chat-input-container > div 之类的规则，也不许它回到流内 */
-      position: absolute !important;
-      left: calc(var(--cp, 16px) + 4px); right: var(--cp, 16px);
-      bottom: var(--ds-br-b, 46px); margin: 0;
-      height: auto; flex: none;
-      pointer-events: none; z-index: 1;
+    /* Keep the tools in one row so the measured composer height stays stable. */
+    html body .chat-input-container .chat-input-inner {
+      position: relative;
+      background: var(--bg-elevated);
+      border: 1px solid var(--ds-card-border);
+      border-radius: 24px;
+      box-shadow: var(--ds-card-shadow);
+      margin-bottom: 6px;
+      margin-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    html body .chat-input-inner .chat-input-wrapper,
+    html body .chat-input-inner .composer-tools {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      width: 100% !important;
+    }
+    html body .chat-input-inner .chat-input-wrapper { padding: 5px !important; }
+    html body .chat-input-inner .composer-tools {
+      padding: 0 8px 8px !important;
+      height: auto !important;
+      gap: 5px !important;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    html body .chat-input-row .input-plus, html body .chat-input-row .send-btn {
+      width: 44px !important; height: 44px !important; flex: 0 0 44px !important;
+    }
+    html body .chat-input-row { align-items: center; }
+    html body .composer-tools .tool-chip {
+      padding: 0 10px !important;
+      min-width: 0; white-space: nowrap;
+    }
+    html body .composer-tools .tool-chip.on {
+      background: var(--text-primary) !important; color: var(--bg-base) !important;
+    }
+    html body .composer-tools .chip-wrap { min-width: 0; }
+    html body .composer-tools .tool-chip.ds-br-chip {
+      margin-left: auto; box-shadow: none !important;
+      background: var(--accent-soft) !important;
+    }
+    @media (max-width: 410px) {
+      html body .composer-tools .tool-chip { padding: 0 7px !important; gap: 4px; }
+      .ds-br-chip span { display: none; }
+      html body .composer-tools .tool-chip.ds-br-chip { width: 34px; justify-content: center; }
+      .ds-br-chip svg { width: 16px; height: 16px; }
+    }
+    @media (max-width: 350px) {
+      html body .composer-tools .tool-chip { font-size: 12px !important; padding: 0 5px !important; }
+    }
+    @media (max-height: 530px) {
+      .welcome .welcome-sub { display: none; }
+      .welcome h1 { font-size: 21px; }
     }
     .ds-br-btn {
       display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px;
@@ -4082,14 +4133,9 @@
     /* 只在开合期间提升为合成层，平时不占显存，避免长时间挂着大图层掉帧 */
     html.ds-br-anim .ds-br-panel { will-change: transform, opacity; }
     .ds-br-panel.on { transform: none; opacity: 1; pointer-events: auto; }
-    /* 关闭时不用回弹曲线，收得干脆一点，结尾交给会话页的入场 */
-    html.ds-br-closing .ds-br-panel { transition: transform .4s cubic-bezier(.4,0,.25,1), opacity .26s ease; }
-    /* 会话页入场：从分支页回去时整页上浮淡入，和面板收起接上。
-       注意容器的真实类名是 .messages-container / .messages-list（不是 .messages） */
-    @keyframes dsBrArrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes dsBrArrive { from { opacity: .65; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     html.ds-br-arrive .messages-container,
-    html.ds-br-arrive .messages-list,
-    html.ds-br-arrive .chat-input-container { animation: dsBrArrive .34s cubic-bezier(.22,.9,.3,1) both; }
+    html.ds-br-arrive .chat-input-container { animation: dsBrArrive .24s var(--ds-ease-smooth) both; }
     @media (prefers-reduced-motion: reduce) {
       html.ds-br-arrive .messages-container,
       html.ds-br-arrive .messages-list,
@@ -4839,7 +4885,31 @@
 
     /* ---------- 打开 / 关闭 ---------- */
     var brPushed = false;
+    var finishMotion;
+    function transitionPanel(opening) {
+      if (finishMotion) finishMotion();
+      var root = document.documentElement.classList;
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function finish(event) {
+        if (event && (event.target !== el || event.propertyName !== 'transform')) return;
+        el.removeEventListener('transitionend', finish);
+        clearTimeout(timer);
+        root.remove('ds-br-anim', 'ds-br-closing', 'ds-br-arrive');
+        finishMotion = null;
+      }
+      if (!reduced) {
+        root.add('ds-br-anim');
+        if (!opening) root.add('ds-br-closing', 'ds-br-arrive');
+        finishMotion = finish;
+        el.addEventListener('transitionend', finish);
+        var timer = setTimeout(finish, opening ? 370 : 290);
+      }
+      el.classList.toggle('on', opening);
+      el.setAttribute('aria-hidden', String(!opening));
+      el.inert = !opening;
+    }
     function open() {
+      if (!canBranch() || (el && el.classList.contains('on'))) return;
       build();
       syncBack();
       ui.sel = null;
@@ -4852,34 +4922,15 @@
       void el.offsetWidth;
       el.classList.remove('ds-br-fit');
       void el.offsetWidth;
-      var rt = document.documentElement;
-      rt.classList.remove('ds-br-arrive', 'ds-br-closing');
-      rt.classList.add('ds-br-anim');
-      clearTimeout(open._m);
-      open._m = setTimeout(function () { rt.classList.remove('ds-br-anim'); }, 560);
-      el.classList.add('on');
+      transitionPanel(true);
       if (!brPushed) {
         brPushed = true;
         try { history.pushState({ __dsbr: 1 }, ''); } catch (e) { brPushed = false; }
       }
     }
     function close(fromPop) {
-      if (!el) return;
-      /* 收起动作与会话页入场同时发生：面板略微推近淡出，后面那页同时上浮淡入，
-         这样「分支页 → 会话页」有连贯的过渡，而不是一帧切换 */
-      var root = document.documentElement;
-      root.classList.add('ds-br-closing');
-      clearTimeout(close._t);
-      close._t = setTimeout(function () { root.classList.remove('ds-br-closing'); }, 480);
-      root.classList.remove('ds-br-arrive');
-      void root.offsetWidth;
-      root.classList.add('ds-br-arrive');
-      clearTimeout(close._a);
-      close._a = setTimeout(function () { root.classList.remove('ds-br-arrive'); }, 380);
-      root.classList.add('ds-br-anim');
-      clearTimeout(close._m);
-      close._m = setTimeout(function () { root.classList.remove('ds-br-anim'); }, 480);
-      el.classList.remove('on');
+      if (!el || !el.classList.contains('on')) return;
+      transitionPanel(false);
       el.querySelector('.ds-br-sheet').classList.remove('on');
       ui.sel = null;
       if (brPushed && !fromPop) {
@@ -4902,12 +4953,7 @@
       close(true);
     });
 
-    /* ---------- 往输入区加东西的唯一入口 ----------
-       铁律：注入的元素一律 absolute 漂浮，绝不允许参与 .chat-input-container 的文档流。
-       App 用 host.offsetHeight 写 --composer-h，再用它算消息区留白、输入框宽度、
-       空白页图标位置（开屏鲸鱼落点靠实测位置衔接）；只要容器高度变了，图标会顶高、
-       开屏衔接和聚焦上移动画全部错位。这个 bug 已经反复出现过，所以在这里做成结构保证：
-       放进去之前记高度，放完之后核一次，一旦变高就立刻打回浮层并告警。 */
+    /* Floating overlays must not affect composer height. */
     function attachFloating(host, el, before) {
       var h0 = host.offsetHeight;
       if (before && before.parentNode === host) host.insertBefore(el, before);
@@ -4923,56 +4969,22 @@
       }
     }
 
-    /* 把按钮行钉在输入卡上沿上方 8px：容器里还有 .composer-tools 一行，
-       所以不能靠 bottom:100%，必须按 .chat-input-wrapper 的实测位置算。 */
-    var brLastB = -1, brLastEl = null;
-    function anchorBar() {
-      var host = document.querySelector('.chat-input-container');
-      var bar = document.querySelector('.ds-br-bar');
-      var card = host ? host.querySelector('.chat-input-wrapper') : null;
-      if (!host || !bar || !card) return;
-      // 万一被挪出容器（回到流内），先搬回浮层再继续量
-      if (bar.parentNode !== host) { attachFloating(host, bar); anchorBar(); return; }
-      var hr = host.getBoundingClientRect();
-      var cr = card.getBoundingClientRect();
-      if (!cr.height) return;
-      var b = Math.round(hr.bottom - cr.top + 8);
-      /* 缓存要跟着元素走：巡检重建按钮行后新元素没有内联变量，不能因为数值相同就跳过 */
-      if (b === brLastB && bar === brLastEl) return;
-      brLastB = b; brLastEl = bar;
-      bar.style.setProperty('--ds-br-b', b + 'px');
+    function canBranch() {
+      var c = byId(activeConvId());
+      if (!c) return false;
+      if (c.messages && c.messages.length) return true;
+      var data = loadData(c.id);
+      return !!(data && data.branches && Object.keys(data.branches).length > 1);
     }
-    function loopAnchorBar() {
-      anchorBar();
-      requestAnimationFrame(loopAnchorBar);
-    }
-    /* 兜底巡检：位置被外部样式改回 static、或被挪出容器时，重新拉回浮层。
-       这条链路是历史踩坑最多的（撑高 --composer-h → 空白页图标和开屏衔接错位），
-       所以除了入口自检，再留一道廉价巡检。 */
-    function guardBar() {
-      var host = document.querySelector('.chat-input-container');
-      var bar = document.querySelector('.ds-br-bar');
-      if (!host || !bar) return;
-      if (bar.parentNode !== host) attachFloating(host, bar);
-      if (getComputedStyle(bar).position !== 'absolute') {
-        bar.style.setProperty('position', 'absolute', 'important');
-        bar.style.setProperty('pointer-events', 'none', 'important');
-      }
-      anchorBar();
-    }
-    setInterval(guardBar, 800);
-    window.addEventListener('resize', guardBar);
-    if (!window.__dsBrLoop) { window.__dsBrLoop = true; requestAnimationFrame(loopAnchorBar); }
-
     function ensureButton() {
-      if (document.querySelector('.ds-br-chip')) return;
-      var host = document.querySelector('.chat-input-container');
-      var inner = host ? host.querySelector('.chat-input-inner') : null;
-      if (!host || !inner) return;
-      var bar = document.createElement('div');
-      bar.className = 'ds-br-bar';
-      attachFloating(host, bar, inner);
-      anchorBar();
+      var tools = document.querySelector('.composer-tools');
+      if (!tools) return;
+      var existing = tools.querySelector('.ds-br-chip');
+      if (!canBranch()) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing) return;
       var chip = document.createElement('button');
       chip.className = 'tool-chip ds-br-chip';
       chip.type = 'button';
@@ -4981,8 +4993,9 @@
         '<path d="M7.2 6h3.3c2 0 2 6 4.3 6h2"/><path d="M7.2 18h3.3c2 0 2-6 4.3-6"/></svg>' +
         '<span>分支</span>';
       chip.addEventListener('click', function (e) { e.preventDefault(); open(); });
-      bar.appendChild(chip);
-      anchorBar();
+      chip.setAttribute('aria-label', '查看分支图');
+      chip.title = '查看分支图';
+      tools.appendChild(chip);
     }
 
     /* 长按菜单里的「开新分支」也一并藏掉 */
@@ -5004,26 +5017,49 @@
       ensureButton();
       if (window.__dsStore && !window.__dsBrSub) {
         window.__dsBrSub = true;
-        window.__dsStore.subscribe(function () {
+        window.__dsStore.subscribe(function (state, previous) {
+          if (previous && previous.activeId !== state.activeId && previous.activeId && state.activeId &&
+              !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            requestAnimationFrame(function () {
+              var list = document.querySelector('.messages-list');
+              if (list && list.animate) list.animate([
+                { opacity: .45, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }
+              ], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
+            });
+          }
+          if (!previous || state.activeId !== previous.activeId ||
+              state.conversations !== previous.conversations) ensureButton();
           syncCleanup();
           syncBack();
           if (el && el.classList.contains('on')) render();
         });
         syncCleanup();
       }
-      var mo = new MutationObserver(function () {
-        if (!document.querySelector('.ds-br-chip')) {
-          if (mo._t) return;
-          mo._t = setTimeout(function () { mo._t = null; ensureButton(); }, 300);
-        } else {
-          anchorBar();
-        }
+      var pending = false;
+      var mo = new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          if (!record.target.classList || !record.target.classList.contains('messages-list')) return;
+          if (record.addedNodes.length !== 1 || record.removedNodes.length) return;
+          var node = record.addedNodes[0];
+          if (node === record.target.lastElementChild && node.matches && node.matches('.message')) {
+            node.classList.add('ds-new');
+            node.addEventListener('animationend', function done(e) {
+              if (e.target !== node) return;
+              node.classList.remove('ds-new');
+              node.removeEventListener('animationend', done);
+            });
+          }
+        });
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () {
+          pending = false;
+          ensureButton();
+        });
       });
       mo.observe(document.body, { childList: true, subtree: true });
-      setInterval(function () { anchorBar(); hideNativeBranch(); }, 1500);
+      setInterval(hideNativeBranch, 1500);
       hideNativeBranch();
-      setTimeout(ensureButton, 600);
-      setTimeout(ensureButton, 1800);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
