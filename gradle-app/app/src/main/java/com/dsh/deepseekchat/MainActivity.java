@@ -249,6 +249,8 @@ public class MainActivity extends Activity {
      * 与输入法自身的滑动动画完全不同步）。改为 overlay 布局 + WindowInsetsAnimation：
      * 系统每帧回调 IME 的动画进度，这里把它推给网页，让容器高度逐帧跟随。
      */
+    private int imeAnimations;
+
     private void setupImeAnimation() {
         if (Build.VERSION.SDK_INT < 30) return;
         try {
@@ -260,20 +262,32 @@ public class MainActivity extends Activity {
                         WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()).top;
                 int ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
                 int nav = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
-                pushInsetsJs(top, ime, nav);
+                // Android dispatches the final layout before the first animation frame.
+                if (imeAnimations == 0) pushInsetsJs(top, ime, nav);
                 return insets;
             });
             webView.setWindowInsetsAnimationCallback(
                     new WindowInsetsAnimation.Callback(
                             WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
                         @Override
+                        public void onPrepare(WindowInsetsAnimation animation) {
+                            if ((animation.getTypeMask() & WindowInsets.Type.ime()) != 0) imeAnimations++;
+                        }
+
+                        @Override
+                        public void onEnd(WindowInsetsAnimation animation) {
+                            if ((animation.getTypeMask() & WindowInsets.Type.ime()) == 0) return;
+                            imeAnimations = Math.max(0, imeAnimations - 1);
+                            if (imeAnimations == 0) webView.requestApplyInsets();
+                        }
+
+                        @Override
                         public WindowInsets onProgress(WindowInsets insets,
                                                        java.util.List<WindowInsetsAnimation> running) {
                             int ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
-                            if (ime != lastInsetIme) {
-                                lastInsetIme = ime;
-                                pushInsetsJs(lastInsetTop, ime, lastInsetNav);
-                            }
+                            int top = insets.getInsets(WindowInsets.Type.statusBars()
+                                    | WindowInsets.Type.displayCutout()).top;
+                            pushInsetsJs(top, ime, insets.getInsets(WindowInsets.Type.navigationBars()).bottom);
                             return insets;
                         }
                     });

@@ -4068,6 +4068,28 @@
     }
     html body .chat-input-row .input-plus, html body .chat-input-row .send-btn {
       width: 44px !important; height: 44px !important; flex: 0 0 44px !important;
+      /* A 34px circle inside a 44px touch target. */
+      border: 5px solid transparent !important;
+      box-sizing: border-box;
+      padding: 0 !important;
+      background: #e5e5e7 padding-box !important;
+      color: #616166 !important;
+      box-shadow: none !important;
+    }
+    html body .chat-input-row .send-btn:enabled,
+    html body .chat-input-row .input-plus:active {
+      background: #78787e padding-box !important;
+      color: white !important;
+    }
+    html body .chat-input-row .send-btn:disabled {
+      background: #b9b9be padding-box !important;
+      color: white !important;
+      opacity: 1 !important;
+    }
+    html[data-theme="dark"] body .chat-input-row .input-plus,
+    html[data-theme="dark"] body .chat-input-row .send-btn:disabled {
+      background: #505055 padding-box !important;
+      color: #dedee2 !important;
     }
     html body .chat-input-row { align-items: center; }
     html body .composer-tools .tool-chip {
@@ -4091,7 +4113,7 @@
     @media (max-width: 350px) {
       html body .composer-tools .tool-chip { font-size: 12px !important; padding: 0 5px !important; }
     }
-    @media (max-height: 530px) {
+    @media (max-height: 530px) and (orientation: landscape) {
       .welcome .welcome-sub { display: none; }
       .welcome h1 { font-size: 21px; }
     }

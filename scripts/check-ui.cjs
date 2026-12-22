@@ -22,7 +22,31 @@ async function check(browser) {
   for (const selector of ['.input-plus', '.send-btn']) {
     const box = await page.locator(selector).boundingBox()
     assert.ok(box.width >= 44 && box.height >= 44)
+    const circle = await page.locator(selector).evaluate(el => {
+      const style = getComputedStyle(el)
+      return el.offsetWidth - 2 * parseFloat(style.borderLeftWidth)
+    })
+    assert.equal(circle, 34)
   }
+  const positions = await page.evaluate(async () => {
+    const frames = []
+    for (const bottom of [0, 10, 52, 124, 192, 232, 250, 232, 192, 124, 52, 10, 0]) {
+      window.__insets(0, bottom * devicePixelRatio, 0)
+      await new Promise(requestAnimationFrame)
+      frames.push(['.welcome-logo', '.welcome h1', '.chat-input-container'].map(
+        selector => document.querySelector(selector).getBoundingClientRect().top))
+    }
+    return frames
+  })
+  for (const [logo, title, input] of positions) {
+    assert.ok(Math.abs(title - logo - (positions[0][1] - positions[0][0])) < 1)
+    assert.ok(Math.abs(2 * (positions[0][0] - logo) - (positions[0][2] - input)) < 2)
+  }
+  assert.ok(positions[0][0] - positions[6][0] > 115)
+  // Exit native inset mode before testing browser viewport resizes.
+  await page.reload()
+  await page.locator('#boot').waitFor({ state: 'hidden' })
+  await page.locator('.welcome').waitFor()
   await page.evaluate(() => {
     const store = window.__dsStore.getState()
     const id = store.createConversation()
