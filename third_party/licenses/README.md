@@ -2,7 +2,8 @@
 
 These files are copied from the reference project's installed dependencies or
 preserved from their upstream package notices. They accompany the compiled
-assets under `android/assets/public/` and the reference source under
+assets under `gradle-app/app/src/main/assets/public/`, the historical
+snapshot under `android/assets/public/`, and the reference source under
 `reference/react-source/`.
 
 - `playwright-core/` contains the package's bundled NOTICE/license files,

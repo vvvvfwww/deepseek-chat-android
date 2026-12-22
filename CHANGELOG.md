@@ -2,7 +2,7 @@
 
 ## 3.0.2 — 2026-12-20
 
-- 以 `2.7.4` 实际发布的 `android/assets/public/` 为前端基线，恢复启动幕、统一卡片样式、数学公式、文件解析、分支工具栏等既有优化。
+- 延续 3.0.1 已恢复的前端资源，在 `gradle-app/app/src/main/assets/public/` 中优化动效。
 - 在启动幕、Canvas、消息项和分支面板之间统一动效曲线与时序，改善进入首页、打开/关闭面板时的衔接。
 - 增加 `prefers-reduced-motion` 适配，减少对用户系统动效偏好的干扰。
 - Gradle 工程版本升级为 `3.0.2`（`versionCode 302`），生成 `release/DeepSeek-Chat-3.0.2.apk`。

@@ -20,7 +20,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.0.2.apk`](release/DeepSeek-Chat-3.0.2.apk)，或从 [Releases](https://github.com/vvvvfwww/deepseek-chat-android/releases/latest) 下载。当前版本为 **3.0.2**（`versionCode 302`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` / `3.0.1`。
+1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.0.2.apk`](release/DeepSeek-Chat-3.0.2.apk)。当前版本为 **3.0.2**（`versionCode 302`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` / `3.0.1`。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -56,15 +56,7 @@ npm run build
 cd ../..
 ```
 
-`npm run build` 只生成参考前端的 `dist/`，不会自动覆盖发布资源。若明确要用参考工程替换 APK 内的前端，需要自行同步：
-
-```bash
-# PowerShell
-Copy-Item -Recurse -Force reference/react-source/dist/* gradle-app/app/src/main/assets/public/
-
-# Linux/macOS
-cp -R reference/react-source/dist/. gradle-app/app/src/main/assets/public/
-```
+参考构建仅用于验证。请在 `gradle-app/app/src/main/assets/public/` 中集成并测试改动，整目录覆盖会丢失发布版的启动动画、公式渲染和分支工具栏等优化。
 
 ### Gradle 构建
 
@@ -105,14 +97,14 @@ bash scripts/build-apk.sh
 - `3.0.1`：将 `2.7.4` 实际发布的 HTML、KaTeX、Markdown、PDF/XLSX 等前端资源恢复到 Gradle 工程，避免发布包丢失既有优化。
 - `3.0.2`：在完整 `2.7.4` 发布资源基线上加入启动幕、画布、消息项和分支面板的衔接动效优化；统一缓动曲线，并尊重 `prefers-reduced-motion`。
 
-**发布资产边界：** `3.0.2` APK 的前端资源以 `android/assets/public/` 的 `2.7.4` 发布快照为基线；`reference/react-source/` 是可维护的参考源码，不代表每次 `npm run build` 都能直接生成与发布 APK 字节等价的前端包。修改参考源码后必须显式同步 `dist/`，再重新构建 APK 并做真机回归。
+当前 APK 直接打包 `gradle-app/app/src/main/assets/public/`。修改参考源码后，需将对应变更移植到该目录，再构建 APK 并进行真机回归。
 
 ## 网页预览与参考前端
 
 预览实际发布版前端资源：
 
 ```bash
-python3 -m http.server 8080 --directory android/assets/public
+python -m http.server 8080 --bind 127.0.0.1 --directory gradle-app/app/src/main/assets/public
 ```
 
 然后打开 <http://127.0.0.1:8080/>。纯浏览器环境没有 Android 原生桥，文件保存、系统文件选择、原生请求及输入法相关行为需在 APK 中验证；直接从浏览器调用模型服务还要求服务端允许 CORS。
