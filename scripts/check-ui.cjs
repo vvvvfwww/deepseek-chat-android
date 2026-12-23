@@ -176,6 +176,9 @@ async function check(browser) {
     const boxes = await page.locator('.composer-tools button:visible').evaluateAll(nodes =>
       nodes.map(node => node.getBoundingClientRect().toJSON()))
     assert.equal(boxes.length, 3)
+    const attach = await page.locator('.input-plus').boundingBox()
+    const gap = boxes[0].left - attach.x - attach.width
+    assert.ok(gap >= 0 && gap <= 10, JSON.stringify({width, gap}))
     const title = await page.locator('.topbar-title').boundingBox()
     const settings = await page.locator('.ds-flow-settings').boundingBox()
     assert.ok(title.x + title.width <= settings.x)
