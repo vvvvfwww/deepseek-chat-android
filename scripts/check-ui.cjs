@@ -114,7 +114,7 @@ async function check(browser) {
     for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true
     return false
   })
-  assert.equal(await page.locator('.ds-reply-field').count(), 1)
+  assert.equal(await page.locator('.ds-reply-field').count(), 0)
   const chip = page.locator('.ds-br-chip')
   assert.equal(await chip.count(), 0)
   await page.locator('.welcome').evaluate(async el => {
@@ -179,31 +179,17 @@ async function check(browser) {
   await page.locator('.send-btn.stop').waitFor({ state: 'hidden' })
   await page.waitForFunction(() => !document.querySelector('.markdown-body p')?.style.clipPath)
   assert.equal(await page.locator('.message-assistant .markdown-body').innerText(), '星光穿过夜空，落在窗台。')
-  await page.waitForFunction(() => {
-    const message = document.querySelector('.message-assistant .message-content')
-    const canvas = document.querySelector('.ds-reply-field')
-    if (!message || !canvas) return false
-    const rect = message.getBoundingClientRect()
-    const dpr = canvas.width / innerWidth
-    const left = Math.max(0, Math.floor((rect.left - 60) * dpr))
-    const top = Math.max(0, Math.floor((rect.top - 55) * dpr))
-    const width = Math.min(95, innerWidth - left / dpr) * dpr
-    const height = Math.max(1, rect.top - 3 - top / dpr) * dpr
-    const pixels = canvas.getContext('2d').getImageData(left, top, width, height).data
-    let visible = 0
-    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 100) visible++
-    return visible >= 12
-  })
+  assert.equal(await page.locator('.ds-reply-field').count(), 0)
   await chip.waitFor()
   const assertClear = selector => page.waitForFunction(sel => {
     const c = document.querySelector(sel)
     const pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
     return !pixels.some((v, i) => i % 4 === 3 && v)
   }, selector)
+  await assertClear('.ds-text-field')
   await assertClear('.ds-particle-field')
   await page.locator('[title="历史对话"]').click()
   await page.locator('.sider.open').waitFor()
-  await assertClear('.ds-reply-field')
   await assertClear('.ds-particle-field')
   await page.locator('.sider-mask.show').click({ position: { x: 350, y: 200 } })
   await page.locator('.sider.open').waitFor({ state: 'detached' })

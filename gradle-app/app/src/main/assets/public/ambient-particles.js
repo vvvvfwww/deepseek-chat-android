@@ -7,23 +7,16 @@
     canvas.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(canvas, root);
 
-    var replyCanvas = document.createElement('canvas');
-    replyCanvas.className = 'ds-reply-field';
-    replyCanvas.setAttribute('aria-hidden', 'true');
-    document.body.insertBefore(replyCanvas, root);
-
     var textCanvas = document.createElement('canvas');
     textCanvas.className = 'ds-text-field';
     textCanvas.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(textCanvas, root);
 
     var ctx = canvas.getContext('2d', { alpha: true });
-    var replyCtx = replyCanvas.getContext('2d', { alpha: true });
     var textCtx = textCanvas.getContext('2d', { alpha: true });
-    if (!ctx || !replyCtx || !textCtx) return;
+    if (!ctx || !textCtx) return;
 
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var starts = new WeakMap();
     var glyphs = new Map();
     var pending = [];
     var observed = new WeakMap();
@@ -62,10 +55,6 @@
       if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
         canvas.width = nextWidth;
         canvas.height = nextHeight;
-      }
-      if (replyCanvas.width !== nextWidth || replyCanvas.height !== nextHeight) {
-        replyCanvas.width = nextWidth;
-        replyCanvas.height = nextHeight;
       }
       if (textCanvas.width !== nextWidth || textCanvas.height !== nextHeight) {
         textCanvas.width = nextWidth;
@@ -276,7 +265,6 @@
       var rate = Number.isFinite(rateValue) ? Math.max(0, Math.min(2, rateValue)) : 1;
       particleRate = rate;
       var staticMotion = reduce.matches || html.dataset.motion === 'off';
-      var flowTime = staticMotion ? 0 : now * [0.00072, 0.00125, 0.00185][rate];
       var blocked = !!root.querySelector('.sider.open, .sider-mask.show, .settings-transition, .select-topbar, .find-bar') ||
         !!document.querySelector('.ds-br-panel.on, .reading-sheet, .chip-menu, [role="dialog"]');
       var empty = !!root.querySelector('.main .messages-container .welcome');
@@ -295,8 +283,6 @@
         html.classList.remove('flow-reveal');
         boot = null;
       }
-      var messages = blocked || empty || (boot && boot.isConnected) ? [] : root.querySelectorAll('.main .message-assistant');
-      var marks = [];
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
@@ -374,9 +360,6 @@
         }
       }
 
-      replyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      replyCtx.clearRect(0, 0, width, height);
-      replyCtx.fillStyle = dark ? '#fafafa' : '#171717';
       textCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       textCtx.clearRect(0, 0, width, height);
       textCtx.fillStyle = dark ? '#f2f2f4' : '#242428';
@@ -387,70 +370,8 @@
       }
       var viewport = viewportElement.getBoundingClientRect();
 
-      for (var m = 0; m < messages.length; m++) {
-        var content = messages[m].querySelector(':scope > .message-content');
-        if (!content || content.querySelector('.thinking-indicator, .stopped-hint') ||
-            !content.textContent.trim()) continue;
-        var rect = content.getBoundingClientRect();
-        if (rect.top - 22 < viewport.top || rect.top > viewport.bottom) continue;
-        var started = starts.get(content);
-        if (started === undefined) {
-          started = content.classList.contains('streaming') ? now : now - 1300;
-          starts.set(content, started);
-        }
-        marks.push({ rect: rect, started: started, index: m });
-      }
-
       drawWriting(now, viewport, Math.min(viewport.bottom, fieldBottom), enabled && !empty);
-      if (!level || !messages.length) return;
-      for (var j = 0; j < marks.length; j++) {
-        var mark = marks[j];
-        var rect = mark.rect;
-        var travel = staticMotion ? 1 : (now - mark.started) / [1250, 970, 760][rate];
-        var cx = rect.left + 10;
-        var cy = rect.top - 11;
-        var base = (mark.index * 11 + 3) % points.length;
-
-        replyCtx.save();
-        replyCtx.beginPath();
-        replyCtx.rect(viewport.left, viewport.top, viewport.width, viewport.height);
-        replyCtx.clip();
-        for (var k = 0; k < 22; k++) {
-          var q = points[(base + k * 3) % points.length];
-          var progress = smooth((travel - q.noise * .22) / .78);
-          var radius = Math.sqrt((k + 0.5) / 22);
-          var angle = k * 2.399963 + 0.53 * Math.sin(flowTime * (0.56 + 0.26 * q.u) + q.theta);
-          var a = radius * Math.cos(angle);
-          var b = radius * Math.sin(angle);
-          var dx = a + 0.34 * Math.sin(3.6 * b + flowTime * 0.91) +
-            0.17 * Math.sin(5 * a - 2 * b - flowTime * 1.31);
-          var dy = b + 0.36 * Math.cos(3.8 * dx - flowTime * 0.78) +
-            0.16 * Math.sin(4 * b + 2 * a + flowTime * 1.47);
-          var warped = Math.hypot(dx, dy);
-          var irregular = 1 + 0.12 * Math.sin(4 * angle + flowTime * 0.72) +
-            0.08 * Math.cos(7 * angle - flowTime * 0.46);
-          var scale = 11.8 * irregular / (1 + 0.52 * warped * warped);
-          var depth = Math.sin(3 * dx - 2 * dy + flowTime * 0.84 + q.noise * 2);
-          var endX = cx + scale * dx;
-          var endY = cy + scale * dy;
-          var fromX = cx + 12 * Math.sin(q.theta);
-          var fromY = cy + 8 * Math.cos(q.theta);
-          var x = fromX + (endX - fromX) * progress +
-            Math.sin(Math.PI * progress) * (6 * Math.sin(q.theta + progress * 2) +
-              3 * Math.sin(6 * q.v + progress * 4));
-          var y = fromY + (endY - fromY) * progress +
-            Math.sin(Math.PI * progress) * (5 * Math.cos(q.theta - progress * 3) - 4);
-
-          replyCtx.globalAlpha = [0, 0.86, 1][level] *
-            (0.22 + progress * (0.57 + 0.21 * depth));
-          replyCtx.beginPath();
-          replyCtx.arc(x, y, 0.58 + progress * (0.22 + 0.22 * depth + 0.11 * q.u), 0, Math.PI * 2);
-          replyCtx.fill();
-        }
-        replyCtx.restore();
-      }
       ctx.globalAlpha = 1;
-      replyCtx.globalAlpha = 1;
     }
 
     function frame(now) {
