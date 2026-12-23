@@ -17,6 +17,33 @@ async function check(browser) {
   await page.goto('http://localhost/')
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
+  await page.waitForFunction(() => document.body.classList.contains('flow-empty'))
+  await page.locator('.ds-flow-settings').waitFor()
+  assert.equal((await page.locator('.messages-container').innerText()).trim(), '')
+  assert.deepEqual(await page.locator('.topbar:not(.select-topbar) button').evaluateAll(
+    buttons => buttons.map(button => button.title)), ['历史对话', '设置', '新对话'])
+  const composerLayout = await page.evaluate(() => {
+    const text = document.querySelector('.chat-textarea').getBoundingClientRect()
+    const attach = document.querySelector('.input-plus').getBoundingClientRect()
+    const send = document.querySelector('.send-btn').getBoundingClientRect()
+    return { textTop: text.top, attachTop: attach.top, sendTop: send.top, width: document.documentElement.scrollWidth }
+  })
+  assert.ok(composerLayout.attachTop > composerLayout.textTop + 20)
+  assert.ok(composerLayout.sendTop > composerLayout.textTop + 20)
+  assert.ok(composerLayout.width <= 360)
+  await page.locator('.ds-flow-settings').click()
+  await page.locator('.settings-page').waitFor()
+  await page.locator('.ds-flow-particle-entry').waitFor()
+  await page.locator('.ds-flow-particle-entry').click()
+  await page.locator('.ds-flow-particle-page').waitFor()
+  const particleChoice = page.locator('.ds-flow-particle-page .ds-flow-choice').first()
+  await particleChoice.getByRole('button', { name: '关闭' }).click()
+  assert.equal(await page.evaluate(() => localStorage.getItem('dsh-flow-particles')), '0')
+  await particleChoice.getByRole('button', { name: '轻柔' }).click()
+  assert.equal(await page.evaluate(() => localStorage.getItem('dsh-flow-particles')), '1')
+  await page.locator('.ds-flow-particle-page .settings-header button').click()
+  await page.locator('.settings-page .settings-header .icon-btn').first().click()
+  await page.locator('.settings-page').waitFor({ state: 'detached' })
   await page.waitForFunction(() => {
     const canvas = document.querySelector('.ds-particle-field')
     if (!canvas) return false
@@ -34,7 +61,7 @@ async function check(browser) {
   })
   const search = page.locator('.composer-tools [title="联网搜索"]')
   await search.click()
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.composer-tools .tool-chip.on')).backgroundColor === 'rgb(113, 113, 119)')
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.composer-tools .tool-chip.on')).backgroundColor === 'rgb(226, 226, 228)')
   await search.click()
   for (const selector of ['.input-plus', '.send-btn']) {
     const box = await page.locator(selector).boundingBox()
@@ -50,16 +77,11 @@ async function check(browser) {
     for (const bottom of [0, 10, 52, 124, 192, 232, 250, 232, 192, 124, 52, 10, 0]) {
       window.__insets(0, bottom * devicePixelRatio, 0)
       await new Promise(requestAnimationFrame)
-      frames.push(['.welcome-logo', '.welcome h1', '.chat-input-container'].map(
-        selector => document.querySelector(selector).getBoundingClientRect().top))
+      frames.push(document.querySelector('.chat-input-container').getBoundingClientRect().top)
     }
     return frames
   })
-  for (const [logo, title, input] of positions) {
-    assert.ok(Math.abs(title - logo - (positions[0][1] - positions[0][0])) < 1)
-    assert.ok(Math.abs(2 * (positions[0][0] - logo) - (positions[0][2] - input)) < 2)
-  }
-  assert.ok(positions[0][0] - positions[6][0] > 115)
+  assert.ok(positions[0] - positions[6] > 115)
   // Exit native inset mode before testing browser viewport resizes.
   await page.reload()
   await page.locator('#boot').waitFor({ state: 'hidden' })

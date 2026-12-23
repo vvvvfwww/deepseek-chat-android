@@ -69,9 +69,16 @@
       var color = dark ? '246,246,247' : '38,38,38';
       var welcome = !!document.querySelector('.welcome');
       var settings = !!document.querySelector('.settings-page');
+      var savedLevel = localStorage.getItem('dsh-flow-particles');
+      var savedRate = localStorage.getItem('dsh-flow-particle-rate');
+      var level = savedLevel === null ? 1 : Number(savedLevel);
+      var rate = savedRate === null ? 1 : Number(savedRate);
+      if (!Number.isFinite(level)) level = 1;
+      if (!Number.isFinite(rate)) rate = 1;
       var strength = settings ? 0.018 : welcome ? 0.12 : 0.045;
+      strength *= [0, 1, 1.65][Math.max(0, Math.min(2, level))];
       var staticMotion = reduce.matches || html.dataset.motion === 'off';
-      var time = staticMotion ? 0 : now * 0.00014;
+      var time = staticMotion ? 0 : now * [0.00009, 0.00014, 0.00022][Math.max(0, Math.min(2, rate))];
 
       ctx.fillStyle = 'rgb(' + color + ')';
       replyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -90,6 +97,7 @@
       }
 
       var messages = document.querySelectorAll('.message-assistant');
+      if (!level) messages = [];
       for (var m = 0; m < messages.length; m++) {
         var content = messages[m].querySelector(':scope > .message-content');
         if (!content || content.querySelector('.thinking-indicator, .stopped-hint')) continue;

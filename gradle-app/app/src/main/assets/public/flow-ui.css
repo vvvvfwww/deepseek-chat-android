@@ -1,0 +1,285 @@
+html body #root .main {
+  position: relative;
+  background: transparent !important;
+}
+html body #root .main > .topbar:not(.select-topbar) {
+  position: relative;
+  height: 58px;
+  min-height: 58px;
+  padding: 0 12px;
+  gap: 5px;
+  background: transparent !important;
+}
+html body #root .main > .topbar:not(.select-topbar) .topbar-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 47vw;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+html body #root .main > .topbar:not(.select-topbar) > .icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(120, 120, 120, .08);
+  transition: background-color 180ms ease, transform 150ms ease;
+}
+html body #root .app .ds-flow-particle-page {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  min-width: 0;
+  background: var(--bg-base) !important;
+}
+html body #root .main .ds-flow-particle-page .settings-body {
+  padding: 14px 16px 36px;
+}
+.ds-flow-particle-preview {
+  position: relative;
+  height: 148px;
+  margin: 4px 0 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  border-radius: 22px;
+  background: var(--bg-elevated);
+}
+.ds-flow-particle-preview i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  animation: ds-flow-preview-drift 2.6s ease-in-out infinite alternate;
+}
+.ds-flow-choice {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--bg-sunken);
+}
+.ds-flow-choice button {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border-radius: 13px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.ds-flow-choice button[aria-pressed="true"] {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .09);
+}
+@keyframes ds-flow-preview-drift {
+  to { transform: translate3d(5px, -4px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-flow-particle-preview i { animation: none; }
+}
+html body #root .main > .topbar:not(.select-topbar) > .icon-btn:hover {
+  background: rgba(120, 120, 120, .14);
+}
+html body #root .main > .topbar:not(.select-topbar) > .icon-btn:active {
+  transform: scale(.94);
+}
+html body #root .main > .topbar:not(.select-topbar) > .icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.65;
+}
+html body #root .main > .topbar:not(.select-topbar) > .ds-flow-settings {
+  margin-left: auto;
+}
+html body #root .main .messages-container {
+  background: transparent;
+}
+html body #root .main .welcome {
+  justify-content: center;
+  gap: 0;
+  padding: 12px 20px;
+  background: transparent;
+}
+html body #root .main .welcome-logo {
+  transition: none;
+}
+html body.flow-empty #root .main .welcome-logo,
+html body.flow-empty #root .main .welcome h1,
+html body.flow-empty #root .main .welcome .welcome-sub,
+html body.flow-empty #root .main .welcome .setup-btn {
+  display: none !important;
+}
+html body #root .main .chat-input-container {
+  padding-inline: 12px;
+}
+html body #root .main .chat-input-inner {
+  position: relative !important;
+  display: block !important;
+  width: 100%;
+  max-width: var(--content-width);
+  min-height: 106px;
+  padding: 11px 10px 58px !important;
+  margin: 0 auto 7px !important;
+  border: 1px solid var(--ds-card-border, rgba(0, 0, 0, .08)) !important;
+  border-radius: 26px !important;
+  background: var(--bg-elevated, #fff) !important;
+  box-shadow: 0 3px 20px rgba(0, 0, 0, .055) !important;
+  overflow: visible;
+}
+html body #root .main .chat-input-wrapper {
+  position: static !important;
+  display: block !important;
+  width: 100%;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html body #root .main .chat-input-row {
+  position: static !important;
+  display: block !important;
+  min-height: 39px;
+  margin: 0;
+  padding: 0;
+}
+html body #root .main .chat-textarea {
+  display: block;
+  width: 100% !important;
+  min-height: 40px !important;
+  max-height: 122px;
+  padding: 5px 6px 7px !important;
+  border: 0 !important;
+  border-radius: 14px;
+  background: transparent !important;
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 23px;
+}
+html body #root .main .chat-textarea:focus {
+  outline: none !important;
+}
+html body #root .main .attach-menu-wrap {
+  position: absolute !important;
+  top: auto !important;
+  right: auto !important;
+  left: 7px !important;
+  bottom: 7px !important;
+  z-index: 2;
+}
+html body #root .main .chat-input-row .input-plus,
+html body #root .main .chat-input-row .send-btn {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+html body #root .main .chat-input-row .input-plus {
+  background: #ececee !important;
+  color: #58585d !important;
+}
+html body #root .main .chat-input-row .send-btn {
+  position: absolute !important;
+  top: auto !important;
+  right: 7px !important;
+  bottom: 7px !important;
+  left: auto !important;
+  z-index: 2;
+  border: 5px solid transparent !important;
+  border-radius: 50% !important;
+  background: #b5b5ba padding-box !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+html body #root .main .chat-input-row .send-btn:enabled {
+  background: #68686e padding-box !important;
+}
+html body #root .main .composer-tools {
+  position: absolute !important;
+  left: 49px;
+  right: 49px;
+  bottom: 10px;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px !important;
+  width: auto !important;
+  height: 34px;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: transparent !important;
+  background-image: none !important;
+  scrollbar-width: none;
+}
+html body #root .main .composer-tools::-webkit-scrollbar {
+  display: none;
+}
+html body #root .main .composer-tools > * {
+  flex: 0 0 auto;
+}
+html body #root .main .composer-tools .tool-chip {
+  min-height: 33px;
+  height: 33px;
+  padding: 0 9px !important;
+  border: 0 !important;
+  border-radius: 18px;
+  background: #f0f0f1 !important;
+  color: #5c5c61 !important;
+  font-size: 12px;
+  font-weight: 500;
+}
+html body #root .main .composer-tools .tool-chip.on {
+  background: #e2e2e4 !important;
+  color: #27272a !important;
+}
+html body #root .main .composer-tools .tool-chip svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.65;
+}
+html[data-theme="dark"] body #root .main .chat-input-row .input-plus,
+html[data-style="ink"] body #root .main .chat-input-row .input-plus {
+  background: #404044 !important;
+  color: #ededee !important;
+}
+html[data-theme="dark"] body #root .main .composer-tools .tool-chip,
+html[data-style="ink"] body #root .main .composer-tools .tool-chip {
+  background: #29292d !important;
+  color: #c9c9ce !important;
+}
+html[data-theme="dark"] body #root .main .composer-tools .tool-chip.on,
+html[data-style="ink"] body #root .main .composer-tools .tool-chip.on {
+  background: #414146 !important;
+  color: #fff !important;
+}
+@media (max-width: 360px) {
+  html body #root .main .chat-input-container {
+    padding-inline: 8px;
+  }
+  html body #root .main .chat-input-inner {
+    min-height: 102px;
+  }
+  html body #root .main .composer-tools {
+    left: 45px;
+    right: 45px;
+    justify-content: flex-start;
+  }
+  html body #root .main .composer-tools .tool-chip {
+    padding-inline: 7px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #root .main > .topbar:not(.select-topbar) > .icon-btn,
+  html body #root .main .chat-input-inner {
+    transition: none !important;
+  }
+}
