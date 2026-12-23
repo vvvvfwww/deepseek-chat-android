@@ -17,6 +17,14 @@ async function check(browser) {
   await page.goto('http://localhost/')
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('.ds-particle-field')
+    if (!canvas) return false
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true
+    return false
+  })
+  assert.equal(await page.locator('.ds-reply-field').count(), 1)
   const chip = page.locator('.ds-br-chip')
   assert.equal(await chip.count(), 0)
   await page.locator('.welcome').evaluate(async el => {
@@ -71,6 +79,21 @@ async function check(browser) {
   await page.locator('.message-content.streaming').waitFor()
   await page.evaluate(() => window.finishReply())
   await page.locator('.send-btn.stop').waitFor({ state: 'hidden' })
+  await page.waitForFunction(() => {
+    const message = document.querySelector('.message-assistant .message-content')
+    const canvas = document.querySelector('.ds-reply-field')
+    if (!message || !canvas) return false
+    const rect = message.getBoundingClientRect()
+    const dpr = canvas.width / innerWidth
+    const left = Math.max(0, Math.floor((rect.left - 60) * dpr))
+    const top = Math.max(0, Math.floor((rect.top - 55) * dpr))
+    const width = Math.min(95, innerWidth - left / dpr) * dpr
+    const height = Math.max(1, rect.top - 3 - top / dpr) * dpr
+    const pixels = canvas.getContext('2d').getImageData(left, top, width, height).data
+    let visible = 0
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 100) visible++
+    return visible >= 12
+  })
   await chip.waitFor()
   for (const width of [320, 360, 412]) {
     await page.setViewportSize({ width, height: 680 })
