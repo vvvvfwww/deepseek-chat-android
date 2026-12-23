@@ -14,7 +14,13 @@ async function check(browser) {
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
     return route.fulfill({ path: path.join(assets, file) }).catch(() => route.abort())
   })
-  await page.goto('http://localhost/')
+  await page.goto('http://localhost/?boot=1')
+  await page.waitForFunction(() => {
+    const c = document.querySelector('.ds-particle-field')
+    if (!c || !document.querySelector('#boot[data-flow]')) return false
+    const ink = c.getContext('2d').getImageData(c.width / 2 - 32, c.height / 2 - 32, 64, 64).data
+    return ink.some((v, i) => i % 4 === 3 && v > 130)
+  })
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
   await page.waitForFunction(() => document.body.classList.contains('flow-empty'))
@@ -31,11 +37,32 @@ async function check(browser) {
   assert.ok(composerLayout.attachTop > composerLayout.textTop + 20)
   assert.ok(composerLayout.sendTop > composerLayout.textTop + 20)
   assert.ok(composerLayout.width <= 360)
+  await page.waitForFunction(() => !document.documentElement.classList.contains('flow-launching'))
+  const composer = page.locator('.chat-input-inner')
+  assert.equal(await composer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(239, 239, 239)')
+  await composer.locator('textarea').focus()
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.chat-input-inner')).backgroundColor === 'rgb(245, 245, 245)')
+  await composer.locator('textarea').blur()
   await page.locator('.ds-flow-settings').click()
   await page.locator('.settings-page').waitFor()
   await page.locator('.ds-flow-particle-entry').waitFor()
+  assert.deepEqual(await page.locator('.settings-section-title').allTextContents(),
+    ['模型与对话', '外观与动效', '使用与数据'])
+  assert.deepEqual(await page.locator('.settings-section').nth(1).locator('.settings-item-title').allTextContents(),
+    ['外观', '粒子背景', '阅读与个性化', '启动动画', '加载动画'])
+  assert.deepEqual(await page.locator('.settings-section').nth(1).locator('.settings-item').evaluateAll(items =>
+    items.map(item => ({ title: item.querySelector('.settings-item-title').textContent, order: Number(getComputedStyle(item).order) }))
+      .sort((a, b) => a.order - b.order).map(item => item.title)),
+    ['外观', '粒子背景', '阅读与个性化', '启动动画', '加载动画'])
   await page.locator('.ds-flow-particle-entry').click()
   await page.locator('.ds-flow-particle-page').waitFor()
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('.ds-flow-particle-preview canvas')
+    if (!canvas) return false
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true
+    return false
+  })
   const particleChoice = page.locator('.ds-flow-particle-page .ds-flow-choice').first()
   await particleChoice.getByRole('button', { name: '关闭' }).click()
   assert.equal(await page.evaluate(() => localStorage.getItem('dsh-flow-particles')), '0')
@@ -65,12 +92,13 @@ async function check(browser) {
   await search.click()
   for (const selector of ['.input-plus', '.send-btn']) {
     const box = await page.locator(selector).boundingBox()
-    assert.ok(box.width >= 44 && box.height >= 44)
+    assert.equal(box.width, 36)
+    assert.equal(box.height, 36)
     const circle = await page.locator(selector).evaluate(el => {
       const style = getComputedStyle(el)
       return el.offsetWidth - 2 * parseFloat(style.borderLeftWidth)
     })
-    assert.equal(circle, 34)
+    assert.equal(circle, 36)
   }
   const positions = await page.evaluate(async () => {
     const frames = []

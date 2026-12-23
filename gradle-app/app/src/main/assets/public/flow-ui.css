@@ -1,6 +1,72 @@
+html.flow-launching body #root {
+  opacity: 0;
+  pointer-events: none;
+}
+html.flow-reveal body #root {
+  animation: flow-reveal 380ms ease;
+}
+@keyframes flow-reveal { from { opacity: 0; } to { opacity: 1; } }
+#boot[data-flow] img {
+  opacity: 0;
+  border-radius: 27%;
+  box-shadow: 0 5px 24px #0000000c;
+}
+html:not([data-theme="dark"]):not([data-style="ink"]) body #root .main .chat-input-inner {
+  background-color: #efefef !important;
+}
+html:not([data-theme="dark"]):not([data-style="ink"]) body #root .main .chat-input-inner:focus-within {
+  background-color: #f5f5f5 !important;
+}
 html body #root .main {
   position: relative;
   background: transparent !important;
+}
+html body #root .app {
+  --accent: #292929;
+  --accent-hover: #464646;
+  --accent-active: #1d1d1d;
+  --accent-fill: #292929;
+  --accent-rgb: 41, 41, 41;
+  --accent-soft: #f0f0f0;
+  --accent-soft-2: #e5e5e5;
+  --on-accent: #fff;
+  --bg-base: #fff;
+  --bg-side: #f7f7f7;
+  --bg-elevated: #fff;
+  --bg-input: #f2f2f3;
+  --bg-sunken: #f0f0f1;
+  --bg-hover: rgba(29, 29, 29, .06);
+  --bg-active: rgba(29, 29, 29, .1);
+  --text-primary: #1d1d1d;
+  --text-secondary: #666;
+  --text-muted: #707070;
+  --text-dim: #707070;
+  --border: #e7e7e7;
+  --border-light: rgba(0, 0, 0, .055);
+}
+html[data-theme="dark"] body #root .app,
+html[data-style="ink"] body #root .app {
+  --accent: #e4e4e7;
+  --accent-hover: #f1f1f2;
+  --accent-active: #d1d1d5;
+  --accent-fill: #e4e4e7;
+  --accent-rgb: 228, 228, 231;
+  --accent-soft: #29292d;
+  --accent-soft-2: #3a3a3f;
+  --on-accent: #1d1d1d;
+  --bg-base: #131313;
+  --bg-side: #1d1d1d;
+  --bg-elevated: #1b1b1d;
+  --bg-input: #232326;
+  --bg-sunken: #202023;
+  --bg-hover: rgba(255, 255, 255, .07);
+  --bg-active: rgba(255, 255, 255, .12);
+  --text-primary: #f4f4f4;
+  --text-secondary: #aaa;
+  --text-muted: #aaa;
+  --text-dim: #aaa;
+  --border: #333;
+  --border-light: rgba(255, 255, 255, .07);
 }
 html body #root .main > .topbar:not(.select-topbar) {
   position: relative;
@@ -26,6 +92,12 @@ html body #root .main > .topbar:not(.select-topbar) > .icon-btn {
   border-radius: 50%;
   background: rgba(120, 120, 120, .08);
   transition: background-color 180ms ease, transform 150ms ease;
+}
+html body #root .settings-transition {
+  position: relative;
+}
+html body #root .settings-transition > .splash-panel {
+  position: absolute !important;
 }
 html body #root .app .ds-flow-particle-page {
   position: absolute;
@@ -175,10 +247,12 @@ html body #root .main .attach-menu-wrap {
 }
 html body #root .main .chat-input-row .input-plus,
 html body #root .main .chat-input-row .send-btn {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border: 0 !important;
+  transition: background-color 180ms ease, color 180ms ease, transform 160ms cubic-bezier(.22,.8,.24,1);
 }
 html body #root .main .chat-input-row .input-plus {
   background: #ececee !important;
@@ -260,6 +334,179 @@ html[data-theme="dark"] body #root .main .composer-tools .tool-chip.on,
 html[data-style="ink"] body #root .main .composer-tools .tool-chip.on {
   background: #414146 !important;
   color: #fff !important;
+}
+html body #root .main .chat-input-inner {
+  border-radius: 24px !important;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, .035), 0 1px 4px rgba(0, 0, 0, .025) !important;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(.22,.8,.24,1);
+}
+html body #root .main .chat-input-inner:focus-within {
+  border-color: #999 !important;
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .06) !important;
+}
+html body #root .main .chat-input-row .input-plus {
+  background: #f0f0f1 !important;
+  color: #5c5c61 !important;
+}
+html body #root .main .chat-input-row .send-btn {
+  border: 0 !important;
+  background: #b0b0b5 !important;
+  color: #fff !important;
+}
+html body #root .main .chat-input-row .send-btn:enabled:not(.stop) {
+  background: #68686e !important;
+}
+html[data-theme="dark"] body #root .main .chat-input-inner,
+html[data-style="ink"] body #root .main .chat-input-inner {
+  box-shadow: 0 4px 25px rgba(0, 0, 0, .16), 0 1px 4px rgba(0, 0, 0, .1) !important;
+}
+html[data-theme="dark"] body #root .main .chat-input-row .send-btn,
+html[data-style="ink"] body #root .main .chat-input-row .send-btn {
+  background: #66666b !important;
+}
+html[data-theme="dark"] body #root .main .chat-input-row .send-btn:enabled:not(.stop),
+html[data-style="ink"] body #root .main .chat-input-row .send-btn:enabled:not(.stop) {
+  background: #dedee1 !important;
+  color: #252528 !important;
+}
+html[data-theme="dark"] body #root .main .chat-input-row .input-plus,
+html[data-style="ink"] body #root .main .chat-input-row .input-plus {
+  background: #29292d !important;
+  color: #c9c9ce !important;
+}
+html body #root .main .chat-input-row .input-plus svg,
+html body #root .main .chat-input-row .send-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+html body #root .settings-page {
+  background: var(--bg-base) !important;
+  animation: ds-flow-page-in 320ms cubic-bezier(.22,.8,.24,1) both;
+}
+html body #root .settings-page > .settings-header {
+  height: 58px;
+  min-height: 58px;
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+html body #root .settings-page > .settings-header h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+html body #root .settings-page > .settings-body {
+  width: min(100%, 620px);
+  padding: 18px 15px calc(36px + env(safe-area-inset-bottom, 0px));
+  animation: none;
+}
+html body #root .settings-page .settings-section {
+  margin: 0 0 17px;
+}
+html body #root .settings-page .settings-section-title {
+  margin: 0 9px 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 550;
+}
+html body #root .settings-page .settings-section .settings-list {
+  overflow: hidden;
+  border: 0;
+  border-radius: 19px;
+  background: var(--bg-elevated);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .035);
+}
+html body #root .settings-page .settings-section .settings-item {
+  min-height: 60px;
+  padding: 10px 14px;
+  gap: 11px;
+  transition: background-color 180ms ease, transform 160ms cubic-bezier(.22,.8,.24,1);
+}
+html body #root .settings-page .settings-section .settings-item:active {
+  transform: scale(.99);
+}
+html body #root .settings-page .settings-section .settings-item + .settings-item {
+  border-top: 1px solid var(--border-light);
+}
+html body #root .settings-page .settings-section .settings-item-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+}
+html body #root .settings-page .settings-section .settings-item-title {
+  font-size: 14px;
+  font-weight: 550;
+}
+html body #root .settings-page .settings-section .settings-item-sub {
+  font-size: 12px;
+}
+html body #root .settings-page .settings-section .settings-item.ds-flow-particle-entry {
+  order: 4 !important;
+}
+html body #root .settings-page .settings-body .form-toggle-row,
+html body #root .settings-page .settings-body :is(.profile-card, .loader-list, .usage-chart, .style-card, .usage-card) {
+  border-radius: 18px;
+}
+html body #root .settings-page .settings-body .seg-tabs {
+  border-radius: 16px;
+}
+html body #root .settings-page .settings-body .seg-indicator {
+  border-radius: 12px;
+}
+@keyframes ds-flow-page-in {
+  from { opacity: .55; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+html body #root .ds-flow-particle-page .settings-header {
+  justify-content: space-between;
+  height: 58px;
+  min-height: 58px;
+  padding: 0 16px;
+}
+html body #root .ds-flow-particle-page .settings-header::after {
+  content: "";
+  width: 44px;
+}
+html body #root .ds-flow-particle-page .settings-header h2 {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 17px;
+  font-weight: 600;
+}
+html body #root .ds-flow-particle-page .settings-body {
+  width: min(100%, 620px);
+  padding: 12px 15px calc(34px + env(safe-area-inset-bottom, 0px));
+}
+html body #root .ds-flow-particle-page .ds-flow-particle-preview {
+  height: 165px;
+  margin: 4px 0 22px;
+  border-radius: 19px;
+  background: var(--bg-elevated);
+}
+html body #root .ds-flow-particle-page .ds-flow-particle-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+html body #root .ds-flow-particle-page .form-group > label {
+  margin: 0 0 8px 3px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 550;
+}
+html body #root .ds-flow-particle-page .settings-note {
+  margin: 2px 3px 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #root .settings-page,
+  html body #root .settings-page .settings-section .settings-item,
+  html body #root .main .chat-input-inner {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 @media (max-width: 360px) {
   html body #root .main .chat-input-container {

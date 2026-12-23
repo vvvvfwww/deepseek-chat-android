@@ -303,7 +303,7 @@
       if (SPLASH_MODES.indexOf(sVal) >= 0) saved = sVal;
       if (SPLASH_MODES.indexOf(pv) >= 0) saved = pv;
     } catch (e) {}
-    // 不带 launch 参数 = 正式入口：用用户选的方案（默认流光粒子聚合）
+    // 默认由会话背景画布接管流光启动动画。
     var variant = explicit ? asked : saved;
     var root = document.documentElement;
     // 原生壳（APK）里 DshNative 由 MainActivity 注入：预览用的 launch/look 参数一律不认，
@@ -352,6 +352,20 @@
     if (logoDots) logoDots.setAttribute('fill', dark ? '#ffffff' : '#000000');
 
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+    if (variant === 'flow') {
+      root.classList.remove('boot-shared-pending');
+      if (reduce) { boot.remove(); return; }
+      root.classList.add('flow-launching');
+      boot.innerHTML = '<img src="./assets/flow-mark.svg" width="88" height="88" alt="">';
+      boot.style.background = 'transparent';
+      boot.dataset.flow = 'ready';
+      // Never block input if canvas initialization fails.
+      setTimeout(function () {
+        root.classList.remove('flow-launching');
+        boot.remove();
+      }, 3000);
+      return;
+    }
     var FREEZE = parseFloat((location.search.match(/[?&]t=([0-9.]+)/) || [])[1] || '');
     // ?t= 定格时同时加 ?gt=1：把聚拢起点当成 0，配合 t=0.1/0.3/0.5 精确核对每一帧
     var GT = location.search.indexOf('gt=1') >= 0;
@@ -1263,7 +1277,7 @@
     var PREVIEW_KEY = 'deepseek-splash-preview';
     var MODES = [
       { id: 'bold',  name: '原版 · 散点归位', desc: '144 颗点从全屏直线飞回鲸鱼，最稳、最快（约 0.64 秒）' },
-      { id: 'flow',  name: '流光粒子聚合',    desc: '低密度粒子沿弯曲流场汇入鲸鱼，落位后平滑揭幕（约 1.58 秒）' },
+      { id: 'flow',  name: '流光粒子散开',    desc: '图标笔画散成粒子，融入会话背景（约 1.8 秒）' },
       { id: 'bloom', name: '点阵绽放',        desc: '不散点，鲸鱼从中心点核向外长出来再落位（约 0.72 秒）' }
     ];
     function getSel() {
@@ -1333,8 +1347,8 @@
       var el = makeEntry();
       var hit = findLoaderItem();
       if (hit) {
-        // 放在「加载动画」后一位（同一张卡片里）
-        hit.list.insertBefore(el, hit.item.nextSibling);
+        // 启动动画先于等待回复的加载动画。
+        hit.list.insertBefore(el, hit.item);
         return;
       }
       // 兜底：找标题为「外观与启动」的分组，追加到其列表末尾

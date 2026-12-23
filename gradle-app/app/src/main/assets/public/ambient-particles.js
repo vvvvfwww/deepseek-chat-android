@@ -57,6 +57,50 @@
       }
     }
 
+    var boot = document.querySelector('#boot[data-flow]');
+    var launchTime = 0;
+    if (boot) {
+      // Sample the strokes of flow-mark.svg without the surrounding white tile.
+      var mask = document.createElement('canvas');
+      mask.width = mask.height = 120;
+      var pen = mask.getContext('2d');
+      pen.lineCap = pen.lineJoin = 'round';
+      pen.lineWidth = 10;
+      pen.stroke(new Path2D('M30 68C21 50 35 30 54 30H79C89 30 94 43 86 50L54 78 M90 52C99 70 85 90 66 90H41C31 90 26 77 34 70L66 42'));
+      var data = pen.getImageData(0, 0, 120, 120).data;
+      var ink = [];
+      for (var n = 0; n < data.length; n += 4) if (data[n + 3] > 127) ink.push(n / 4);
+      points.forEach(function (p) {
+        var index = Math.floor(Math.random() * ink.length);
+        var pixel = ink[index];
+        ink[index] = ink[ink.length - 1];
+        ink.pop();
+        p.ix = (pixel % 120 - 59.5) * 88 / 120;
+        p.iy = (Math.floor(pixel / 120) - 59.5) * 88 / 120;
+        p.delay = 650 + 3 * (p.iy - p.ix) + 140 * p.noise;
+      });
+      launchTime = performance.now();
+      boot.firstElementChild.animate([
+        { opacity: 0, transform: 'scale(.88)', filter: 'blur(3px)' },
+        { opacity: 1, transform: 'scale(1)', filter: 'blur(0)', offset: .44 },
+        { opacity: 1, transform: 'scale(1)', offset: .69 },
+        { opacity: 0, transform: 'scale(1)' }
+      ], { duration: 710 });
+    }
+
+    function position(p, w, h, fieldHeight) {
+      var u = p.u, v = p.v, theta = p.theta;
+      var tx = phase * (.82 + .36 * u) + theta;
+      var ty = theta + phase * (1.01 + .42 * u);
+      var curve = Math.sin(5 * u + phase + v * .83) * .087 + Math.cos(phase * .62 - 3 * u) * .043;
+      var offset = p.band ? curve + u * .17 - .085 : -curve * .72 - u * .14 + .08;
+      p.x = (u * 1.08 - .04) * w + 9 * Math.cos(tx) +
+        4 * Math.sin(phase * 1.63 + u * 5 + theta) + 2.4 * Math.sin(tx * 2.37 + theta);
+      p.y = h * .48 + fieldHeight * (offset + (v - .5) * (.11 + .38 * p.noise) +
+        .03 * Math.sin(ty) + .008 * Math.cos(phase * 1.71 - 4 * u + theta) +
+        .005 * Math.sin(ty * 2.13 + u * 9));
+    }
+
     function draw(now) {
       resize();
       if (!width || !height) return;
@@ -73,29 +117,77 @@
       particleRate = rate;
       var staticMotion = reduce.matches || html.dataset.motion === 'off';
       var flowTime = staticMotion ? 0 : now * [0.00072, 0.00125, 0.00185][rate];
-      var strength = [0, 0.27, 0.53][level];
+      var strength = [0, .40, .66][level];
+      var elapsed = now - launchTime;
+      if (boot && (elapsed >= 1210 || staticMotion) && boot.isConnected) {
+        html.classList.remove('flow-launching');
+        if (!staticMotion) html.classList.add('flow-reveal');
+        boot.remove();
+      }
+      if (boot && (elapsed >= 1880 || staticMotion)) {
+        html.classList.remove('flow-reveal');
+        boot = null;
+      }
       var messages = document.querySelectorAll('.message-assistant');
       var marks = [];
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = color;
-      for (var i = 0; level > 0 && i < points.length; i++) {
+      var fieldHeight = Math.min(width * 1.08, height * .65);
+      var fade = document.body.classList.contains('flow-empty') ?
+        (document.activeElement.tagName === 'TEXTAREA' ? .35 : 1) : .28;
+      for (var i = 0; (level || boot) && i < points.length; i++) {
         var p = points[i];
-        var x = (p.u * 1.08 - 0.04) * width + Math.cos(phase + p.theta) * 6;
-        var curve = Math.sin(5 * p.u + phase + p.v * 0.83) * 0.087 +
-          Math.cos(phase * 0.62 - 3 * p.u) * 0.043;
-        var fieldHeight = Math.min(width * 1.08, height * 0.65);
-        var offset = p.band ? curve + p.u * 0.17 - 0.085 : -curve * 0.72 - p.u * 0.14 + 0.08;
-        var y = height * 0.48 + fieldHeight *
-          (offset + (p.v - 0.5) * (0.11 + 0.38 * p.noise) +
-            0.024 * Math.sin(p.theta + phase * 1.2));
-        ctx.globalAlpha = strength * p.alpha *
-          (0.43 + 0.57 * Math.sin(p.v * Math.PI)) *
-          (0.88 + 0.12 * Math.sin(p.theta + phase));
+        position(p, width, height, fieldHeight);
+        var x = p.x, y = p.y, size = p.radius;
+        var mix = boot ? smooth((elapsed - p.delay) / 930) : 1;
+        var opacity = strength * p.alpha * (.43 + .57 * Math.sin(p.v * Math.PI)) *
+          (.88 + .12 * Math.sin(p.theta + phase));
+        var stroke = 0;
+        if (mix < 1) {
+          var curl = Math.sin(Math.PI * mix);
+          x += (width / 2 + p.ix - x) * (1 - mix) + curl * (18 * Math.sin(p.theta + mix * 2) + p.iy * .62);
+          y += (height / 2 + p.iy - y) * (1 - mix) + curl * (15 * Math.cos(p.theta - mix * 2) - p.ix * .55 - 12);
+          size += (.73 - size) * (1 - mix);
+          stroke = smooth((elapsed - 450) / 160) * (.54 + .29 * p.alpha) * (1 - mix) * (1 - mix);
+        }
+        ctx.globalAlpha = fade * opacity * mix + stroke;
         ctx.beginPath();
-        ctx.arc(x, y, p.radius, 0, Math.PI * 2);
+        ctx.arc(x, y, size, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      var preview = document.querySelector('.ds-flow-particle-page .ds-flow-particle-preview canvas');
+      if (preview) {
+        var previewRect = preview.getBoundingClientRect();
+        var previewWidth = previewRect.width;
+        var previewHeight = previewRect.height;
+        var previewDpr = Math.min(2, window.devicePixelRatio || 1);
+        var previewPixelWidth = Math.max(1, Math.round(previewWidth * previewDpr));
+        var previewPixelHeight = Math.max(1, Math.round(previewHeight * previewDpr));
+        if (preview.width !== previewPixelWidth || preview.height !== previewPixelHeight) {
+          preview.width = previewPixelWidth;
+          preview.height = previewPixelHeight;
+        }
+        var previewCtx = preview.getContext('2d');
+        if (previewCtx) {
+          previewCtx.setTransform(previewDpr, 0, 0, previewDpr, 0, 0);
+          previewCtx.clearRect(0, 0, previewWidth, previewHeight);
+          previewCtx.fillStyle = color;
+          var previewHeightField = Math.min(previewWidth * 1.08, previewHeight * 1.12);
+          var previewCount = Math.min(880, points.length);
+          for (var pi = 0; level > 0 && pi < previewCount; pi++) {
+            var pp = points[pi];
+            position(pp, previewWidth, previewHeight, previewHeightField);
+            previewCtx.globalAlpha = strength * pp.alpha *
+              (.43 + .57 * Math.sin(pp.v * Math.PI)) * (.88 + .12 * Math.sin(pp.theta + phase));
+            previewCtx.beginPath();
+            previewCtx.arc(pp.x, pp.y, pp.radius, 0, Math.PI * 2);
+            previewCtx.fill();
+          }
+          previewCtx.globalAlpha = 1;
+        }
       }
 
       replyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -121,18 +213,23 @@
       for (var j = 0; j < marks.length; j++) {
         var mark = marks[j];
         var rect = mark.rect;
-        var progress = staticMotion ? 1 : smooth((now - mark.started - 80) / 760);
+        var travel = staticMotion ? 1 : (now - mark.started) / [1250, 970, 760][rate];
         var cx = rect.left + 10;
         var cy = rect.top - 11;
         var base = (mark.index * 11 + 3) % points.length;
 
         replyCtx.save();
         replyCtx.beginPath();
-        replyCtx.rect(Math.max(0, cx - 68), rect.top - 49, 92, 46);
+        var top = document.querySelector('.topbar');
+        var bottom = document.querySelector('.chat-input-container');
+        var clipTop = top ? top.getBoundingClientRect().bottom : 0;
+        var clipBottom = bottom ? bottom.getBoundingClientRect().top : height;
+        replyCtx.rect(0, clipTop, width, Math.max(0, clipBottom - clipTop));
         replyCtx.clip();
-        for (var k = 0; k < 34; k++) {
+        for (var k = 0; k < 22; k++) {
           var q = points[(base + k * 3) % points.length];
-          var radius = Math.sqrt((k + 0.5) / 34);
+          var progress = smooth((travel - q.noise * .22) / .78);
+          var radius = Math.sqrt((k + 0.5) / 22);
           var angle = k * 2.399963 + 0.53 * Math.sin(flowTime * (0.56 + 0.26 * q.u) + q.theta);
           var a = radius * Math.cos(angle);
           var b = radius * Math.sin(angle);
@@ -147,8 +244,9 @@
           var depth = Math.sin(3 * dx - 2 * dy + flowTime * 0.84 + q.noise * 2);
           var endX = cx + scale * dx;
           var endY = cy + scale * dy;
-          var fromX = cx + (q.u - 0.5) * 112;
-          var fromY = rect.top - 5 - q.v * 39;
+          if (progress < 1) position(q, width, height, fieldHeight);
+          var fromX = q.x || endX;
+          var fromY = q.y || endY;
           var x = fromX + (endX - fromX) * progress +
             Math.sin(Math.PI * progress) * (30 * Math.sin(q.theta + progress * 2) +
               15 * Math.sin(6 * q.v + progress * 4));
@@ -169,10 +267,11 @@
 
     function frame(now) {
       requestAnimationFrame(frame);
-      if (document.hidden || now - previous < 32) return;
+      if (document.hidden || now - previous < (boot ? 15 : 32)) return;
+      var dt = Math.min(64, now - previous);
       previous = now;
       if (!reduce.matches && document.documentElement.dataset.motion !== 'off') {
-        phase += [0.000125, 0.00026, 0.00045][particleRate];
+        phase += dt * [0.000125, 0.00026, 0.00045][particleRate];
       }
       draw(now);
     }

@@ -38,9 +38,11 @@
   }
 
   function showParticleSettings() {
-    var app = document.querySelector('.app');
+    var app = document.querySelector('.settings-transition') || document.querySelector('.app');
     if (!app || app.querySelector('.ds-flow-particle-page')) return;
     var value = particleOptions();
+    value.level = Math.max(0, Math.min(2, value.level));
+    value.rate = Math.max(0, Math.min(2, value.rate));
     var page = document.createElement('section');
     page.className = 'settings-page ds-flow-particle-page';
     function choices(label, key, values, selected) {
@@ -54,19 +56,10 @@
       '<header class="settings-header"><button class="icon-btn" type="button" title="返回" aria-label="返回">' +
       '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.5 6.5 9l4.5 4.5"/></svg></button>' +
       '<h2>粒子背景</h2></header><div class="settings-body">' +
-      '<div class="ds-flow-particle-preview" aria-hidden="true"></div>' +
+      '<div class="ds-flow-particle-preview" aria-hidden="true"><canvas></canvas></div>' +
       choices('粒子浓度', 'dsh-flow-particles', value.levels, value.level) +
       choices('流动速度', 'dsh-flow-particle-rate', value.rates, value.rate) +
-      '<p class="settings-note">回复旁的粒子标记会随浓度设置一起开关。</p></div>';
-    var preview = page.querySelector('.ds-flow-particle-preview');
-    for (var i = 0; i < 46; i++) {
-      var dot = document.createElement('i');
-      dot.style.left = (((i * 37) % 97) + 1) + '%';
-      dot.style.top = (((i * 53) % 83) + 8) + '%';
-      dot.style.opacity = String(0.18 + (i % 6) * 0.1);
-      dot.style.animationDelay = '-' + (i % 13) * 0.19 + 's';
-      preview.appendChild(dot);
-    }
+      '</div>';
     page.querySelector('.settings-header button').addEventListener('click', function () {
       page.remove();
     });
@@ -91,36 +84,54 @@
   }
 
   function addParticleSetting() {
-    var sections = document.querySelectorAll('.settings-page .settings-section');
-    for (var i = 0; i < sections.length; i++) {
-      var title = sections[i].querySelector('.settings-section-title');
-      if (!title || title.textContent.trim() !== '外观与启动') continue;
-      var list = sections[i].querySelector('.settings-list');
-      var appearance = list && Array.from(list.querySelectorAll('.settings-item'))
-        .find(function (item) {
-          var itemTitle = item.querySelector('.settings-item-title');
-          return itemTitle && itemTitle.textContent.trim() === '外观';
-        });
-      if (!list || !appearance) continue;
-      var entry = list.querySelector('.ds-flow-particle-entry');
-      if (!entry) {
-        entry = appearance.cloneNode(true);
-        entry.classList.add('ds-flow-particle-entry');
-        entry.querySelector('.settings-item-title').textContent = '粒子背景';
-        var iconBox = entry.querySelector('.settings-item-icon');
-        var sparkle = document.querySelector('.composer-tools [title="思考模式"] svg');
-        if (iconBox && sparkle) iconBox.replaceChildren(sparkle.cloneNode(true));
-        entry.addEventListener('click', showParticleSettings);
-        appearance.after(entry);
-      }
-      updateParticleEntry();
-      return;
+    var section = Array.from(document.querySelectorAll('.settings-page .settings-section')).find(function (item) {
+      var title = item.querySelector('.settings-section-title');
+      return title && /外观与动效|外观与启动/.test(title.textContent.trim());
+    });
+    var list = section && section.querySelector('.settings-list');
+    if (!list) return;
+    var appearance = Array.from(list.querySelectorAll(':scope > .settings-item')).find(function (item) {
+      var itemTitle = item.querySelector('.settings-item-title');
+      return itemTitle && itemTitle.textContent.trim() === '外观';
+    });
+    if (!appearance) return;
+    var entry = list.querySelector(':scope > .ds-flow-particle-entry');
+    if (!entry) {
+      entry = appearance.cloneNode(true);
+      entry.classList.add('ds-flow-particle-entry');
+      entry.querySelector('.settings-item-title').textContent = '粒子背景';
+      var iconBox = entry.querySelector('.settings-item-icon');
+      var icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('width', '16');
+      icon.setAttribute('height', '16');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('fill', 'none');
+      icon.setAttribute('stroke', 'currentColor');
+      icon.setAttribute('stroke-width', '1.7');
+      icon.setAttribute('stroke-linecap', 'round');
+      icon.setAttribute('stroke-linejoin', 'round');
+      icon.innerHTML = '<circle cx="12" cy="12" r="1.5"/><circle cx="5" cy="8" r="1"/><circle cx="18" cy="6" r="1"/><circle cx="17" cy="17" r="1.2"/><circle cx="7" cy="18" r=".8"/><path d="M6 9.5 10.7 11M13.3 11l3.8-4M13 13l3.2 3M10.8 13 7.5 17"/>';
+      if (iconBox) iconBox.replaceChildren(icon);
+      entry.addEventListener('click', showParticleSettings);
+      appearance.after(entry);
     }
+    entry.style.setProperty('order', '4', 'important');
+    updateParticleEntry();
+  }
+
+  function alignSettingsSectionTitles() {
+    var names = ['模型与对话', '外观与动效', '使用与数据'];
+    var page = document.querySelector('.settings-page:not(.ds-flow-particle-page):not(.splash-panel)');
+    if (!page) return;
+    page.querySelectorAll(':scope > .settings-body > .settings-section > .settings-section-title').forEach(function (title, index) {
+      if (names[index]) title.textContent = names[index];
+    });
   }
 
   function sync() {
     setEmptyMode();
     addSettingsButton();
+    alignSettingsSectionTitles();
     addParticleSetting();
   }
 
