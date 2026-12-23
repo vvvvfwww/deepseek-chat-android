@@ -26,7 +26,27 @@ async function check(browser) {
   await page.waitForFunction(() => document.body.classList.contains('flow-empty'))
   const newChat = await page.locator('.topbar [title="新对话"]').boundingBox()
   assert.ok(newChat.x > 290)
-  assert.equal((await page.locator('.messages-container').innerText()).trim(), '')
+  assert.equal((await page.locator('.welcome h1').innerText()).trim(), '今天想聊点什么？')
+  await page.waitForFunction(() => !document.documentElement.classList.contains('flow-reveal'))
+  const particleSpread = await page.evaluate(() => {
+    const canvas = document.querySelector('.ds-particle-field')
+    const rect = document.querySelector('.messages-container').getBoundingClientRect()
+    const dpr = canvas.width / innerWidth
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+    const bands = [[.1, .28], [.55, .82]].map(([start, end]) => {
+      const low = (rect.top + rect.height * start) * dpr
+      const high = (rect.top + rect.height * end) * dpr
+      let count = 0
+      for (let y = Math.floor(low); y < Math.min(canvas.height, high); y += 2) {
+        for (let x = 0; x < canvas.width; x += 4) {
+          if (pixels[(y * canvas.width + x) * 4 + 3] > 0) count++
+        }
+      }
+      return count
+    })
+    return bands
+  })
+  assert.ok(particleSpread.every(count => count > 20), JSON.stringify(particleSpread))
   assert.deepEqual(await page.locator('.topbar:not(.select-topbar) button').evaluateAll(
     buttons => buttons.map(button => button.title)), ['历史对话', '新对话'])
   const composerLayout = await page.evaluate(() => {
@@ -136,15 +156,29 @@ async function check(browser) {
     store.addMessage(id, { role: 'user', content: 'Test' })
     const reply = store.addMessage(id, { role: 'assistant', content: '' })
     store.setStreaming(id, true, new AbortController())
-    window.testReply = () => store.appendToMessage(id, reply, 'OK')
+    window.testReply = (text = '星光穿过夜空') => store.appendToMessage(id, reply, text)
     window.finishReply = () => store.setStreaming(id, false)
   })
   await page.locator('.thinking-indicator').waitFor()
   await page.locator('.send-btn.stop').waitFor()
   await page.evaluate(() => window.testReply())
-  await page.locator('.message-content.streaming').waitFor()
+  await page.waitForFunction(() =>
+    document.querySelector('.message-assistant .message-content')?.textContent?.includes('星光穿过夜空'))
+  const ink = () => page.waitForFunction(() => {
+    const canvas = document.querySelector('.ds-text-field')
+    if (!document.querySelector('.markdown-body p')?.style.clipPath) return false
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+    return pixels.some((value, i) => i % 4 === 3 && value > 50)
+  })
+  await ink()
+  await page.waitForFunction(() => !document.querySelector('.markdown-body p')?.style.clipPath)
+  await page.evaluate(() => window.testReply('，落在窗台。'))
+  await ink()
+  assert.ok(await page.evaluate(() => getComputedStyle(document.querySelector('.markdown-body p')).clipPath.includes('polygon')))
   await page.evaluate(() => window.finishReply())
   await page.locator('.send-btn.stop').waitFor({ state: 'hidden' })
+  await page.waitForFunction(() => !document.querySelector('.markdown-body p')?.style.clipPath)
+  assert.equal(await page.locator('.message-assistant .markdown-body').innerText(), '星光穿过夜空，落在窗台。')
   await page.waitForFunction(() => {
     const message = document.querySelector('.message-assistant .message-content')
     const canvas = document.querySelector('.ds-reply-field')
