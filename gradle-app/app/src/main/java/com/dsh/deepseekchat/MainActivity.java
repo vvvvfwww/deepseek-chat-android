@@ -450,7 +450,8 @@ public class MainActivity extends Activity {
         public void setChrome(final boolean dark, final String bgColor) {
             runOnUiThread(() -> {
                 try {
-                    int color = Color.parseColor(bgColor);
+                    // The legacy web bundle adds a gray wash to bgColor. Match the Flow surface.
+                    int color = dark ? Color.rgb(19, 19, 19) : Color.WHITE;
                     getWindow().setStatusBarColor(color);
                     getWindow().setNavigationBarColor(color);
                     if (Build.VERSION.SDK_INT >= 30) {
