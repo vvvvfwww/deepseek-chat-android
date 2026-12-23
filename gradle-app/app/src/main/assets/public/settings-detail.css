@@ -1,0 +1,80 @@
+/* Shared by settings routes and the standalone splash picker. */
+html body .settings-page, .reading-sheet {
+  --line: rgba(var(--tint),.18);
+  --soft: rgba(var(--tint),.11);
+  --panel: var(--bg-elevated);
+  --danger: #b63840;
+}
+html:is([data-theme=dark],[data-style=ink]) .settings-page { --danger:#ff9398; }
+.settings-page .settings-header h2 { font-size:18px; font-weight:650; letter-spacing:0; }
+.settings-page .settings-header .icon-btn { width:44px; height:44px; }
+.settings-page .settings-body { padding:14px 16px 32px; }
+.settings-page .settings-body .settings-note {
+  font-size:13px; line-height:1.62; color:var(--text-secondary); overflow-wrap:anywhere;
+}
+.settings-page .settings-body > .settings-note:first-child { margin:2px 2px 16px; }
+.settings-page .settings-body .form-group { margin:0 0 18px; min-width:0; }
+.settings-page .settings-body .form-group > label,
+.settings-page .settings-body .form-toggle-title,.reading-sheet h3 {
+  font-size:14px; font-weight:600; line-height:1.5; color:var(--text-primary); letter-spacing:0;
+}
+.settings-page .form-toggle-hint,.settings-page .loader-desc,.settings-page .style-desc {
+  font-size:12px; line-height:1.55; color:var(--text-secondary); overflow-wrap:anywhere;
+}
+.settings-page .settings-body :is(.form-toggle-row,.loader-list,.profile-card,.usage-chart,.style-card,.usage-card) {
+  background:var(--panel); border:1px solid var(--line); border-radius:15px; box-shadow:none;
+}
+.settings-page .settings-body .form-toggle-row {
+  margin:0 0 10px; padding:13px 14px; min-height:66px; gap:12px;
+}
+.settings-page .form-toggle-text,.settings-page .loader-text,.settings-page .profile-head-main { min-width:0; }
+.settings-page .switch { flex-shrink:0; background:rgba(var(--tint),.24); }
+.settings-page .switch.on { background:var(--mark); }
+.settings-page .settings-body .seg-tabs { background:var(--soft); border-radius:12px; }
+.settings-page .settings-body .seg-indicator { border-radius:9px; background:var(--panel); }
+.settings-page .settings-body .seg-item { min-height:36px; padding-inline:4px; font-size:13px; }
+.settings-page .settings-body .seg-item.on { color:var(--text-primary); font-weight:600; }
+.settings-page .settings-body :is(input:not([type=file],[type=checkbox],[type=range],[type=radio]),textarea,select) {
+  min-width:0; max-width:100%; min-height:46px; border:1px solid var(--line); border-radius:12px;
+  background:var(--panel); color:var(--text-primary); font-size:15px; padding:11px 12px;
+}
+.settings-page .profile-card-body :is(input,select,textarea) { background:var(--soft) !important; }
+.settings-page .settings-body :is(input,textarea,select):focus { outline:2px solid var(--mark); outline-offset:1px; }
+.settings-page .settings-body .input-with-btn .input-btn { border-radius:12px; min-height:44px; }
+.splash-panel .settings-body button.settings-item .settings-item-title { color:white !important; }
+.settings-page .settings-body .loader-list { overflow:hidden; }
+.settings-page .settings-body .loader-row {
+  padding:13px 12px; min-height:64px; border-radius:0; border:0; gap:10px;
+  background:transparent; color:var(--text-primary);
+}
+.settings-page .loader-row + .loader-row { box-shadow:inset 0 1px var(--line); }
+.settings-page .settings-body .loader-row:is(.on,[aria-checked=true]) { background:var(--soft); }
+.settings-page .settings-body .loader-name { font-weight:600; font-size:14px; }
+.settings-page .settings-body :is(.profile-card.active,.style-card.on) {
+  border-color:var(--mark); box-shadow:inset 0 0 0 1px var(--mark);
+}
+.settings-page .profile-badge { background:var(--soft); color:var(--text-primary); border-radius:7px; padding:4px 7px; }
+.settings-page .settings-body :is(.btn-block,.btn-secondary,.profile-add,.btn-danger),
+.splash-panel .settings-body button.settings-item {
+  min-height:46px; padding:11px 12px; font-size:14px; font-weight:600;
+  border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--text-primary);
+}
+.settings-page .settings-body .btn-block.btn-primary,.splash-panel .settings-body button.settings-item {
+  background:var(--mark); color:#fff; border-color:transparent;
+}
+html body .settings-page .settings-body .btn-danger {
+  width:100%; margin-top:20px; color:var(--danger); background:rgba(205,62,68,.07); border-color:rgba(205,62,68,.26);
+}
+.settings-page .settings-body .usage-card { padding:14px 4px; min-width:0; }
+.settings-page .settings-body .usage-card-num { font-size:18px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.settings-page .usage-card-label { font-size:12px; }
+.reading-sheet .reading-options button { border-radius:12px; min-height:46px; background:var(--soft); }
+.reading-sheet .reading-options button[aria-pressed=true] { background:rgba(var(--tint),.16); }
+@media (max-width:360px) {
+  .settings-page .settings-body { padding-inline:12px; }
+  .settings-page .settings-body .seg-item { font-size:12px; padding-inline:2px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion=full] .settings-page .settings-body { animation:dsEnter .18s var(--ds-ease-smooth); }
+  .settings-page .settings-body button { transition:background-color .15s ease, border-color .15s ease; }
+}

@@ -115,6 +115,22 @@ async function check(browser) {
     return first?.innerText === 'Test 0' && first.getBoundingClientRect().top >= 0 &&
       first.getBoundingClientRect().bottom < innerHeight
   })
+  await page.evaluate(() => {
+    const store = window.__dsStore.getState()
+    store.renameConversation(store.activeId, 'Pinned example')
+    store.togglePin(store.activeId)
+    const id = store.createConversation()
+    store.addMessage(id, {role: 'user', content: 'Hello'})
+    store.renameConversation(id, 'Long title '.repeat(12))
+  })
+  await page.locator('[title="历史对话"]').click()
+  await page.getByText('置顶', { exact: true }).first().waitFor()
+  const title = page.locator('.sider-item.active .item-title')
+  assert.equal(await title.evaluate(el => getComputedStyle(el).webkitLineClamp), '2')
+  await page.locator('.sider-search').fill('Pinned')
+  await page.locator('.sider-list').getByText('Pinned example', { exact: true }).first().waitFor()
+  await page.locator('.sider-search-clear').click()
+  await title.waitFor()
   assert.deepEqual(errors, [])
   console.log('UI checks passed')
 }
