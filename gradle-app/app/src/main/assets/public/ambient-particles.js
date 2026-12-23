@@ -7,13 +7,15 @@
     canvas.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(canvas, root);
 
-    var ctx = canvas.getContext('2d', { alpha: true });
     var replyCanvas = document.createElement('canvas');
     replyCanvas.className = 'ds-reply-field';
     replyCanvas.setAttribute('aria-hidden', 'true');
     root.after(replyCanvas);
+
+    var ctx = canvas.getContext('2d', { alpha: true });
     var replyCtx = replyCanvas.getContext('2d', { alpha: true });
     if (!ctx || !replyCtx) return;
+
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     var starts = new WeakMap();
     var dpr = 1;
@@ -21,21 +23,18 @@
     var height = 0;
     var phase = 0;
     var previous = 0;
-    var initialUntil = performance.now() + 1800;
-    var points = [];
-    var fieldCount = 72;
-    var replyCount = 22;
-
-    for (var i = 0; i < fieldCount; i++) {
-      var seed = (i + 1) * 2.399963;
-      points.push({
-        x: (Math.sin(seed * 1.37) + 1) / 2,
-        y: (Math.sin(seed * 2.13 + 1.7) + 1) / 2,
-        size: 0.65 + (i % 4) * 0.16,
-        alpha: 0.35 + (i % 7) * 0.075,
-        phase: seed
-      });
-    }
+    var particleRate = 1;
+    var points = Array.from({ length: 1950 }, function (_, i) {
+      return {
+        u: Math.random(),
+        v: Math.random(),
+        theta: Math.random() * Math.PI * 2,
+        radius: 0.35 + Math.random() * 0.74,
+        alpha: 0.25 + Math.random() * 0.75,
+        noise: Math.random(),
+        band: i % 2
+      };
+    });
 
     function smooth(value) {
       value = Math.max(0, Math.min(1, value));
@@ -43,7 +42,7 @@
     }
 
     function resize() {
-      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       width = window.innerWidth;
       height = window.innerHeight;
       var nextWidth = Math.max(1, Math.round(width * dpr));
@@ -61,86 +60,105 @@
     function draw(now) {
       resize();
       if (!width || !height) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
 
       var html = document.documentElement;
       var dark = html.dataset.theme === 'dark' || html.dataset.style === 'ink';
-      var color = dark ? '246,246,247' : '38,38,38';
-      var welcome = !!document.querySelector('.welcome');
-      var settings = !!document.querySelector('.settings-page');
-      var savedLevel = localStorage.getItem('dsh-flow-particles');
-      var savedRate = localStorage.getItem('dsh-flow-particle-rate');
-      var level = savedLevel === null ? 1 : Number(savedLevel);
-      var rate = savedRate === null ? 1 : Number(savedRate);
-      if (!Number.isFinite(level)) level = 1;
-      if (!Number.isFinite(rate)) rate = 1;
-      var strength = settings ? 0.018 : welcome ? 0.12 : 0.045;
-      strength *= [0, 1, 1.65][Math.max(0, Math.min(2, level))];
+      var color = dark ? '#eee' : '#252525';
+      var storedLevel = localStorage.getItem('dsh-flow-particles');
+      var storedRate = localStorage.getItem('dsh-flow-particle-rate');
+      var levelValue = storedLevel === null ? 1 : Number(storedLevel);
+      var rateValue = storedRate === null ? 1 : Number(storedRate);
+      var level = Number.isFinite(levelValue) ? Math.max(0, Math.min(2, levelValue)) : 1;
+      var rate = Number.isFinite(rateValue) ? Math.max(0, Math.min(2, rateValue)) : 1;
+      particleRate = rate;
       var staticMotion = reduce.matches || html.dataset.motion === 'off';
-      var time = staticMotion ? 0 : now * [0.00009, 0.00014, 0.00022][Math.max(0, Math.min(2, rate))];
+      var flowTime = staticMotion ? 0 : now * [0.00072, 0.00125, 0.00185][rate];
+      var strength = [0, 0.27, 0.53][level];
+      var messages = document.querySelectorAll('.message-assistant');
+      var marks = [];
 
-      ctx.fillStyle = 'rgb(' + color + ')';
-      replyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      replyCtx.clearRect(0, 0, width, height);
-      replyCtx.fillStyle = 'rgb(' + color + ')';
-      for (var i = 0; i < points.length; i++) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = color;
+      for (var i = 0; level > 0 && i < points.length; i++) {
         var p = points[i];
-        var x = p.x * width + Math.sin(time + p.phase) * 5;
-        var y = height * (0.31 + p.y * 0.61) +
-          Math.sin(time * 0.82 + p.phase * 1.7) * 8 +
-          Math.cos(time * 0.54 + p.phase) * 3;
-        ctx.globalAlpha = strength * p.alpha;
+        var x = (p.u * 1.08 - 0.04) * width + Math.cos(phase + p.theta) * 6;
+        var curve = Math.sin(5 * p.u + phase + p.v * 0.83) * 0.087 +
+          Math.cos(phase * 0.62 - 3 * p.u) * 0.043;
+        var fieldHeight = Math.min(width * 1.08, height * 0.65);
+        var offset = p.band ? curve + p.u * 0.17 - 0.085 : -curve * 0.72 - p.u * 0.14 + 0.08;
+        var y = height * 0.48 + fieldHeight *
+          (offset + (p.v - 0.5) * (0.11 + 0.38 * p.noise) +
+            0.024 * Math.sin(p.theta + phase * 1.2));
+        ctx.globalAlpha = strength * p.alpha *
+          (0.43 + 0.57 * Math.sin(p.v * Math.PI)) *
+          (0.88 + 0.12 * Math.sin(p.theta + phase));
         ctx.beginPath();
-        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.arc(x, y, p.radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      var messages = document.querySelectorAll('.message-assistant');
-      if (!level) messages = [];
+      replyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      replyCtx.clearRect(0, 0, width, height);
+      replyCtx.fillStyle = dark ? '#fafafa' : '#171717';
+      if (!level) return;
+
       for (var m = 0; m < messages.length; m++) {
         var content = messages[m].querySelector(':scope > .message-content');
-        if (!content || content.querySelector('.thinking-indicator, .stopped-hint')) continue;
-        if (!content.textContent.trim()) continue;
+        if (!content || content.querySelector('.thinking-indicator, .stopped-hint') ||
+            !content.textContent.trim()) continue;
 
         var rect = content.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > height) continue;
+        if (rect.bottom < 0 || rect.top > height || rect.top < 92) continue;
         var started = starts.get(content);
         if (started === undefined) {
-          started = now < initialUntil ? now - 900 : now;
+          started = now;
           starts.set(content, started);
         }
-        var progress = staticMotion ? 1 : smooth((now - started - 80) / 760);
-        if (rect.top < 92) continue;
+        marks.push({ rect: rect, started: started, index: m });
+      }
+
+      for (var j = 0; j < marks.length; j++) {
+        var mark = marks[j];
+        var rect = mark.rect;
+        var progress = staticMotion ? 1 : smooth((now - mark.started - 80) / 760);
         var cx = rect.left + 10;
         var cy = rect.top - 11;
-        var base = (m * 11 + 3) % fieldCount;
+        var base = (mark.index * 11 + 3) % points.length;
 
         replyCtx.save();
         replyCtx.beginPath();
         replyCtx.rect(Math.max(0, cx - 68), rect.top - 49, 92, 46);
         replyCtx.clip();
-        for (var k = 0; k < replyCount; k++) {
+        for (var k = 0; k < 34; k++) {
           var q = points[(base + k * 3) % points.length];
-          var radius = Math.sqrt((k + 0.5) / replyCount);
-          var angle = k * 2.399963 + Math.sin(time * 2 + q.phase) * 0.28;
+          var radius = Math.sqrt((k + 0.5) / 34);
+          var angle = k * 2.399963 + 0.53 * Math.sin(flowTime * (0.56 + 0.26 * q.u) + q.theta);
           var a = radius * Math.cos(angle);
           var b = radius * Math.sin(angle);
-          var dx = a + 0.22 * Math.sin(b * 3.4 + time * 1.1 + q.phase);
-          var dy = b + 0.2 * Math.sin(dx * 3.1 - time * 0.9 + q.phase * 0.7);
-          var endX = cx + dx * (8.5 + 1.4 * Math.sin(time + q.phase));
-          var endY = cy + dy * (7.2 + 1.1 * Math.cos(time * 0.8 + q.phase));
-          var fromX = cx + (q.x - 0.5) * 112;
-          var fromY = rect.top - 5 - q.y * 39;
+          var dx = a + 0.34 * Math.sin(3.6 * b + flowTime * 0.91) +
+            0.17 * Math.sin(5 * a - 2 * b - flowTime * 1.31);
+          var dy = b + 0.36 * Math.cos(3.8 * dx - flowTime * 0.78) +
+            0.16 * Math.sin(4 * b + 2 * a + flowTime * 1.47);
+          var warped = Math.hypot(dx, dy);
+          var irregular = 1 + 0.12 * Math.sin(4 * angle + flowTime * 0.72) +
+            0.08 * Math.cos(7 * angle - flowTime * 0.46);
+          var scale = 11.8 * irregular / (1 + 0.52 * warped * warped);
+          var depth = Math.sin(3 * dx - 2 * dy + flowTime * 0.84 + q.noise * 2);
+          var endX = cx + scale * dx;
+          var endY = cy + scale * dy;
+          var fromX = cx + (q.u - 0.5) * 112;
+          var fromY = rect.top - 5 - q.v * 39;
           var x = fromX + (endX - fromX) * progress +
-            Math.sin(Math.PI * progress) * Math.sin(q.phase + time) * 20;
-          var y = fromY + (endY - fromY) * progress -
-            Math.sin(Math.PI * progress) * (10 + 8 * Math.cos(q.phase));
+            Math.sin(Math.PI * progress) * (30 * Math.sin(q.theta + progress * 2) +
+              15 * Math.sin(6 * q.v + progress * 4));
+          var y = fromY + (endY - fromY) * progress +
+            Math.sin(Math.PI * progress) * (24 * Math.cos(q.theta - progress * 3) - 18);
 
-          replyCtx.globalAlpha = (0.34 + 0.32 * progress) *
-            (0.55 + 0.45 * Math.sin(q.phase + time * 1.8));
+          replyCtx.globalAlpha = [0, 0.72, 1][level] *
+            (0.17 + progress * (0.44 + 0.32 * depth));
           replyCtx.beginPath();
-          replyCtx.arc(x, y, 0.9 + q.size * 0.55, 0, Math.PI * 2);
+          replyCtx.arc(x, y, 0.65 + progress * (0.24 + 0.25 * depth + 0.12 * q.u), 0, Math.PI * 2);
           replyCtx.fill();
         }
         replyCtx.restore();
@@ -151,12 +169,12 @@
 
     function frame(now) {
       requestAnimationFrame(frame);
-      if (document.hidden || now - previous < 40) return;
+      if (document.hidden || now - previous < 32) return;
       previous = now;
       if (!reduce.matches && document.documentElement.dataset.motion !== 'off') {
-        phase += 0.001;
+        phase += [0.000125, 0.00026, 0.00045][particleRate];
       }
-      draw(now + phase);
+      draw(now);
     }
 
     window.addEventListener('resize', resize, { passive: true });

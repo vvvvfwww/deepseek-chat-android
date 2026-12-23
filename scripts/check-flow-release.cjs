@@ -1,0 +1,21 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+
+const root = path.resolve(__dirname, '..')
+const html = fs.readFileSync(path.join(root, 'gradle-app/app/src/main/assets/public/index.html'), 'utf8')
+const particles = fs.readFileSync(path.join(root, 'gradle-app/app/src/main/assets/public/ambient-particles.js'), 'utf8')
+const icon = fs.readFileSync(path.join(root, 'gradle-app/app/src/main/res/drawable/ic_flow_foreground.xml'), 'utf8')
+const gradle = fs.readFileSync(path.join(root, 'gradle-app/app/build.gradle.kts'), 'utf8')
+
+assert.match(html, /var saved = 'flow';/, 'fresh installs should use the preview launch animation')
+assert.match(html, /flow:\s*1580/, 'the flow reveal should match the preview duration')
+assert.match(html, /id: 'flow',\s+name: '流光粒子聚合'/, 'settings should show the default launch mode')
+assert.match(html, /return 'flow';/, 'settings should select flow when no preference is saved')
+assert.match(particles, /length:\s*1950/, 'the ambient field should use the preview particle density')
+assert.match(particles, /k < 34/, 'reply marks should use the preview particle count')
+assert.match(particles, /Math\.sin\(3\.6 \* b \+ flowTime \* 0\.91\)/, 'reply marks should use the preview flow field')
+assert.match(icon, /android:translateY="7\.2"/, 'the adaptive icon mark should be visually centered')
+assert.match(gradle, /versionCode = 324[\s\S]*versionName = "3\.2\.4"/)
+
+console.log('Flow release checks passed')

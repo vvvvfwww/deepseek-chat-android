@@ -294,7 +294,7 @@
       .indexOf(asked) >= 0;
     // 用户在「设置 → 启动动画」里选的方案，存在 localStorage['deepseek-splash']。
     var SPLASH_MODES = ['bold', 'flow', 'bloom'];
-    var saved = 'bold';
+    var saved = 'flow';
     try {
       var pv = sessionStorage.getItem('deepseek-splash-preview');
       if (pv) sessionStorage.removeItem('deepseek-splash-preview');
@@ -303,7 +303,7 @@
       if (SPLASH_MODES.indexOf(sVal) >= 0) saved = sVal;
       if (SPLASH_MODES.indexOf(pv) >= 0) saved = pv;
     } catch (e) {}
-    // 不带 launch 参数 = 正式入口：用用户选的方案（默认聚拢那套）
+    // 不带 launch 参数 = 正式入口：用用户选的方案（默认流光粒子聚合）
     var variant = explicit ? asked : saved;
     var root = document.documentElement;
     // 原生壳（APK）里 DshNative 由 MainActivity 注入：预览用的 launch/look 参数一律不认，
@@ -364,7 +364,7 @@
     var MODE = variant;
     var GATHER_IN = ['bold', 'spiral', 'ripple', 'flow', 'bloom'].indexOf(variant) >= 0;
     // 整场聚拢时长：鲸鱼点阵归位的时刻 = 揭幕时刻
-    var GATHER_DUR = ({ bold: 640, spiral: 900, ripple: 980, flow: 1000, bloom: 720 })[variant] || 640;
+    var GATHER_DUR = ({ bold: 640, spiral: 900, ripple: 980, flow: 1580, bloom: 720 })[variant] || 640;
 
     var logoEl = document.getElementById('boot-logo');
     var gather = null;
@@ -1263,7 +1263,7 @@
     var PREVIEW_KEY = 'deepseek-splash-preview';
     var MODES = [
       { id: 'bold',  name: '原版 · 散点归位', desc: '144 颗点从全屏直线飞回鲸鱼，最稳、最快（约 0.64 秒）' },
-      { id: 'flow',  name: '流线汇入',        desc: '每颗点拉成一条带方向的短线，沿弧线汇入鲸鱼（约 1.0 秒）' },
+      { id: 'flow',  name: '流光粒子聚合',    desc: '低密度粒子沿弯曲流场汇入鲸鱼，落位后平滑揭幕（约 1.58 秒）' },
       { id: 'bloom', name: '点阵绽放',        desc: '不散点，鲸鱼从中心点核向外长出来再落位（约 0.72 秒）' }
     ];
     function getSel() {
@@ -1272,7 +1272,7 @@
         var v = typeof raw === 'string' ? raw : (raw && raw.mode);
         for (var i = 0; i < MODES.length; i++) if (MODES[i].id === v) return v;
       } catch (e) {}
-      return 'bold';
+      return 'flow';
     }
     function setSel(v) {
       try { localStorage.setItem(KEY, JSON.stringify({ mode: v })); } catch (e) {}
