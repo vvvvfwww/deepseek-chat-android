@@ -196,7 +196,7 @@ html body #root .main > .topbar:not(.select-topbar) > .icon-btn svg {
   height: 18px;
   stroke-width: 1.65;
 }
-html body #root .main > .topbar:not(.select-topbar) > .ds-flow-settings {
+html body.flow-empty #root .main > .topbar:not(.select-topbar) > [title="新对话"] {
   margin-left: auto;
 }
 html body #root .main .messages-container {

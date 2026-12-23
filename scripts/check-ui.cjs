@@ -24,10 +24,11 @@ async function check(browser) {
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
   await page.waitForFunction(() => document.body.classList.contains('flow-empty'))
-  await page.locator('.ds-flow-settings').waitFor()
+  const newChat = await page.locator('.topbar [title="新对话"]').boundingBox()
+  assert.ok(newChat.x > 290)
   assert.equal((await page.locator('.messages-container').innerText()).trim(), '')
   assert.deepEqual(await page.locator('.topbar:not(.select-topbar) button').evaluateAll(
-    buttons => buttons.map(button => button.title)), ['历史对话', '设置', '新对话'])
+    buttons => buttons.map(button => button.title)), ['历史对话', '新对话'])
   const composerLayout = await page.evaluate(() => {
     const text = document.querySelector('.chat-textarea').getBoundingClientRect()
     const attach = document.querySelector('.input-plus').getBoundingClientRect()
@@ -50,7 +51,8 @@ async function check(browser) {
   assert.equal(await composer.evaluate(el => getComputedStyle(el).borderTopWidth), '0px')
   assert.equal(await page.locator('[title="切换模型配置"]:visible').count(), 0)
   await composer.locator('textarea').blur()
-  await page.locator('.ds-flow-settings').click()
+  await page.locator('[title="历史对话"]').click()
+  await page.locator('.sider-footer button').first().click()
   await page.locator('.settings-page').waitFor()
   await page.locator('.ds-flow-particle-entry').waitFor()
   assert.deepEqual(await page.locator('.settings-section-title').allTextContents(),
@@ -180,8 +182,8 @@ async function check(browser) {
     const gap = boxes[0].left - attach.x - attach.width
     assert.ok(gap >= 0 && gap <= 10, JSON.stringify({width, gap}))
     const title = await page.locator('.topbar-title').boundingBox()
-    const settings = await page.locator('.ds-flow-settings').boundingBox()
-    assert.ok(title.x + title.width <= settings.x)
+    const searchButton = await page.locator('.topbar [title="在当前对话中搜索"]').boundingBox()
+    assert.ok(title.x + title.width <= searchButton.x)
     const send = await page.locator('.send-btn').boundingBox()
     assert.ok(boxes.at(-1).right <= send.x, JSON.stringify({width, boxes, send}))
     boxes.forEach((box, i) => {

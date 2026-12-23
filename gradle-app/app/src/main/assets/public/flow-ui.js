@@ -7,27 +7,6 @@
     if (model) model.closest('.chip-wrap').hidden = true;
   }
 
-  function addSettingsButton() {
-    var bar = document.querySelector('.main > .topbar:not(.select-topbar)');
-    if (!bar || bar.querySelector('.ds-flow-settings')) return;
-    var newChat = bar.querySelector('button[title="新对话"]');
-    var settingsSource = document.querySelector('.sider-footer button');
-    if (!newChat || !settingsSource) return;
-
-    var button = document.createElement('button');
-    button.className = 'icon-btn ds-flow-settings';
-    button.type = 'button';
-    button.title = '设置';
-    button.setAttribute('aria-label', '设置');
-    // Lucide Settings2, matching the other toolbar strokes.
-    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">' +
-      '<path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>';
-    button.addEventListener('click', function () {
-      settingsSource.click();
-    });
-    newChat.before(button);
-  }
-
   function particleOptions() {
     var levels = ['关闭', '轻柔', '清晰'];
     var rates = ['缓慢', '标准', '轻快'];
@@ -134,7 +113,6 @@
 
   function sync() {
     setEmptyMode();
-    addSettingsButton();
     alignSettingsSectionTitles();
     addParticleSetting();
   }
