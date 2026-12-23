@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <link rel="stylesheet" href="./reading.css">
+  <script src="./reading.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)" />
@@ -325,7 +327,7 @@
     var logoDots = document.getElementById('boot-logo-dots');
     if (logoDots) logoDots.setAttribute('fill', dark ? '#ffffff' : '#000000');
 
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
     var FREEZE = parseFloat((location.search.match(/[?&]t=([0-9.]+)/) || [])[1] || '');
     // ?t= 定格时同时加 ?gt=1：把聚拢起点当成 0，配合 t=0.1/0.3/0.5 精确核对每一帧
     var GT = location.search.indexOf('gt=1') >= 0;
@@ -4907,7 +4909,7 @@
     function transitionPanel(opening) {
       if (finishMotion) finishMotion();
       var root = document.documentElement.classList;
-      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
       function finish(event) {
         if (event && (event.target !== el || event.propertyName !== 'transform')) return;
         el.removeEventListener('transitionend', finish);
@@ -5037,7 +5039,7 @@
         window.__dsBrSub = true;
         window.__dsStore.subscribe(function (state, previous) {
           if (previous && previous.activeId !== state.activeId && previous.activeId && state.activeId &&
-              !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              document.documentElement.dataset.motion === 'full' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             requestAnimationFrame(function () {
               var list = document.querySelector('.messages-list');
               if (list && list.animate) list.animate([

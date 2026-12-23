@@ -91,6 +91,30 @@ async function check(browser) {
   }
   await page.evaluate(() => window.__dsStore.getState().startFresh())
   await chip.waitFor({ state: 'detached' })
+  await page.locator('[title="历史对话"]').click()
+  await page.getByText('设置', { exact: true }).first().click()
+  await page.locator('.reading-settings').click()
+  for (const value of ['松绿', '宽松', '轻量']) {
+    await page.locator('.reading-sheet').getByText(value, { exact: true }).click()
+  }
+  await page.reload()
+  await page.locator('#boot').waitFor({ state: 'hidden' })
+  assert.equal(await page.locator('html[data-tone=sea][data-spacing=airy][data-motion=light]').count(), 1)
+  await page.evaluate(() => {
+    const store = window.__dsStore.getState()
+    const id = store.createConversation()
+    for (let i = 0; i < 100; i++) {
+      store.addMessage(id, { role: i % 2 ? 'assistant' : 'user', content: 'Test ' + i })
+    }
+  })
+  await page.locator('.reading-index').click()
+  await page.locator('.reading-sheet input').fill('Test 0')
+  await page.locator('.question').click()
+  await page.waitForFunction(() => {
+    const first = document.querySelector('.message-user')
+    return first?.innerText === 'Test 0' && first.getBoundingClientRect().top >= 0 &&
+      first.getBoundingClientRect().bottom < innerHeight
+  })
   assert.deepEqual(errors, [])
   console.log('UI checks passed')
 }
