@@ -2,7 +2,9 @@
   'use strict';
 
   function setEmptyMode() {
-    if (!document.getElementById('boot')) document.body.classList.add('flow-empty');
+    document.body.classList.toggle('flow-empty', !!document.querySelector('.main .welcome'));
+    var model = document.querySelector('.composer-tools [title="切换模型配置"]');
+    if (model) model.closest('.chip-wrap').hidden = true;
   }
 
   function addSettingsButton() {
@@ -80,7 +82,8 @@
     if (!entry) return;
     var settings = particleOptions();
     var level = entry.querySelector('.settings-item-sub');
-    if (level) level.textContent = settings.levels[settings.level] + ' · ' + settings.rates[settings.rate];
+    var label = settings.levels[settings.level] + ' · ' + settings.rates[settings.rate];
+    if (level && level.textContent !== label) level.textContent = label;
   }
 
   function addParticleSetting() {
@@ -124,7 +127,7 @@
     var page = document.querySelector('.settings-page:not(.ds-flow-particle-page):not(.splash-panel)');
     if (!page) return;
     page.querySelectorAll(':scope > .settings-body > .settings-section > .settings-section-title').forEach(function (title, index) {
-      if (names[index]) title.textContent = names[index];
+      if (names[index] && title.textContent !== names[index]) title.textContent = names[index];
     });
   }
 

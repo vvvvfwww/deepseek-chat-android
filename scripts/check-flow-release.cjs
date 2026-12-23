@@ -16,6 +16,6 @@ assert.match(particles, /length:\s*1950/, 'the ambient field should use the prev
 assert.match(particles, /k < 22/, 'reply marks should use the preview particle count')
 assert.match(particles, /Math\.sin\(3\.6 \* b \+ flowTime \* 0\.91\)/, 'reply marks should use the preview flow field')
 assert.match(icon, /android:translateX="7\.2" android:translateY="7\.2"/, 'the adaptive icon mark should be centered')
-assert.match(gradle, /versionCode = 330[\s\S]*versionName = "3\.3\.0"/)
+assert.match(gradle, /versionCode = 331[\s\S]*versionName = "3\.3\.1"/)
 
 console.log('Flow release checks passed')

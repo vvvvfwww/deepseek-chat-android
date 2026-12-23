@@ -10,7 +10,7 @@
     var replyCanvas = document.createElement('canvas');
     replyCanvas.className = 'ds-reply-field';
     replyCanvas.setAttribute('aria-hidden', 'true');
-    root.after(replyCanvas);
+    document.body.insertBefore(replyCanvas, root);
 
     var ctx = canvas.getContext('2d', { alpha: true });
     var replyCtx = replyCanvas.getContext('2d', { alpha: true });
@@ -77,7 +77,7 @@
         ink.pop();
         p.ix = (pixel % 120 - 59.5) * 88 / 120;
         p.iy = (Math.floor(pixel / 120) - 59.5) * 88 / 120;
-        p.delay = 650 + 3 * (p.iy - p.ix) + 140 * p.noise;
+        p.delay = 645 + 1.25 * (p.iy - p.ix) + 95 * p.noise;
       });
       launchTime = performance.now();
       boot.firstElementChild.animate([
@@ -117,6 +117,9 @@
       particleRate = rate;
       var staticMotion = reduce.matches || html.dataset.motion === 'off';
       var flowTime = staticMotion ? 0 : now * [0.00072, 0.00125, 0.00185][rate];
+      var blocked = !!root.querySelector('.sider.open, .sider-mask.show, .settings-transition, .select-topbar, .find-bar') ||
+        !!document.querySelector('.ds-br-panel.on, .reading-sheet, .chip-menu, [role="dialog"]');
+      var empty = !!root.querySelector('.main .messages-container .welcome');
       var strength = [0, .40, .66][level];
       var elapsed = now - launchTime;
       if (boot && (elapsed >= 1210 || staticMotion) && boot.isConnected) {
@@ -128,30 +131,34 @@
         html.classList.remove('flow-reveal');
         boot = null;
       }
-      var messages = document.querySelectorAll('.message-assistant');
+      var messages = blocked || empty || boot ? [] : root.querySelectorAll('.main .message-assistant');
       var marks = [];
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = color;
       var fieldHeight = Math.min(width * 1.08, height * .65);
-      var fade = document.body.classList.contains('flow-empty') ?
-        (document.activeElement.tagName === 'TEXTAREA' ? .35 : 1) : .28;
-      for (var i = 0; (level || boot) && i < points.length; i++) {
+      var fade = document.activeElement && document.activeElement.tagName === 'TEXTAREA' ? .35 : 1;
+      var showField = empty && !blocked && level > 0;
+      // A restored conversation must be particle-free by the time its text appears.
+      if (!showField) fade = 0;
+      var dissolve = boot && !blocked && (empty || elapsed < 1210);
+      for (var i = 0; (showField || dissolve) && i < points.length; i++) {
         var p = points[i];
         position(p, width, height, fieldHeight);
         var x = p.x, y = p.y, size = p.radius;
-        var mix = boot ? smooth((elapsed - p.delay) / 930) : 1;
+        var mix = dissolve ? smooth((elapsed - p.delay) / 1010) : 1;
         var opacity = strength * p.alpha * (.43 + .57 * Math.sin(p.v * Math.PI)) *
           (.88 + .12 * Math.sin(p.theta + phase));
         var stroke = 0;
         if (mix < 1) {
           var curl = Math.sin(Math.PI * mix);
-          x += (width / 2 + p.ix - x) * (1 - mix) + curl * (18 * Math.sin(p.theta + mix * 2) + p.iy * .62);
-          y += (height / 2 + p.iy - y) * (1 - mix) + curl * (15 * Math.cos(p.theta - mix * 2) - p.ix * .55 - 12);
+          x += (width / 2 + p.ix - x) * (1 - mix) + curl * (28 * Math.sin(p.theta + mix * 2) + p.ix * .9 + p.iy * .45);
+          y += (height / 2 + p.iy - y) * (1 - mix) + curl * (24 * Math.cos(p.theta - mix * 2) + p.iy * .85 - p.ix * .4 - 9);
           size += (.73 - size) * (1 - mix);
-          stroke = smooth((elapsed - 450) / 160) * (.54 + .29 * p.alpha) * (1 - mix) * (1 - mix);
+          stroke = smooth((elapsed - 450) / 160) * (.54 + .29 * p.alpha) * Math.pow(1 - mix, 4);
         }
+        if (!showField) stroke *= 1 - smooth((elapsed - 850) / 360);
         ctx.globalAlpha = fade * opacity * mix + stroke;
         ctx.beginPath();
         ctx.arc(x, y, size, 0, Math.PI * 2);
@@ -193,7 +200,8 @@
       replyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       replyCtx.clearRect(0, 0, width, height);
       replyCtx.fillStyle = dark ? '#fafafa' : '#171717';
-      if (!level) return;
+      if (!level || !messages.length) return;
+      var viewport = root.querySelector('.messages-container').getBoundingClientRect();
 
       for (var m = 0; m < messages.length; m++) {
         var content = messages[m].querySelector(':scope > .message-content');
@@ -201,10 +209,10 @@
             !content.textContent.trim()) continue;
 
         var rect = content.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > height || rect.top < 92) continue;
+        if (rect.top - 22 < viewport.top || rect.top > viewport.bottom) continue;
         var started = starts.get(content);
         if (started === undefined) {
-          started = now;
+          started = content.classList.contains('streaming') ? now : now - 1300;
           starts.set(content, started);
         }
         marks.push({ rect: rect, started: started, index: m });
@@ -220,11 +228,7 @@
 
         replyCtx.save();
         replyCtx.beginPath();
-        var top = document.querySelector('.topbar');
-        var bottom = document.querySelector('.chat-input-container');
-        var clipTop = top ? top.getBoundingClientRect().bottom : 0;
-        var clipBottom = bottom ? bottom.getBoundingClientRect().top : height;
-        replyCtx.rect(0, clipTop, width, Math.max(0, clipBottom - clipTop));
+        replyCtx.rect(viewport.left, viewport.top, viewport.width, viewport.height);
         replyCtx.clip();
         for (var k = 0; k < 22; k++) {
           var q = points[(base + k * 3) % points.length];
@@ -244,14 +248,13 @@
           var depth = Math.sin(3 * dx - 2 * dy + flowTime * 0.84 + q.noise * 2);
           var endX = cx + scale * dx;
           var endY = cy + scale * dy;
-          if (progress < 1) position(q, width, height, fieldHeight);
-          var fromX = q.x || endX;
-          var fromY = q.y || endY;
+          var fromX = cx + 12 * Math.sin(q.theta);
+          var fromY = cy + 8 * Math.cos(q.theta);
           var x = fromX + (endX - fromX) * progress +
-            Math.sin(Math.PI * progress) * (30 * Math.sin(q.theta + progress * 2) +
-              15 * Math.sin(6 * q.v + progress * 4));
+            Math.sin(Math.PI * progress) * (6 * Math.sin(q.theta + progress * 2) +
+              3 * Math.sin(6 * q.v + progress * 4));
           var y = fromY + (endY - fromY) * progress +
-            Math.sin(Math.PI * progress) * (24 * Math.cos(q.theta - progress * 3) - 18);
+            Math.sin(Math.PI * progress) * (5 * Math.cos(q.theta - progress * 3) - 4);
 
           replyCtx.globalAlpha = [0, 0.72, 1][level] *
             (0.17 + progress * (0.44 + 0.32 * depth));

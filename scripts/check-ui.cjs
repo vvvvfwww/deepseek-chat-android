@@ -42,6 +42,8 @@ async function check(browser) {
   assert.equal(await composer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(239, 239, 239)')
   await composer.locator('textarea').focus()
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.chat-input-inner')).backgroundColor === 'rgb(245, 245, 245)')
+  assert.equal(await composer.evaluate(el => getComputedStyle(el).borderTopWidth), '0px')
+  assert.equal(await page.locator('[title="切换模型配置"]:visible').count(), 0)
   await composer.locator('textarea').blur()
   await page.locator('.ds-flow-settings').click()
   await page.locator('.settings-page').waitFor()
@@ -54,6 +56,9 @@ async function check(browser) {
     items.map(item => ({ title: item.querySelector('.settings-item-title').textContent, order: Number(getComputedStyle(item).order) }))
       .sort((a, b) => a.order - b.order).map(item => item.title)),
     ['外观', '粒子背景', '阅读与个性化', '启动动画', '加载动画'])
+  await page.getByText('模型接入', { exact: true }).first().click()
+  await page.locator('.profile-card .profile-radio').first().waitFor()
+  await page.locator('.settings-page .settings-header button').first().click()
   await page.locator('.ds-flow-particle-entry').click()
   await page.locator('.ds-flow-particle-page').waitFor()
   await page.waitForFunction(() => {
@@ -145,11 +150,28 @@ async function check(browser) {
     return visible >= 12
   })
   await chip.waitFor()
+  const assertClear = selector => page.waitForFunction(sel => {
+    const c = document.querySelector(sel)
+    const pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+    return !pixels.some((v, i) => i % 4 === 3 && v)
+  }, selector)
+  await assertClear('.ds-particle-field')
+  await page.locator('[title="历史对话"]').click()
+  await page.locator('.sider.open').waitFor()
+  await assertClear('.ds-reply-field')
+  await assertClear('.ds-particle-field')
+  await page.locator('.sider-mask.show').click({ position: { x: 350, y: 200 } })
+  await page.locator('.sider.open').waitFor({ state: 'detached' })
   for (const width of [320, 360, 412]) {
     await page.setViewportSize({ width, height: 680 })
-    const boxes = await page.locator('.composer-tools button').evaluateAll(nodes =>
+    const boxes = await page.locator('.composer-tools button:visible').evaluateAll(nodes =>
       nodes.map(node => node.getBoundingClientRect().toJSON()))
-    assert.equal(boxes.length, 4)
+    assert.equal(boxes.length, 3)
+    const title = await page.locator('.topbar-title').boundingBox()
+    const settings = await page.locator('.ds-flow-settings').boundingBox()
+    assert.ok(title.x + title.width <= settings.x)
+    const send = await page.locator('.send-btn').boundingBox()
+    assert.ok(boxes.at(-1).right <= send.x, JSON.stringify({width, boxes, send}))
     boxes.forEach((box, i) => {
       assert.ok(box.left >= 0 && box.right <= width && box.width > 0)
       if (i) assert.ok(box.left >= boxes[i - 1].right)

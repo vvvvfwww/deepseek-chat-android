@@ -3,7 +3,7 @@
 一个基于 OpenAI 兼容 API 的 Android 聊天客户端。配置自己的服务地址、API Key 和模型，即可在手机上进行流式对话。项目独立维护，不是 DeepSeek 官方 Android 应用，也不代表官方背书。
 
 <p>
-  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.3.0.apk"><strong>下载 3.3.0 APK</strong></a>
+  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.3.1.apk"><strong>下载 3.3.1 APK</strong></a>
   ·
   <a href="https://github.com/vvvvfwww/deepseek-chat-android/releases">查看 Releases</a>
 </p>
@@ -20,7 +20,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.3.0.apk`](release/DeepSeek-Chat-3.3.0.apk)。当前版本为 **3.3.0**（`versionCode 330`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
+1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.3.1.apk`](release/DeepSeek-Chat-3.3.1.apk)。当前版本为 **3.3.1**（`versionCode 331`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -30,7 +30,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 发布版本 | `3.3.0`（`versionCode 330`） |
+| 发布版本 | `3.3.1`（`versionCode 331`） |
 | Android 包名 | `com.dsh.deepseekchat` |
 | 最低 Android 版本 | Android 7.0（API 24） |
 | 当前分支 | `main` |
@@ -44,7 +44,7 @@ a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
 
 ## 构建 APK
 
-3.3.0 沿用正式版的模型、附件、会话与设置逻辑。首次安装默认使用「流光粒子散开」，升级保留已选方案。可在「设置 → 外观与动效 → 启动动画」切换和预览。图标笔画会散成会话背景中的粒子，回复时部分粒子汇入回复标记。
+3.3.1 的流光背景仅在空白会话显示。打开历史会话后，只保留回复旁的小粒子标记，打开侧栏时隐藏所有会话粒子。在「设置 → 模型接入」切换模型配置，在「设置 → 外观与动效 → 启动动画」选择或预览开屏效果。
 
 - 对话达到 3 条消息且包含用户提问后，点击顶部列表图标即可搜索本次对话的提问。选择结果会按需加载早期消息并定位。
 - 在「设置 → 外观与动效 → 阅读与个性化」调整配色、阅读间距和动效强度。偏好保存在本机，默认使用水墨、标准间距和完整动效。
@@ -84,8 +84,8 @@ bash scripts/build-apk.sh
 
 | 目录 / 文件 | 说明 |
 | --- | --- |
-| `gradle-app/` | **3.3.0 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 330`，`allowBackup=false`） |
-| `release/DeepSeek-Chat-3.3.0.apk` | 3.3.0 已签名发布包，采用「流光」界面并保留既有聊天功能 |
+| `gradle-app/` | **3.3.1 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 331`，`allowBackup=false`） |
+| `release/DeepSeek-Chat-3.3.1.apk` | 3.3.1 已签名发布包，采用「流光」界面并保留既有聊天功能 |
 | `reference/react-source/` | React 18 + TypeScript + Vite 参考工程；包含协议层修复和可独立构建的前端源码 |
 | `reference/android-java/` | Java WebView 壳参考源码 |
 | `android/assets/public/` | 2.7.4 实际发布版前端资源快照，作为后续发布前端的历史基线 |
@@ -125,11 +125,11 @@ npm run dev
 
 ## 修复与测试
 
-已在 Android 15 真机覆盖安装 3.3.0，并确认 `versionCode 330`，实测冷启动、输入法弹出、启动方案切换、粒子预览及设置页返回。Edge 浏览器自动化覆盖空白首页、顶栏设置入口、分层输入框、设置分组、粒子预览绘制、回复粒子、减少动态效果、深色模式和窄屏显示；另有源码检查验证启动方案、粒子数量和图标居中。浏览器测试仅模拟本地消息，不连接模型服务。
+已在 Android 15 真机覆盖安装 3.3.1，并确认 `versionCode 331`，实测冷启动、输入法弹出、空白页与历史会话切换、侧栏、思考菜单及模型接入页面。Edge 浏览器自动化覆盖空白首页、顶栏设置入口、分层输入框、设置分组、粒子预览绘制、回复粒子、减少动态效果、深色模式和窄屏显示；另有源码检查验证启动方案、粒子数量和图标居中。浏览器测试仅模拟本地消息，不连接模型服务。
 
 在参考工程安装依赖后，从仓库根目录运行 `node scripts/check-ui.cjs`。默认使用 Playwright Chromium，已安装 Edge 时可设置环境变量 `BROWSER_CHANNEL=msedge`。测试直接加载发布资源，模拟消息与流式状态，不调用模型服务。
 
-3.3.0 APK 文件 SHA-256：`e414a31145bf6d62c591f2c1eccbdfec2e513a6be869028f7e2385f3f9223e28`。
+3.3.1 APK 文件 SHA-256：`12e0b66f4a6b52efffc03f64ae92b7a910c4be73344f3ade5e3ff7b0b8cfe5b2`。
 
 这些结果不代表所有设备和全部功能均经过完整自动化测试。更多版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 

@@ -82,11 +82,20 @@ html body #root .main > .topbar:not(.select-topbar) .topbar-title {
   top: 50%;
   transform: translate(-50%, -50%);
   max-width: 47vw;
+  min-width: 0;
   padding: 0;
   font-size: 15px;
   font-weight: 600;
 }
+html body:not(.flow-empty) #root .main > .topbar:not(.select-topbar) .topbar-title {
+  position: static;
+  transform: none;
+  max-width: none;
+  text-align: left;
+  flex: 1 1 0;
+}
 html body #root .main > .topbar:not(.select-topbar) > .icon-btn {
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -195,7 +204,8 @@ html body #root .main .chat-input-inner {
   min-height: 106px;
   padding: 11px 10px 58px !important;
   margin: 0 auto 7px !important;
-  border: 1px solid var(--ds-card-border, rgba(0, 0, 0, .08)) !important;
+  border: 0 !important;
+  outline: none !important;
   border-radius: 26px !important;
   background: var(--bg-elevated, #fff) !important;
   box-shadow: 0 3px 20px rgba(0, 0, 0, .055) !important;
@@ -288,14 +298,21 @@ html body #root .main .composer-tools {
   height: 34px;
   margin: 0 !important;
   padding: 0 !important;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: visible !important;
   background: transparent !important;
   background-image: none !important;
   scrollbar-width: none;
 }
 html body #root .main .composer-tools::-webkit-scrollbar {
   display: none;
+}
+html body #root .main .composer-tools [title="切换模型配置"],
+html body #root .main .composer-tools .chip-wrap[hidden] {
+  display: none !important;
+}
+html body #root .main .composer-tools .chip-menu {
+  max-height: min(260px, 42vh);
+  overflow-y: auto;
 }
 html body #root .main .composer-tools > * {
   flex: 0 0 auto;
@@ -337,12 +354,12 @@ html[data-style="ink"] body #root .main .composer-tools .tool-chip.on {
 }
 html body #root .main .chat-input-inner {
   border-radius: 24px !important;
-  box-shadow: 0 4px 25px rgba(0, 0, 0, .035), 0 1px 4px rgba(0, 0, 0, .025) !important;
+  box-shadow: 0 6px 22px rgba(0,0,0,.085), 0 2px 6px rgba(0,0,0,.035) !important;
   transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(.22,.8,.24,1);
 }
 html body #root .main .chat-input-inner:focus-within {
-  border-color: #999 !important;
-  box-shadow: 0 5px 22px rgba(0, 0, 0, .06) !important;
+  border: 0 !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.11), 0 2px 7px rgba(0,0,0,.045) !important;
 }
 html body #root .main .chat-input-row .input-plus {
   background: #f0f0f1 !important;
@@ -518,7 +535,7 @@ html body #root .ds-flow-particle-page .settings-note {
   html body #root .main .composer-tools {
     left: 45px;
     right: 45px;
-    justify-content: flex-start;
+    justify-content: center;
   }
   html body #root .main .composer-tools .tool-chip {
     padding-inline: 7px !important;
