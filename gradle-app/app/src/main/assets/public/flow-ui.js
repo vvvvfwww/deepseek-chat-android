@@ -19,8 +19,9 @@
     button.type = 'button';
     button.title = '设置';
     button.setAttribute('aria-label', '设置');
-    var icon = settingsSource.querySelector('svg');
-    if (icon) button.appendChild(icon.cloneNode(true));
+    // Lucide Settings2, matching the other toolbar strokes.
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>';
     button.addEventListener('click', function () {
       settingsSource.click();
     });

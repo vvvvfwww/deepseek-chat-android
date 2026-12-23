@@ -6,8 +6,8 @@
         <item name="android:navigationBarColor">@color/launch_bg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowSplashScreenBackground">@color/launch_bg</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_flow_foreground</item>
-        <item name="android:windowSplashScreenAnimationDuration">260</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/launch_bg</item>
     </style>
 </resources>

@@ -77,15 +77,17 @@
         ink.pop();
         p.ix = (pixel % 120 - 59.5) * 88 / 120;
         p.iy = (Math.floor(pixel / 120) - 59.5) * 88 / 120;
-        p.delay = 645 + 1.25 * (p.iy - p.ix) + 95 * p.noise;
+        // Release the strokes diagonally, keeping each dot on its original side.
+        p.delay = 775 + 5.6 * p.ix + 2.3 * p.iy + 55 * (p.noise - .5);
+        p.u = (p.u + (p.ix < 0 ? 0 : 1)) / 2;
       });
       launchTime = performance.now();
       boot.firstElementChild.animate([
-        { opacity: 0, transform: 'scale(.88)', filter: 'blur(3px)' },
+        { opacity: 0, transform: 'scale(.96)', filter: 'blur(1px)' },
         { opacity: 1, transform: 'scale(1)', filter: 'blur(0)', offset: .44 },
         { opacity: 1, transform: 'scale(1)', offset: .69 },
         { opacity: 0, transform: 'scale(1)' }
-      ], { duration: 710 });
+      ], { duration: 620 });
     }
 
     function position(p, w, h, fieldHeight) {
@@ -147,16 +149,16 @@
         var p = points[i];
         position(p, width, height, fieldHeight);
         var x = p.x, y = p.y, size = p.radius;
-        var mix = dissolve ? smooth((elapsed - p.delay) / 1010) : 1;
+        var mix = dissolve ? smooth((elapsed - p.delay) / 825) : 1;
         var opacity = strength * p.alpha * (.43 + .57 * Math.sin(p.v * Math.PI)) *
           (.88 + .12 * Math.sin(p.theta + phase));
         var stroke = 0;
         if (mix < 1) {
           var curl = Math.sin(Math.PI * mix);
-          x += (width / 2 + p.ix - x) * (1 - mix) + curl * (28 * Math.sin(p.theta + mix * 2) + p.ix * .9 + p.iy * .45);
-          y += (height / 2 + p.iy - y) * (1 - mix) + curl * (24 * Math.cos(p.theta - mix * 2) + p.iy * .85 - p.ix * .4 - 9);
+          x += (width / 2 + p.ix - x) * (1 - mix) + curl * (14 * Math.sin(p.theta + mix * 2) + .38 * p.iy);
+          y += (height / 2 + p.iy - y) * (1 - mix) + curl * (22 * Math.cos(p.theta - mix * 2) - 20 - .52 * p.ix);
           size += (.73 - size) * (1 - mix);
-          stroke = smooth((elapsed - 450) / 160) * (.54 + .29 * p.alpha) * Math.pow(1 - mix, 4);
+          stroke = smooth((elapsed - 380) / 180) * (.61 + .28 * p.alpha) * Math.pow(1 - mix, 3);
         }
         if (!showField) stroke *= 1 - smooth((elapsed - 850) / 360);
         ctx.globalAlpha = fade * opacity * mix + stroke;

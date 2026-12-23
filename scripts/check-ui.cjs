@@ -39,6 +39,11 @@ async function check(browser) {
   assert.ok(composerLayout.width <= 360)
   await page.waitForFunction(() => !document.documentElement.classList.contains('flow-launching'))
   const composer = page.locator('.chat-input-inner')
+  const backdrop = await page.locator('.chat-input-container').evaluate(el => {
+    const mask = getComputedStyle(el, '::before')
+    return [mask.backgroundColor, mask.backgroundImage, getComputedStyle(document.body).backgroundColor]
+  })
+  assert.deepEqual(backdrop, ['rgb(255, 255, 255)', 'none', 'rgb(255, 255, 255)'])
   assert.equal(await composer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(239, 239, 239)')
   await composer.locator('textarea').focus()
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.chat-input-inner')).backgroundColor === 'rgb(245, 245, 245)')
