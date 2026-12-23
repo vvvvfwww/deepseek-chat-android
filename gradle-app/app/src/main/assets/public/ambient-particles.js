@@ -143,16 +143,58 @@
       return dots;
     }
 
+    var flight = null, greeting = null, replyIndex = 0, actionRow = null;
+    function syncActions(now) {
+      var last = pending[pending.length - 1];
+      var row = last && last.start + 150 > now && last.node.isConnected ?
+        last.block.closest('.message-assistant')?.querySelector('.message-actions') : null;
+      if (row === actionRow) return;
+      if (actionRow) {
+        actionRow.style.removeProperty('visibility');
+        if (actionRow.isConnected && !reduce.matches && document.documentElement.dataset.motion !== 'off') {
+          actionRow.animate([{opacity:0},{opacity:1}], { duration:180 });
+        }
+      }
+      actionRow = row;
+      if (row) row.style.visibility = 'hidden';
+    }
+    function startSend() {
+      var duration = [1230, 990, 780][particleRate];
+      flight = { start: performance.now(), duration: duration, seeds: null };
+      points.forEach(function (p) { p.from = p.strength || 0; });
+      if (greeting) {
+        var ghost = document.createElement('div');
+        ghost.textContent = greeting.text;
+        ghost.setAttribute('aria-hidden', 'true');
+        Object.assign(ghost.style, { position:'fixed', pointerEvents:'none', textAlign:'center',
+          top:greeting.top+'px', left:greeting.left+'px', width:greeting.width+'px',
+          color:greeting.color, font:greeting.font, zIndex:2 });
+        document.body.appendChild(ghost);
+        ghost.animate([{opacity:1},{opacity:0,transform:'translateY(-15%)'}],
+          {duration:150,easing:'ease',fill:'both'}).onfinish = function () { ghost.remove(); };
+        greeting = null;
+      }
+    }
+
     // Mark a reply before React commits it, including streams completed in one batch.
     function bindStore() {
       if (subscribed || !window.__dsStore) return;
       subscribed = true;
       window.__dsStore.subscribe(function (state, previousState) {
-        if (previousState && previousState.activeId !== state.activeId) liveId = null;
+        if (previousState && previousState.activeId !== state.activeId) {
+          liveId = null;
+          flight = null;
+          pending.length = 0;
+        }
         if (!state.streamingIds || !state.streamingIds[state.activeId]) return;
         var chat = state.conversations.find(function (c) { return c.id === state.activeId; });
         var last = chat && chat.messages[chat.messages.length - 1];
-        if (last && last.role === 'assistant') liveId = String(last.id);
+        if (last && last.role === 'assistant' && liveId !== String(last.id)) {
+          liveId = String(last.id);
+          replyIndex = 0;
+          flight = null;
+          if (fieldOpacity > 0 && greeting && !reduce.matches && document.documentElement.dataset.motion !== 'off') startSend();
+        }
       });
     }
 
@@ -180,16 +222,18 @@
           start += char.length;
         }
       }
-      var step = Math.min([68,48,35][rate], 1750 / Math.max(1,batch.length));
+      var step = Math.min([73,54,40][rate], 3200 / Math.max(1,batch.length));
       var last = pending[pending.length-1];
       var next = last ? Math.max(now,last.start+step) : now;
+      if (flight) next = Math.max(next, flight.start + flight.duration * .46);
       batch.forEach(function (item, i) {
+        item.index = replyIndex++;
         item.start = next + i * step;
         pending.push(item);
       });
       if (pending.length > 500) pending.splice(0,pending.length-500);
-      if (pending.length && pending[pending.length-1].start > now+1850) {
-        pending.forEach(function (item,i) { item.start = Math.min(item.start,now+1850*i/pending.length); });
+      if (pending.length && pending[pending.length-1].start > now+3800) {
+        pending.forEach(function (item,i) { item.start = Math.min(item.start,now+3800*i/pending.length); });
       }
     }
 
@@ -206,6 +250,7 @@
     // Clip the live paragraph at the next glyph without replacing React text nodes.
     function drawWriting(now, viewport, bottom, enabled) {
       if (!enabled) pending.length = 0;
+      syncActions(now);
       if (!pending.length && !clipped.size) return;
       var activeBlocks = new Set();
       var range = document.createRange();
@@ -215,14 +260,14 @@
       textCtx.clip();
       pending = pending.filter(function (item) {
         var age = now - item.start, node = item.node;
-        if (age >= 235 || !node.isConnected || node.data[item.offset] !== item.char) return false;
+        if (age >= 240 || !node.isConnected || node.data[item.offset] !== item.char) return false;
         var block = item.block;
         if (age < 0 && activeBlocks.has(block)) return true;
         range.setStart(node, item.offset);
         range.setEnd(node, item.offset+1);
         var rect = range.getBoundingClientRect();
         if (!rect.width) return false;
-        if (age < 155 && !activeBlocks.has(block)) {
+        if (age < 240 && !activeBlocks.has(block)) {
           var box = block.getBoundingClientRect();
           var xCut = Math.max(0,rect.left-box.left)+'px';
           var yCut = Math.max(0,rect.top-box.top-1)+'px';
@@ -233,11 +278,26 @@
         if (age < 0 || rect.bottom < viewport.top || rect.top >= bottom) return true;
         var dots = sampleGlyph(item.char, item.font);
         var x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
-        var ink = smooth(age/55) * (1 - smooth((age-138)/97));
+        var ink = smooth(age/55) * (1 - smooth((age-138)/102));
+        if (age > 125) {
+          textCtx.font = item.font;
+          textCtx.textAlign = 'center';
+          textCtx.textBaseline = 'middle';
+          textCtx.globalAlpha = smooth((age-125)/115);
+          textCtx.fillText(item.char, x, y);
+        }
+        var bridge = item.index < 4 && flight;
+        if (bridge && !flight.seeds) {
+          flight.seeds = points.map(function (p) {
+            return { dot:p, distance:Math.hypot(p.x-x,p.y-y) };
+          }).sort(function (a,b) { return a.distance-b.distance; })
+            .slice(0,180).map(function (entry) { return entry.dot; });
+        }
         for (var j = 0; j < dots.length; j += 2) {
-          var seed = points[(item.offset*97 + j*13) % points.length];
+          var seed = bridge ? flight.seeds[(item.index*43+(j>>1))%180] : points[(item.index*97 + j*13) % points.length];
           var f = smooth((age - 32*seed.noise)/155);
           var sx = x + 8 + 22*seed.u, sy = y + Math.sin(x*.028+seed.u)*8 + (seed.v-.5)*12;
+          if (bridge) { sx = seed.x; sy = seed.y; }
           textCtx.globalAlpha = ink * (.37 + .55 * seed.alpha);
           textCtx.beginPath();
           textCtx.arc(sx+(x+dots[j][0]-sx)*f, sy+(y+dots[j][1]-sy)*f, .68, 0, Math.PI*2);
@@ -299,7 +359,17 @@
       var strength = [0, .75, 1][level];
       var enabled = !blocked && level && !staticMotion && !(boot && boot.isConnected);
       if (!empty || !enabled) finger = null;
-      var stream = root.querySelector('.message-assistant .message-content.streaming');
+      if (!enabled) flight = null;
+      var age = flight ? (now-flight.start)/flight.duration : 1;
+      if (flight && !flight.entered && !empty) {
+        flight.entered = true;
+        var question = root.querySelector('.message-user');
+        if (question) question.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
+          {duration:350,easing:'cubic-bezier(.22,.8,.24,1)'});
+        var answer = root.querySelector('.message-assistant');
+        if (answer) answer.animate([{opacity:0},{opacity:1}],
+          {duration:260,delay:flight.duration*.36,fill:'backwards'});
+      }
       bindStore();
       updateReply();
       var elapsed = now - launchTime;
@@ -319,10 +389,10 @@
       var fade = document.activeElement && document.activeElement.tagName === 'TEXTAREA' ? .35 : 1;
       var dt = Math.min(64, now - fieldTime);
       fieldTime = now;
-      if (blocked || !level || (!empty && !stream && !root.querySelector('.send-btn.stop'))) fieldOpacity = 0;
+      if (blocked || !level || !empty) fieldOpacity = 0;
       else if (staticMotion || boot) fieldOpacity = empty ? 1 : 0;
       else fieldOpacity = Math.max(0, Math.min(1, fieldOpacity + (empty ? dt/800 : -dt/850)));
-      var showField = fieldOpacity > 0;
+      var showField = fieldOpacity > 0 || age < 1;
       fade *= smooth(fieldOpacity);
       var topbar = root.querySelector('.main > .topbar:not(.select-topbar)');
       var composer = root.querySelector('.main .chat-input-container');
@@ -330,6 +400,11 @@
       var fieldBottom = composer ? composer.getBoundingClientRect().top : height;
       var heading = empty ? root.querySelector('.main .welcome h1') : null;
       var headingRect = heading ? heading.getBoundingClientRect() : null;
+      if (heading && headingRect.width) {
+        var titleStyle = getComputedStyle(heading);
+        greeting = { text:heading.textContent, top:headingRect.top, left:headingRect.left,
+          width:headingRect.width, color:titleStyle.color, font:titleStyle.font };
+      } else if (!empty) greeting = null;
       // A restored conversation must be particle-free by the time its text appears.
       if (!showField) fade = 0;
       var pull = finger ? 12 * Math.exp(-Math.max(0, now - finger.time) / 82) /
@@ -374,7 +449,9 @@
           stroke = smooth((elapsed - 380) / 180) * (.61 + .28 * p.alpha) * Math.pow(1 - mix, 3);
         }
         if (!showField) stroke *= 1 - smooth((elapsed - 850) / 360);
-        ctx.globalAlpha = fade * opacity * mix * textClear + stroke;
+        p.strength = age < 1 ? p.from * (1 - smooth((age - .13*p.noise)/.87)) :
+          fade * opacity * mix * textClear + stroke;
+        ctx.globalAlpha = p.strength;
         ctx.beginPath();
         ctx.arc(x, y, size, 0, Math.PI * 2);
         ctx.fill();
@@ -427,7 +504,7 @@
 
     function frame(now) {
       requestAnimationFrame(frame);
-      if (document.hidden || now - previous < (boot || finger || pending.length ? 15 : 32)) return;
+      if (document.hidden || now - previous < (boot || finger || (flight && now-flight.start < flight.duration) || pending.length ? 15 : 32)) return;
       var dt = Math.min(64, now - previous);
       previous = now;
       if (!reduce.matches && document.documentElement.dataset.motion !== 'off') {

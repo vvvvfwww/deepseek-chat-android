@@ -117,18 +117,20 @@
     input.oninput()
   }
   function sync() {
-    const entry = find('[data-splash-entry]')
+    const entry = Array.from(document.querySelectorAll('.settings-list .settings-item')).find(item =>
+      item.querySelector('.settings-item-title')?.textContent.trim() === '外观')
     if (entry && !find('.reading-settings')) {
       const button = entry.cloneNode(true)
-      button.removeAttribute('data-splash-entry')
       button.classList.add('reading-settings')
       button.querySelector('.settings-item-title').textContent = '阅读与个性化'
       button.querySelector('.settings-item-sub').textContent = '配色、间距、动效'
       button.onclick = personalize
       button.querySelector('.settings-item-icon').innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h12M3 19h16"/></svg>'
-      entry.before(button)
+      const particles = entry.parentElement.querySelector('.ds-flow-particle-entry')
+      if (particles) particles.after(button)
+      else entry.after(button)
       const body = entry.closest('.settings-body')
-      const order = ['模型接入','对话参数','联网搜索','外观','阅读与个性化','启动动画','加载动画','使用设置','用量统计','数据管理']
+      const order = ['模型接入','对话参数','联网搜索','外观','粒子背景','阅读与个性化','使用设置','用量统计','数据管理']
       body?.querySelectorAll('.settings-item').forEach(item => {
         const title = item.querySelector('.settings-item-title')?.textContent.trim()
         const rank = order.indexOf(title)

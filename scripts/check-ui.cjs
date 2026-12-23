@@ -97,11 +97,11 @@ async function check(browser) {
   assert.deepEqual(await page.locator('.settings-section-title').allTextContents(),
     ['模型与对话', '外观与动效', '使用与数据'])
   assert.deepEqual(await page.locator('.settings-section').nth(1).locator('.settings-item-title').allTextContents(),
-    ['外观', '粒子背景', '阅读与个性化', '启动动画', '加载动画'])
+    ['外观', '粒子背景', '阅读与个性化'])
   assert.deepEqual(await page.locator('.settings-section').nth(1).locator('.settings-item').evaluateAll(items =>
     items.map(item => ({ title: item.querySelector('.settings-item-title').textContent, order: Number(getComputedStyle(item).order) }))
       .sort((a, b) => a.order - b.order).map(item => item.title)),
-    ['外观', '粒子背景', '阅读与个性化', '启动动画', '加载动画'])
+    ['外观', '粒子背景', '阅读与个性化'])
   await page.getByText('模型接入', { exact: true }).first().click()
   await page.locator('.profile-card .profile-radio').first().waitFor()
   await page.locator('.settings-page .settings-header button').first().click()
@@ -169,6 +169,7 @@ async function check(browser) {
   await page.reload()
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
+  await page.waitForFunction(() => window.testPoints.some(p => p.strength > .1))
   await page.evaluate(() => {
     const store = window.__dsStore.getState()
     const id = store.createConversation()
@@ -190,6 +191,7 @@ async function check(browser) {
     return pixels.some((value, i) => i % 4 === 3 && value > 50)
   })
   await ink()
+  assert.ok(await page.evaluate(() => window.testPoints.some(p => p.from > 0 && p.strength > 0 && p.strength < p.from)))
   await page.waitForFunction(() => !document.querySelector('.markdown-body p')?.style.clipPath)
   await page.evaluate(() => window.testReply('，落在窗台。'))
   await ink()
