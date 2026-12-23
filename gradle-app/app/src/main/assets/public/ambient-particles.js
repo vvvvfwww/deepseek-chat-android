@@ -29,8 +29,8 @@
         u: Math.random(),
         v: Math.random(),
         theta: Math.random() * Math.PI * 2,
-        radius: 0.35 + Math.random() * 0.74,
-        alpha: 0.25 + Math.random() * 0.75,
+        radius: 0.31 + Math.random() * 0.64,
+        alpha: 0.36 + Math.random() * 0.64,
         noise: Math.random(),
         band: i % 2
       };
@@ -122,7 +122,7 @@
       var blocked = !!root.querySelector('.sider.open, .sider-mask.show, .settings-transition, .select-topbar, .find-bar') ||
         !!document.querySelector('.ds-br-panel.on, .reading-sheet, .chip-menu, [role="dialog"]');
       var empty = !!root.querySelector('.main .messages-container .welcome');
-      var strength = [0, .40, .66][level];
+      var strength = [0, .62, .94][level];
       var elapsed = now - launchTime;
       if (boot && (elapsed >= 1210 || staticMotion) && boot.isConnected) {
         html.classList.remove('flow-launching');
@@ -258,10 +258,10 @@
           var y = fromY + (endY - fromY) * progress +
             Math.sin(Math.PI * progress) * (5 * Math.cos(q.theta - progress * 3) - 4);
 
-          replyCtx.globalAlpha = [0, 0.72, 1][level] *
-            (0.17 + progress * (0.44 + 0.32 * depth));
+          replyCtx.globalAlpha = [0, 0.86, 1][level] *
+            (0.22 + progress * (0.57 + 0.21 * depth));
           replyCtx.beginPath();
-          replyCtx.arc(x, y, 0.65 + progress * (0.24 + 0.25 * depth + 0.12 * q.u), 0, Math.PI * 2);
+          replyCtx.arc(x, y, 0.58 + progress * (0.22 + 0.22 * depth + 0.11 * q.u), 0, Math.PI * 2);
           replyCtx.fill();
         }
         replyCtx.restore();
