@@ -185,6 +185,9 @@ async function check(browser) {
     const searchButton = await page.locator('.topbar [title="在当前对话中搜索"]').boundingBox()
     assert.ok(title.x + title.width <= searchButton.x)
     const send = await page.locator('.send-btn').boundingBox()
+    for (const box of [...boxes, send]) {
+      assert.ok(Math.abs(box.y + box.height / 2 - attach.y - attach.height / 2) <= 1)
+    }
     assert.ok(boxes.at(-1).right <= send.x, JSON.stringify({width, boxes, send}))
     boxes.forEach((box, i) => {
       assert.ok(box.left >= 0 && box.right <= width && box.width > 0)

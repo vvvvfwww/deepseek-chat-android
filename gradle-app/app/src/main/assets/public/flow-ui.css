@@ -271,12 +271,19 @@ html body #root .main .chat-textarea {
 html body #root .main .chat-textarea:focus {
   outline: none !important;
 }
+html body #root .main .chat-input-inner {
+  --tool-inset: 9px;
+  --tool-gap: 7px;
+  --tool-height: 36px;
+}
 html body #root .main .attach-menu-wrap {
+  display: block;
+  height: var(--tool-height);
   position: absolute !important;
   top: auto !important;
   right: auto !important;
-  left: 7px !important;
-  bottom: 7px !important;
+  left: var(--tool-inset) !important;
+  bottom: var(--tool-inset) !important;
   z-index: 2;
 }
 html body #root .main .chat-input-row .input-plus,
@@ -295,8 +302,8 @@ html body #root .main .chat-input-row .input-plus {
 html body #root .main .chat-input-row .send-btn {
   position: absolute !important;
   top: auto !important;
-  right: 7px !important;
-  bottom: 7px !important;
+  right: var(--tool-inset) !important;
+  bottom: var(--tool-inset) !important;
   left: auto !important;
   z-index: 2;
   border: 5px solid transparent !important;
@@ -310,16 +317,16 @@ html body #root .main .chat-input-row .send-btn:enabled {
 }
 html body #root .main .composer-tools {
   position: absolute !important;
-  left: 49px;
-  right: 49px;
-  bottom: 10px;
+  left: calc(var(--tool-inset) + var(--tool-height) + var(--tool-gap));
+  right: calc(var(--tool-inset) + var(--tool-height) + var(--tool-gap));
+  bottom: var(--tool-inset);
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px !important;
+  gap: var(--tool-gap) !important;
   width: auto !important;
-  height: 34px;
+  height: var(--tool-height);
   margin: 0 !important;
   padding: 0 !important;
   overflow: visible !important;
@@ -342,8 +349,12 @@ html body #root .main .composer-tools > * {
   flex: 0 0 auto;
 }
 html body #root .main .composer-tools .tool-chip {
-  min-height: 33px;
-  height: 33px;
+  min-height: var(--tool-height) !important;
+  height: var(--tool-height) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   padding: 0 9px !important;
   border: 0 !important;
   border-radius: 18px;
@@ -351,6 +362,10 @@ html body #root .main .composer-tools .tool-chip {
   color: var(--flow-icon) !important;
   font-size: 12px;
   font-weight: 500;
+}
+html body #root .main .composer-tools .tool-chip.ds-br-chip {
+  min-width: var(--tool-height);
+  margin-left: auto;
 }
 html body #root .main .composer-tools .tool-chip.on {
   background: var(--flow-selected) !important;
@@ -561,12 +576,14 @@ html body #root .ds-flow-particle-page .settings-note {
   html body #root .main .chat-input-inner {
     min-height: 102px;
   }
-  html body #root .main .composer-tools {
-    left: 45px;
-    right: 45px;
+}
+@media (max-width: 345px) {
+  html body #root .main .chat-input-inner {
+    --tool-inset: 7px;
+    --tool-gap: 4px;
   }
   html body #root .main .composer-tools .tool-chip {
-    padding-inline: 7px !important;
+    padding-inline: 5px !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
