@@ -64,7 +64,11 @@ async function check(browser) {
   await page.getByText('模型接入', { exact: true }).first().click()
   await page.locator('.profile-card .profile-radio').first().waitFor()
   await page.locator('.settings-page .settings-header button').first().click()
+  const headerStyle = el => [el.offsetLeft, getComputedStyle(el).fontSize]
+  const settingsTitle = await page.locator('.settings-header h2').first().evaluate(headerStyle)
   await page.locator('.ds-flow-particle-entry').click()
+  await page.waitForFunction(() => !document.querySelector('.ds-flow-particle-page').getAnimations().some(a => a.playState === 'running'))
+  assert.deepEqual(await page.locator('.ds-flow-particle-page h2').evaluate(headerStyle), settingsTitle)
   await page.locator('.ds-flow-particle-page').waitFor()
   await page.waitForFunction(() => {
     const canvas = document.querySelector('.ds-flow-particle-preview canvas')
@@ -98,7 +102,7 @@ async function check(browser) {
   })
   const search = page.locator('.composer-tools [title="联网搜索"]')
   await search.click()
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.composer-tools .tool-chip.on')).backgroundColor === 'rgb(226, 226, 228)')
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.composer-tools .tool-chip.on')).backgroundColor === 'rgb(220, 220, 223)')
   await search.click()
   for (const selector of ['.input-plus', '.send-btn']) {
     const box = await page.locator(selector).boundingBox()
