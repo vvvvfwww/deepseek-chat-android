@@ -30,7 +30,7 @@
     var phase = 0;
     var previous = 0;
     var particleRate = 1;
-    var points = Array.from({ length: 1950 }, function (_, i) {
+    var points = Array.from({ length: 2340 }, function (_, i) {
       return {
         u: Math.random(),
         v: Math.random(),
@@ -75,11 +75,13 @@
       var data = pen.getImageData(0, 0, 120, 120).data;
       var ink = [];
       for (var n = 0; n < data.length; n += 4) if (data[n + 3] > 127) ink.push(n / 4);
+      var remaining = ink.length;
       points.forEach(function (p) {
-        var index = Math.floor(Math.random() * ink.length);
+        if (!remaining) remaining = ink.length;
+        var index = Math.floor(Math.random() * remaining);
         var pixel = ink[index];
-        ink[index] = ink[ink.length - 1];
-        ink.pop();
+        ink[index] = ink[--remaining];
+        ink[remaining] = pixel;
         p.ix = (pixel % 120 - 59.5) * 88 / 120;
         p.iy = (Math.floor(pixel / 120) - 59.5) * 88 / 120;
         // Release the strokes diagonally, keeping each dot on its original side.
@@ -250,6 +252,32 @@
       clipped = activeBlocks;
     }
 
+    // Delegate to the stable root because React replaces the empty conversation.
+    var finger = null;
+    root.addEventListener('pointerdown', function (event) {
+      if (!event.isPrimary || event.button !== 0 || finger || reduce.matches ||
+          event.target.closest('button, input, textarea, a, [role="button"]')) return;
+      var zone = event.target.closest('.main .messages-container');
+      if (!zone || !zone.querySelector('.welcome')) return;
+      finger = { id: event.pointerId, x: event.clientX, y: event.clientY,
+        time: performance.now(), vx: 0, vy: 0 };
+    }, { passive: true });
+    window.addEventListener('pointermove', function (event) {
+      if (!finger || event.pointerId !== finger.id) return;
+      var now = performance.now(), dt = Math.max(8, now - finger.time);
+      finger.vx = .45 * finger.vx + .55 * (event.clientX - finger.x) / dt;
+      finger.vy = .45 * finger.vy + .55 * (event.clientY - finger.y) / dt;
+      finger.x = event.clientX;
+      finger.y = event.clientY;
+      finger.time = now;
+    }, { passive: true });
+    function release(event) {
+      if (finger && event.pointerId === finger.id) finger = null;
+    }
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('blur', function () { finger = null; });
+
     function draw(now) {
       resize();
       if (!width || !height) return;
@@ -268,8 +296,9 @@
       var blocked = !!root.querySelector('.sider.open, .sider-mask.show, .settings-transition, .select-topbar, .find-bar') ||
         !!document.querySelector('.ds-br-panel.on, .reading-sheet, .chip-menu, [role="dialog"]');
       var empty = !!root.querySelector('.main .messages-container .welcome');
-      var strength = [0, .62, .94][level];
+      var strength = [0, .75, 1][level];
       var enabled = !blocked && level && !staticMotion && !(boot && boot.isConnected);
+      if (!empty || !enabled) finger = null;
       var stream = root.querySelector('.message-assistant .message-content.streaming');
       bindStore();
       updateReply();
@@ -303,11 +332,33 @@
       var headingRect = heading ? heading.getBoundingClientRect() : null;
       // A restored conversation must be particle-free by the time its text appears.
       if (!showField) fade = 0;
+      var pull = finger ? 12 * Math.exp(-Math.max(0, now - finger.time) / 82) /
+        (.43 + Math.hypot(finger.vx, finger.vy)) : 0;
+      var follow = 1 - Math.exp(-dt / 62), settle = 1 - Math.exp(-dt / 194);
       var dissolve = boot && !blocked && (empty || elapsed < 1210);
       for (var i = 0; (showField || dissolve) && i < points.length; i++) {
         var p = points[i];
         positionTide(p, width, fieldTop, fieldBottom);
         var x = p.x, y = p.y, size = p.radius * (.86 + .32*p.depth);
+        // Keep offsets independent of the tide so release returns to the moving path.
+        if (finger || p.ox || p.oy) {
+          var tx = 0, ty = 0;
+          if (finger) {
+            var dx = x - finger.x, dy = y - finger.y;
+            var distance = Math.hypot(dx, dy);
+            if (distance < 102) {
+              var weight = smooth(1 - distance / 102) * (.74 + .26 * p.depth);
+              tx = weight * (dx * .17 + finger.vx * pull);
+              ty = weight * (dy * .17 + finger.vy * pull);
+            }
+          }
+          var blend = !enabled || !empty ? 1 : (tx || ty ? follow : settle);
+          p.ox = (p.ox || 0) * (1 - blend) + tx * blend;
+          p.oy = (p.oy || 0) * (1 - blend) + ty * blend;
+          if (Math.abs(p.ox) + Math.abs(p.oy) < .01) p.ox = p.oy = 0;
+          x += p.ox;
+          y += p.oy;
+        }
         var mix = dissolve ? smooth((elapsed - p.delay) / 825) : 1;
         var opacity = strength * p.alpha * (.43 + .57 * Math.sin(p.v * Math.PI)) *
           (.88 + .12 * Math.sin(p.theta + phase));
@@ -376,7 +427,7 @@
 
     function frame(now) {
       requestAnimationFrame(frame);
-      if (document.hidden || now - previous < (boot || pending.length ? 15 : 32)) return;
+      if (document.hidden || now - previous < (boot || finger || pending.length ? 15 : 32)) return;
       var dt = Math.min(64, now - previous);
       previous = now;
       if (!reduce.matches && document.documentElement.dataset.motion !== 'off') {
@@ -392,7 +443,8 @@
     observer.observe(root, {childList:true, characterData:true, subtree:true});
     window.addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) previous = 0;
+      if (document.hidden) finger = null;
+      else previous = 0;
     });
     resize();
     requestAnimationFrame(frame);

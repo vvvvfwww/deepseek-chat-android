@@ -12,6 +12,12 @@ async function check(browser) {
     const url = new URL(route.request().url())
     if (url.origin !== 'http://localhost') return route.abort()
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
+    if (file === 'ambient-particles.js') {
+      // Inspect offsets separately from the underlying drift, only in this test page.
+      const js = require('node:fs').readFileSync(path.join(assets, file), 'utf8')
+      return route.fulfill({ contentType: 'application/javascript',
+        body: js.replace('var points = Array.from', 'var points = window.testPoints = Array.from') })
+    }
     return route.fulfill({ path: path.join(assets, file) }).catch(() => route.abort())
   })
   await page.goto('http://localhost/?boot=1')
@@ -46,6 +52,19 @@ async function check(browser) {
     })
     return bands
   })
+  const session = await page.context().newCDPSession(page)
+  const touch = (type, x) => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints: x == null ? [] : [{ x, y: 410 }]
+  })
+  await touch('touchStart', 140)
+  await page.waitForFunction(() => window.testPoints.some(p => Math.hypot(p.ox, p.oy) > 1))
+  assert.equal(await page.evaluate(() => window.testPoints.length), 2340)
+  await touch('touchMove', 205)
+  await page.waitForFunction(() => window.testPoints.some(p => p.ox > 3 && p.x > 210))
+  assert.ok(await page.evaluate(() => window.testPoints.every(p => Math.abs(p.y - 410) < 150 || !(p.ox || p.oy))))
+  await touch('touchEnd')
+  await page.waitForFunction(() => window.testPoints.every(p => !p.ox && !p.oy))
+  await session.detach()
   assert.ok(particleSpread.every(count => count > 20), JSON.stringify(particleSpread))
   assert.deepEqual(await page.locator('.topbar:not(.select-topbar) button').evaluateAll(
     buttons => buttons.map(button => button.title)), ['历史对话', '新对话'])

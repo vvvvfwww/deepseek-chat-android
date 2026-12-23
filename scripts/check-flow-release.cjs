@@ -12,10 +12,10 @@ assert.match(html, /var saved = 'flow';/, 'fresh installs should use the preview
 assert.match(particles, /elapsed >= 1880/, 'the icon should dissolve into the live field')
 assert.match(html, /id: 'flow',\s+name: '流光粒子散开'/, 'settings should show the default launch mode')
 assert.match(html, /return 'flow';/, 'settings should select flow when no preference is saved')
-assert.match(particles, /length:\s*1950/, 'the ambient field should use the preview particle density')
+assert.match(particles, /length:\s*2340/, 'the ambient field should use the preview particle density')
 assert.doesNotMatch(particles, /ds-reply-field|replyCtx/, 'legacy reply markers must stay removed')
 assert.match(icon, /android:translateX="7\.2" android:translateY="7\.2"/, 'the adaptive icon mark should be centered')
-assert.match(gradle, /versionCode = 341[\s\S]*versionName = "3\.4\.1"/)
+assert.match(gradle, /versionCode = 342[\s\S]*versionName = "3\.4\.2"/)
 for (const dir of ['values-v31', 'values-night-v31']) {
   const theme = fs.readFileSync(path.join(root, 'gradle-app/app/src/main/res', dir, 'styles.xml'), 'utf8')
   assert.match(theme, /windowSplashScreenAnimatedIcon">@drawable\/splash_blank</)
