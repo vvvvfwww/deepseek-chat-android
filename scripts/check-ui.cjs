@@ -13,7 +13,7 @@ async function check(browser) {
     if (url.origin !== 'http://localhost') return route.abort()
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
     if (file === 'ambient-particles.js') {
-      // Inspect offsets separately from the underlying drift, only in this test page.
+      // Inspect local touch response separately from the underlying drift, only in this test page.
       const js = require('node:fs').readFileSync(path.join(assets, file), 'utf8')
       return route.fulfill({ contentType: 'application/javascript',
         body: js.replace('var points = Array.from', 'var points = window.testPoints = Array.from') })
@@ -57,13 +57,14 @@ async function check(browser) {
     type, touchPoints: x == null ? [] : [{ x, y: 410 }]
   })
   await touch('touchStart', 140)
-  await page.waitForFunction(() => window.testPoints.some(p => Math.hypot(p.ox, p.oy) > 1))
-  assert.equal(await page.evaluate(() => window.testPoints.length), 2340)
+  await page.waitForFunction(() => window.testPoints.some(p => p.spark && p.power > .1))
+  assert.equal(await page.evaluate(() => window.testPoints.length), 4650)
   await touch('touchMove', 205)
-  await page.waitForFunction(() => window.testPoints.some(p => p.ox > 3 && p.x > 210))
-  assert.ok(await page.evaluate(() => window.testPoints.every(p => Math.abs(p.y - 410) < 150 || !(p.ox || p.oy))))
+  await page.waitForFunction(() => window.testPoints.some(p => p.spark && p.power > .2 && p.x > 210))
+  assert.ok(await page.evaluate(() => window.testPoints.every(p => Math.abs(p.y - 410) < 150 || !p.spark)))
   await touch('touchEnd')
-  await page.waitForFunction(() => window.testPoints.every(p => !p.ox && !p.oy))
+  await page.waitForFunction(() => window.testPoints.every(p => !p.spark))
+  assert.ok(await page.evaluate(() => window.testPoints.every(p => p.radius <= .66 && Number.isFinite(p.x+p.y))))
   await session.detach()
   assert.ok(particleSpread.every(count => count > 20), JSON.stringify(particleSpread))
   assert.deepEqual(await page.locator('.topbar:not(.select-topbar) button').evaluateAll(

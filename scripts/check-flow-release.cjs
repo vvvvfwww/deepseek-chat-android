@@ -10,10 +10,10 @@ const gradle = fs.readFileSync(path.join(root, 'gradle-app/app/build.gradle.kts'
 
 assert.match(html, /var saved = 'flow';/, 'fresh installs should use the preview launch animation')
 assert.match(particles, /elapsed >= 1880/, 'the icon should dissolve into the live field')
-assert.match(particles, /length:\s*2340/, 'the ambient field should use the preview particle density')
+assert.match(particles, /length:\s*4650/, 'the ambient field should use the preview particle density')
 assert.doesNotMatch(particles, /ds-reply-field|replyCtx/, 'legacy reply markers must stay removed')
 assert.match(icon, /android:translateX="7\.2" android:translateY="7\.2"/, 'the adaptive icon mark should be centered')
-assert.match(gradle, /versionCode = 343[\s\S]*versionName = "3\.4\.3"/)
+assert.match(gradle, /versionCode = 344[\s\S]*versionName = "3\.4\.4"/)
 for (const dir of ['values-v31', 'values-night-v31']) {
   const theme = fs.readFileSync(path.join(root, 'gradle-app/app/src/main/res', dir, 'styles.xml'), 'utf8')
   assert.match(theme, /windowSplashScreenAnimatedIcon">@drawable\/splash_blank</)

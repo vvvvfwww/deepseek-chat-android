@@ -30,15 +30,23 @@
     var phase = 0;
     var previous = 0;
     var particleRate = 1;
-    var points = Array.from({ length: 2340 }, function (_, i) {
+    var galaxySeed = 31476;
+    function random() {
+      galaxySeed = galaxySeed * 16807 % 2147483647;
+      return galaxySeed / 2147483647;
+    }
+    var points = Array.from({ length: 4650 }, function (_, i) {
+      var u = random() * 1.24 - .12, field = i < 680, near = i < 80;
+      var spread = .044 + .027 * Math.sin(13*u) + .011 * Math.cos(31*u);
+      var lane = random() < .68 ? -1 : 1;
+      var v = field ? random() : .87 - .58*u - .055*Math.cos(4.8*u) + .014*Math.sin(19*u)
+        + lane*(.026 + .014*Math.sin(14*u))
+        + Math.sqrt(-2*Math.log(random()))*Math.cos(6.283*random())*(random() < .27 ? .132 : spread);
       return {
-        u: Math.random(),
-        v: Math.random(),
-        theta: Math.random() * Math.PI * 2,
-        radius: 0.31 + Math.random() * 0.64,
-        alpha: 0.36 + Math.random() * 0.64,
-        noise: Math.random(),
-        index: i
+        u: u, v: v, noise: (i*.61803398875)%1,
+        radius: field ? .44+random()*.22 : .32+random()**2*.28,
+        depth: near ? 1 : random()*.53, theta: random()*6.28, speed: .72+random()*2.4,
+        alpha: near ? .55+random()*.43 : .17+random()*.48
       };
     });
     function smooth(value) {
@@ -47,7 +55,7 @@
     }
 
     function resize() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(3, window.devicePixelRatio || 1);
       width = window.innerWidth;
       height = window.innerHeight;
       var nextWidth = Math.max(1, Math.round(width * dpr));
@@ -84,9 +92,7 @@
         ink[remaining] = pixel;
         p.ix = (pixel % 120 - 59.5) * 88 / 120;
         p.iy = (Math.floor(pixel / 120) - 59.5) * 88 / 120;
-        // Release the strokes diagonally, keeping each dot on its original side.
-        p.delay = 775 + 5.6 * p.ix + 2.3 * p.iy + 55 * (p.noise - .5);
-        p.u = (p.u + (p.ix < 0 ? 0 : 1)) / 2;
+        p.delay = 650 + 3*(p.iy-p.ix) + 140*p.noise;
       });
       launchTime = performance.now();
       boot.firstElementChild.animate([
@@ -94,33 +100,40 @@
         { opacity: 1, transform: 'scale(1)', filter: 'blur(0)', offset: .44 },
         { opacity: 1, transform: 'scale(1)', offset: .69 },
         { opacity: 0, transform: 'scale(1)' }
-      ], { duration: 620 });
+      ], { duration: 710 });
     }
 
-    function wander(key, time) {
-      var i = Math.floor(time), f = time - i;
-      function value(n) {
-        var h = Math.imul(n ^ key, 0x45d9f3b);
-        h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
-        return ((h ^ (h >>> 16)) >>> 0) / 2147483648 - 1;
+    // Integer harmonics keep each path continuous across the 42-second loop.
+    function positionGalaxy(p, w, top, bottom, cycle, flow, time) {
+      var z = p.depth;
+      var local = cycle + .24*Math.sin(2*cycle+p.theta) + .12*Math.cos(3*cycle+13*p.u-9*p.v);
+      var theta = p.theta + local*(2+Math.floor(p.noise*3));
+      var bend = .52*flow+.48*local+2.6*p.u-1.3*p.v+.22*Math.sin(3*local+6*p.v)+.32*(p.noise-.5);
+      var along = (16+20*z)*Math.sin(bend)+7*Math.sin(2*local+4*p.v)+4.5*Math.cos(theta);
+      var across = (7+10*z)*Math.cos(bend+.45)+4*Math.sin(3*local-5*p.u)+3.5*Math.sin(theta+2*z)+1.8*Math.sin(5*cycle+2*p.theta);
+      p.x = p.u*w + .79*along + .61*across;
+      p.y = top + p.v*(bottom-top) - .61*along + .79*across;
+      var pulse = (.5+.5*Math.sin(time*p.speed+p.theta+.65*Math.sin(theta*3)))**3;
+      return p.alpha*(.68+.72*pulse);
+    }
+
+    function illuminate(p, now, light) {
+      for (var i=0; i<segments.length; i++) {
+        var dx = p.x-segments[i].x, dy = p.y-segments[i].y;
+        var along = .79*dx-.61*dy, across = .61*dx+.79*dy;
+        var d2 = (along/148)**2+(across/65)**2;
+        if (d2 >= 1) continue;
+        var power = (1-d2)**2*(.48+.52*p.noise);
+        var start = now+Math.abs(along)*1.65+72*p.noise;
+        if (!p.spark || now>p.spark+490 || start<p.spark) {
+          p.spark = start;
+          p.power = power;
+        } else p.power = Math.max(p.power, power);
       }
-      var a = value(i - 1), b = value(i), c = value(i + 1), d = value(i + 2);
-      return b + .5 * f * (c - a + f * (2*a - 5*b + 4*c - d + f * (3*(b-c) + d-a)));
-    }
-
-    function positionTide(p, w, top, bottom) {
-      var time = phase * 2.35;
-      var key = Math.imul(p.index + 1, 2654435761);
-      var clock = phase * (1.05 + p.noise * 1.35) + p.theta;
-      var jitter = wander(key, clock), flutter = wander(key + 2, clock * .91);
-      var angle = p.theta + time * (.145 + .195 * p.noise) + .07 * Math.sin(time * .83 + p.theta);
-      var radius = .26 + .29 * (p.u - .5) + .049 * Math.sin(3 * angle + time * .51)
-        + .017 * Math.cos(2 * angle - time * .73) + .17 * (p.v - .5);
-      var diffuse = p.index % 5 === 0;
-      p.x = w * (diffuse ? p.u + .082 * jitter : .5 + 1.48 * radius * Math.cos(angle) + .04 * jitter);
-      p.y = top + (bottom - top) * (diffuse ? p.v + .065 * flutter :
-        .51 + radius * Math.sin(angle) + .09 * Math.sin(2 * angle - time * .43) + .038 * flutter);
-      p.depth = .5 + .5 * Math.sin(p.theta + time * .48);
+      if (!p.spark) return light;
+      var elapsed = now-p.spark;
+      if (elapsed>750) { p.spark=0; return light; }
+      return light+(1-light)*smooth(elapsed/96)*(1-smooth((elapsed-110)/(440+190*p.depth)))*p.power;
     }
 
     function sampleGlyph(char, font) {
@@ -313,23 +326,24 @@
     }
 
     // Delegate to the stable root because React replaces the empty conversation.
-    var finger = null;
+    var finger = null, segments = [];
     root.addEventListener('pointerdown', function (event) {
       if (!event.isPrimary || event.button !== 0 || finger || reduce.matches ||
           event.target.closest('button, input, textarea, a, [role="button"]')) return;
       var zone = event.target.closest('.main .messages-container');
       if (!zone || !zone.querySelector('.welcome')) return;
-      finger = { id: event.pointerId, x: event.clientX, y: event.clientY,
-        time: performance.now(), vx: 0, vy: 0 };
+      finger = { id:event.pointerId, x:event.clientX, y:event.clientY };
+      segments.push({ x:finger.x, y:finger.y });
     }, { passive: true });
     window.addEventListener('pointermove', function (event) {
       if (!finger || event.pointerId !== finger.id) return;
-      var now = performance.now(), dt = Math.max(8, now - finger.time);
-      finger.vx = .45 * finger.vx + .55 * (event.clientX - finger.x) / dt;
-      finger.vy = .45 * finger.vy + .55 * (event.clientY - finger.y) / dt;
+      var dx = event.clientX-finger.x, dy = event.clientY-finger.y;
+      var distance = Math.hypot(dx,dy);
+      if (distance < 5) return;
+      var count = Math.ceil(distance/18);
+      for (var i=1; i<=count; i++) segments.push({ x:finger.x+dx*i/count, y:finger.y+dy*i/count });
       finger.x = event.clientX;
       finger.y = event.clientY;
-      finger.time = now;
     }, { passive: true });
     function release(event) {
       if (finger && event.pointerId === finger.id) finger = null;
@@ -356,7 +370,7 @@
       var blocked = !!root.querySelector('.sider.open, .sider-mask.show, .settings-transition, .select-topbar, .find-bar') ||
         !!document.querySelector('.ds-br-panel.on, .reading-sheet, .chip-menu, [role="dialog"]');
       var empty = !!root.querySelector('.main .messages-container .welcome');
-      var strength = [0, .75, 1][level];
+      var strength = [0, 1, 1.4][level];
       var enabled = !blocked && level && !staticMotion && !(boot && boot.isConnected);
       if (!empty || !enabled) finger = null;
       if (!enabled) flight = null;
@@ -407,56 +421,40 @@
       } else if (!empty) greeting = null;
       // A restored conversation must be particle-free by the time its text appears.
       if (!showField) fade = 0;
-      var pull = finger ? 12 * Math.exp(-Math.max(0, now - finger.time) / 82) /
-        (.43 + Math.hypot(finger.vx, finger.vy)) : 0;
-      var follow = 1 - Math.exp(-dt / 62), settle = 1 - Math.exp(-dt / 194);
+      var time = phase/.30, cycle = time*2*Math.PI/42;
+      var flow = cycle+.16*Math.sin(2*cycle+.8)+.063*Math.sin(3*cycle-.3);
       var dissolve = boot && !blocked && (empty || elapsed < 1210);
       for (var i = 0; (showField || dissolve) && i < points.length; i++) {
         var p = points[i];
-        positionTide(p, width, fieldTop, fieldBottom);
-        var x = p.x, y = p.y, size = p.radius * (.86 + .32*p.depth);
-        // Keep offsets independent of the tide so release returns to the moving path.
-        if (finger || p.ox || p.oy) {
-          var tx = 0, ty = 0;
-          if (finger) {
-            var dx = x - finger.x, dy = y - finger.y;
-            var distance = Math.hypot(dx, dy);
-            if (distance < 102) {
-              var weight = smooth(1 - distance / 102) * (.74 + .26 * p.depth);
-              tx = weight * (dx * .17 + finger.vx * pull);
-              ty = weight * (dy * .17 + finger.vy * pull);
-            }
-          }
-          var blend = !enabled || !empty ? 1 : (tx || ty ? follow : settle);
-          p.ox = (p.ox || 0) * (1 - blend) + tx * blend;
-          p.oy = (p.oy || 0) * (1 - blend) + ty * blend;
-          if (Math.abs(p.ox) + Math.abs(p.oy) < .01) p.ox = p.oy = 0;
-          x += p.ox;
-          y += p.oy;
+        var light = strength*positionGalaxy(p, width, fieldTop, fieldBottom, cycle, flow, time);
+        var x = p.x, y = p.y, size = p.radius;
+        var mix = dissolve ? smooth((elapsed - p.delay) / 930) : 1;
+        var textClear = headingRect ? .035+.965*smooth((Math.abs(y-headingRect.top-headingRect.height/2)-12)/51+
+          Math.max(0,Math.abs(x-width/2)-86)/56) : 1;
+        var edge = smooth((y-fieldTop)/60)*smooth((fieldBottom-y)/66);
+        var opacity = light*edge*textClear;
+        if (enabled && empty && (segments.length || p.spark)) {
+          opacity = illuminate(p, now, opacity);
+          opacity = light*edge*textClear + (opacity-light*edge*textClear)*edge*textClear;
         }
-        var mix = dissolve ? smooth((elapsed - p.delay) / 825) : 1;
-        var opacity = strength * p.alpha * (.43 + .57 * Math.sin(p.v * Math.PI)) *
-          (.88 + .12 * Math.sin(p.theta + phase));
-        var textClear = headingRect ? .055 + .945 * smooth((Math.abs(y-headingRect.top-headingRect.height/2)-16)/68 +
-          Math.max(0,Math.abs(x-width/2)-78)/62) : 1;
-        opacity *= smooth((y-fieldTop)/52)*smooth((fieldBottom-y)/62)*(i%5===0 ? .48 : .7+.48*p.depth);
         var stroke = 0;
         if (mix < 1) {
           var curl = Math.sin(Math.PI * mix);
           x += (width / 2 + p.ix - x) * (1 - mix) + curl * (14 * Math.sin(p.theta + mix * 2) + .38 * p.iy);
           y += (height / 2 + p.iy - y) * (1 - mix) + curl * (22 * Math.cos(p.theta - mix * 2) - 20 - .52 * p.ix);
-          size += (.73 - size) * (1 - mix);
+          size += (.64 - size) * (1 - mix);
           stroke = smooth((elapsed - 380) / 180) * (.61 + .28 * p.alpha) * Math.pow(1 - mix, 3);
         }
         if (!showField) stroke *= 1 - smooth((elapsed - 850) / 360);
         p.strength = age < 1 ? p.from * (1 - smooth((age - .13*p.noise)/.87)) :
-          fade * opacity * mix * textClear + stroke;
+          Math.min(1, fade * opacity * mix + stroke);
         ctx.globalAlpha = p.strength;
         ctx.beginPath();
         ctx.arc(x, y, size, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      segments.length = 0;
       var preview = document.querySelector('.ds-flow-particle-page .ds-flow-particle-preview canvas');
       if (preview) {
         var previewRect = preview.getBoundingClientRect();
@@ -474,12 +472,10 @@
           previewCtx.setTransform(previewDpr, 0, 0, previewDpr, 0, 0);
           previewCtx.clearRect(0, 0, previewWidth, previewHeight);
           previewCtx.fillStyle = color;
-          var previewCount = Math.min(880, points.length);
-          for (var pi = 0; level > 0 && pi < previewCount; pi++) {
+          var previewCount = points.length;
+          for (var pi = 0; level > 0 && pi < previewCount; pi+=3) {
             var pp = points[pi];
-            positionTide(pp, previewWidth, 0, previewHeight);
-            previewCtx.globalAlpha = strength * pp.alpha *
-              (.43 + .57 * Math.sin(pp.v * Math.PI)) * (.88 + .12 * Math.sin(pp.theta + phase));
+            previewCtx.globalAlpha = Math.min(1, strength*positionGalaxy(pp, previewWidth, 0, previewHeight, cycle, flow, time));
             previewCtx.beginPath();
             previewCtx.arc(pp.x, pp.y, pp.radius, 0, Math.PI * 2);
             previewCtx.fill();
@@ -504,7 +500,7 @@
 
     function frame(now) {
       requestAnimationFrame(frame);
-      if (document.hidden || now - previous < (boot || finger || (flight && now-flight.start < flight.duration) || pending.length ? 15 : 32)) return;
+      if (document.hidden || now - previous < (boot || fieldOpacity || finger || (flight && now-flight.start < flight.duration) || pending.length ? 15 : 32)) return;
       var dt = Math.min(64, now - previous);
       previous = now;
       if (!reduce.matches && document.documentElement.dataset.motion !== 'off') {
