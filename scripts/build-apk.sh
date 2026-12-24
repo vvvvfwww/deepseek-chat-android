@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ "${1:-}" != "--legacy" ]]; then
+  exec gradle -p "$ROOT/gradle-app" :app:lintRelease :app:assembleRelease
+fi
+# Archived 2.7.4 Apktool workflow, opt in with --legacy.
 OUT="$ROOT/build"
 for tool in apktool zipalign; do
   command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }

@@ -48,7 +48,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.text.SimpleDateFormat;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -61,7 +60,7 @@ public class MainActivity extends Activity {
     // 原生选图/选文件：不依赖 WebView 的 onShowFileChooser（部分机型的 WebView
     // 在该回调里 startActivityForResult 失败后静默吞掉，页面表现为「点了没反应」）。
     private static final int NATIVE_PICK_REQ = 1002;
-    private static final int PICK_MAX_BYTES = 18 * 1024 * 1024;
+    private static final int PICK_MAX_BYTES = 20 * 1024 * 1024;
     private String nativePickKind = "image";
     private WebView webView;
     // 当前页面 URL（在主线程的 onPageFinished/doUpdateVisitedHistory 里维护）。
@@ -69,7 +68,7 @@ public class MainActivity extends Activity {
     // 异常被 catch 吞掉 → 门禁恒 false → 相册/导出/发消息全部静默失败），只能读这里。
     private volatile String lastPageUrl = null;
     private ValueCallback<Uri[]> filePathCallback;
-    private final ConcurrentHashMap<Integer, HttpURLConnection> activeStreams = new ConcurrentHashMap<>();
+    private final RequestRegistry requests = new RequestRegistry();
     // 逐帧输入法动画（Android 11+）：把 IME inset 的动画进度喂给页面
     private int lastInsetTop = -1, lastInsetIme = -1, lastInsetNav = -1;
 
@@ -102,7 +101,7 @@ public class MainActivity extends Activity {
         settings.setTextZoom(currentTextZoom());
         // 切到后台时释放渲染进程（可见时保持正常优先级，不影响流畅度）
         if (Build.VERSION.SDK_INT >= 26) {
-            webView.setRendererPriorityPolicy(2 /* RENDERER_PRIORITY_IMPORTANT */, true);
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
         }
 
         webView.setWebViewClient(new WebViewClient() {
@@ -119,7 +118,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+                String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
                 // 站内（虚拟 https 源）继续在 WebView 里走
                 if ("https".equals(scheme) && VIRTUAL_HOST.equals(uri.getHost())) return false;
                 // 其它 http/https 一律交给系统浏览器：既不会把应用整页替换掉，
@@ -138,6 +137,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 lastPageUrl = url;
+                insetsDelivered = false;
                 // 页面刚加载时原生推送的 insets 可能早于页面 JS 就绪（window.__insets 还不存在）
                 // 而被丢弃 → 顶部被状态栏盖住、底部被导航栏盖住。页面就绪后重推（带轮询兜底）。
                 view.post(() -> scheduleInsetsRetry());
@@ -566,9 +566,10 @@ public class MainActivity extends Activity {
         public void getModels(final String baseUrl, final String apiKey, final int cb) {
             if (!trustedCaller()) {
                 // 门禁失败也要让页面知道，不能静默丢弃
-                evalJs("window.__http.fail(" + cb + ", " + jsStr("当前页面不允许发起请求") + ")");
+                evalJs("window.__models.fail(" + cb + ", " + jsStr("当前页面不允许发起请求") + ")");
                 return;
             }
+            RequestRegistry.Task task = requests.start("models:" + cb);
             new Thread(() -> {
                 String base = baseUrl == null ? "" : baseUrl.replaceAll("/+$", "");
                 String[] candidates = looksLikeV1(base)
@@ -579,6 +580,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = null;
                     try {
                         conn = (HttpURLConnection) new URL(u).openConnection();
+                        task.attach(conn);
                         conn.setConnectTimeout(15000);
                         conn.setReadTimeout(30000);
                         conn.setRequestMethod("GET");
@@ -586,19 +588,20 @@ public class MainActivity extends Activity {
                         int code = conn.getResponseCode();
                         if (code / 100 == 2) {
                             String body = readAll(conn.getInputStream());
-                            evalJs("window.__models.done(" + cb + ", " + jsStr(body) + ")");
+                            if (task.finish()) evalJs("window.__models.done(" + cb + ", " + jsStr(body) + ")");
                             return;
                         }
                         String err = readAll(conn.getErrorStream() == null ? conn.getInputStream() : conn.getErrorStream());
                         lastErr = httpErrorMessage(code, err);
                         if (code != 404) break;
                     } catch (Exception e) {
+                        if (!task.active()) return;
                         lastErr = "无法连接（网络错误）：" + e.getMessage();
                     } finally {
                         if (conn != null) conn.disconnect();
                     }
                 }
-                evalJs("window.__models.fail(" + cb + ", " + jsStr(lastErr) + ")");
+                if (task.finish()) evalJs("window.__models.fail(" + cb + ", " + jsStr(lastErr) + ")");
             }).start();
         }
 
@@ -613,10 +616,12 @@ public class MainActivity extends Activity {
                 evalJs("window.__http.fail(" + cb + ", " + jsStr("当前页面不允许发起请求") + ")");
                 return;
             }
+            RequestRegistry.Task task = requests.start("http:" + cb);
             new Thread(() -> {
                 HttpURLConnection conn = null;
                 try {
                     conn = (HttpURLConnection) new URL(url).openConnection();
+                    task.attach(conn);
                     conn.setConnectTimeout(15000);
                     conn.setReadTimeout(45000);
                     conn.setRequestMethod("POST");
@@ -638,9 +643,9 @@ public class MainActivity extends Activity {
                     String text = readAll(code / 100 == 2
                             ? conn.getInputStream()
                             : (conn.getErrorStream() == null ? conn.getInputStream() : conn.getErrorStream()));
-                    evalJs("window.__http.done(" + cb + ", " + code + ", " + jsStr(text) + ")");
+                    if (task.finish()) evalJs("window.__http.done(" + cb + ", " + code + ", " + jsStr(text) + ")");
                 } catch (Exception e) {
-                    evalJs("window.__http.fail(" + cb + ", " + jsStr("无法连接（网络错误）：" + e.getMessage()) + ")");
+                    if (task.finish()) evalJs("window.__http.fail(" + cb + ", " + jsStr("无法连接（网络错误）：" + e.getMessage()) + ")");
                 } finally {
                     if (conn != null) conn.disconnect();
                 }
@@ -654,40 +659,41 @@ public class MainActivity extends Activity {
                 evalJs("window.__stream.fail(" + cb + ", " + jsStr("当前页面不允许发起请求") + ")");
                 return;
             }
+            RequestRegistry.Task task = requests.start("stream:" + cb);
             new Thread(() -> {
                 String target = url;
                 boolean delivered = false; // 是否已向页面吐过内容（决定能否安全重试）
                 HttpURLConnection conn = null;
                 try {
-                    for (int attempt = 0; ; attempt++) {
+                    for (int attempt = 0; task.active(); attempt++) {
                         try {
-                            conn = openPost(target, apiKey, body);
+                            conn = openPost(task, target, apiKey, body);
                             int code = conn.getResponseCode();
                             // Base URL 少写 /v1：404 时自动补一次
                             if (code == 404 && !looksLikeV1(target)) {
                                 conn.disconnect();
                                 target = target.replace("/chat/completions", "/v1/chat/completions");
-                                conn = openPost(target, apiKey, body);
+                                conn = openPost(task, target, apiKey, body);
                                 code = conn.getResponseCode();
                             }
                             if (code / 100 != 2) {
                                 String err = readAll(conn.getErrorStream() == null ? conn.getInputStream() : conn.getErrorStream());
-                                evalJs("window.__stream.fail(" + cb + ", " + jsStr(httpErrorMessage(code, err)) + ")");
+                                if (task.finish()) evalJs("window.__stream.fail(" + cb + ", " + jsStr(httpErrorMessage(code, err)) + ")");
                                 return;
                             }
-                            activeStreams.put(cb, conn);
+                            if (!task.active()) return;
                             InputStream in = conn.getInputStream();
                             byte[] buf = new byte[8192];
                             int n;
                             while ((n = in.read(buf)) != -1) {
-                                if (!activeStreams.containsKey(cb)) return; // 用户已中止
+                                if (!task.active()) return; // 用户已中止
                                 delivered = true;
                                 String b64 = Base64.encodeToString(
                                         java.util.Arrays.copyOfRange(buf, 0, n), Base64.NO_WRAP);
                                 evalJs("window.__stream.chunk(" + cb + ", \"" + b64 + "\")");
                             }
                             in.close();
-                            if (activeStreams.remove(cb) != null) {
+                            if (task.finish()) {
                                 evalJs("window.__stream.done(" + cb + ")");
                             }
                             return;
@@ -695,14 +701,14 @@ public class MainActivity extends Activity {
                             // 连接被本地网络栈掐断（Software caused connection abort / Connection reset 等）：
                             // 尚未吐出任何内容时自动重发一次；已吐过内容则不能盲目重发（会重复输出）
                             if (conn != null) { conn.disconnect(); conn = null; }
-                            activeStreams.remove(cb);
+                            if (!task.active()) return;
                             boolean retryable = !delivered && attempt < 1 && isConnAbort(e);
                             if (!retryable) throw e;
                             Thread.sleep(800);
                         }
                     }
                 } catch (Exception e) {
-                    if (activeStreams.remove(cb) != null) {
+                    if (task.finish()) {
                         String msg = delivered
                                 ? "连接被中断（已收到部分内容），请点重试：" + e.getMessage()
                                 : "无法连接（网络错误）：" + e.getMessage();
@@ -784,9 +790,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void abortChat(final int cb) {
-            HttpURLConnection c = activeStreams.remove(cb);
-            if (c != null) c.disconnect();
+            requests.abort("stream:" + cb);
         }
+
+        @JavascriptInterface
+        public void abortHttp(int cb) {
+            requests.abort("http:" + cb);
+        }
+
     }
 
     /** ContentResolver 里的真实文件名 */
@@ -810,46 +821,8 @@ public class MainActivity extends Activity {
         return name;
     }
 
-    /** 图片：读字节 → 按需 inSampleSize → 最长边 1600 → JPEG 85 → base64 */
     private String readImageBase64(Uri uri) {
-        try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) return null;
-            ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            byte[] tmp = new byte[8192];
-            int n;
-            long total = 0;
-            while ((n = in.read(tmp)) != -1) {
-                total += n;
-                if (total > 40L * 1024 * 1024) return null; // HEIC/超大原图直接放弃
-                buf.write(tmp, 0, n);
-            }
-            byte[] raw = buf.toByteArray();
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            BitmapFactory.decodeByteArray(raw, 0, raw.length, bounds);
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
-            int max = 1600;
-            int sample = 1;
-            while (Math.max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= max) sample *= 2;
-            BitmapFactory.Options dec = new BitmapFactory.Options();
-            dec.inSampleSize = sample;
-            Bitmap bm = BitmapFactory.decodeByteArray(raw, 0, raw.length, dec);
-            if (bm == null) return null;
-            int w = bm.getWidth(), h = bm.getHeight();
-            float sc = Math.min(1f, (float) max / Math.max(w, h));
-            if (sc < 1f) {
-                Bitmap scaled = Bitmap.createScaledBitmap(bm,
-                        Math.max(1, Math.round(w * sc)), Math.max(1, Math.round(h * sc)), true);
-                if (scaled != bm) bm.recycle();
-                bm = scaled;
-            }
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            bm.compress(Bitmap.CompressFormat.JPEG, 85, out);
-            bm.recycle();
-            return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-        } catch (Throwable t) {
-            return null;
-        }
+        return ChatFiles.image(getContentResolver(), uri);
     }
 
     /** 普通文件：原样读取（超过上限返回 null，页面上会提示太大） */
@@ -871,19 +844,21 @@ public class MainActivity extends Activity {
         }
     }
 
-    private HttpURLConnection openPost(String url, String apiKey, String body) throws IOException {
+    private HttpURLConnection openPost(RequestRegistry.Task task, String url, String apiKey, String body) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(15000);
-        // 流式请求不设读超时：长思考/排队时服务端可能长时间不吐字节，
-        // 设成有限值会把它当成卡死掐断。真正卡死由用户点「停止」中止。
-        conn.setReadTimeout(0);
+        task.attach(conn);
+        conn.setReadTimeout(65000);
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("Authorization", "Bearer " + apiKey);
-        OutputStream os = conn.getOutputStream();
-        os.write(body.getBytes("UTF-8"));
-        os.close();
+        try (OutputStream os = conn.getOutputStream()) {
+            os.write(body.getBytes("UTF-8"));
+        } catch (IOException error) {
+            conn.disconnect();
+            throw error;
+        }
         return conn;
     }
 
@@ -961,41 +936,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 优先写入公共下载目录 Download/DSH-Go/（Android 10+ 走 MediaStore，需反射——android-23 编译 jar 没有该类） */
-    private String saveToDownloads(String name, byte[] bytes, String mime) {
-        // Android 10+：MediaStore.Downloads（反射调用）
-        if (Build.VERSION.SDK_INT >= 29) {
-            try {
-                Class<?> downloads = Class.forName("android.provider.MediaStore$Downloads");
-                Uri collection = (Uri) downloads.getMethod("getContentUri", String.class)
-                        .invoke(null, Environment.DIRECTORY_DOWNLOADS);
-                ContentValues cv = new ContentValues();
-                cv.put("_display_name", name);
-                cv.put("mime_type", mime);
-                cv.put("relative_path", Environment.DIRECTORY_DOWNLOADS + "/DSH-Go");
-                Uri item = getContentResolver().insert(collection, cv);
-                if (item != null) {
-                    OutputStream os = getContentResolver().openOutputStream(item);
-                    os.write(bytes);
-                    os.close();
-                    return "下载/DSH-Go/" + name;
-                }
-            } catch (Exception ignored) {
-                // 落到下面的应用私有目录兜底
-            }
-        }
-        // 兜底：应用外部私有下载目录（无需存储权限，但用户在文件管理器路径较深）
-        try {
-            File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "DSH-Go");
-            if (!dir.exists()) dir.mkdirs();
-            File out = new File(dir, name);
-            FileOutputStream fos = new FileOutputStream(out);
-            fos.write(bytes);
-            fos.close();
-            return "Android/data/com.dsh.deepseekchat/files/Download/DSH-Go/" + name;
-        } catch (IOException e) {
-            return null;
-        }
+    private String saveToDownloads(String name, byte[] bytes, String mime) throws IOException {
+        return ChatFiles.save(this, name, bytes, mime);
     }
 
     private static String guessMime(String path) {
@@ -1047,6 +989,7 @@ public class MainActivity extends Activity {
                 final int CH = 512 * 1024;
                 final int LIMIT = 6;          // 与页面端「一条消息最多 6 个附件」一致
                 int count = 0, skipped = 0;
+                ArrayList<String> failed = new ArrayList<>();
                 for (Uri u : uris) {
                     if (count >= LIMIT) { skipped++; continue; }   // 不传多余文件，避免内存爆掉
                     try {
@@ -1056,21 +999,26 @@ public class MainActivity extends Activity {
                             mime = "image".equals(kind) ? "image/jpeg" : "application/octet-stream";
                         }
                         String b64 = "image".equals(kind) ? readImageBase64(u) : readRawBase64(u);
-                        if (b64 == null) continue;
+                        if (b64 == null || b64.isEmpty()) {
+                            failed.add(name);
+                            continue;
+                        }
+                        if ("image".equals(kind)) {
+                            mime = "image/jpeg";
+                            name = name.replaceFirst("\\\\.[^.]+$", "") + ".jpg";
+                        }
                         int idx = count++;
                         for (int off = 0, seq = 0; off < b64.length(); off += CH, seq++) {
                             String part = b64.substring(off, Math.min(b64.length(), off + CH));
                             evalJs("window.__pick && window.__pick.chunk(" + idx + "," + jsStr(name)
                                     + "," + jsStr(mime) + "," + seq + ",\"" + part + "\")");
                         }
-                    } catch (Throwable ignored) { /* 单个文件失败不影响其余 */ }
+                    } catch (Exception error) { failed.add("附件 " + (count + 1)); }
                 }
-                if (count == 0 && !uris.isEmpty()) {
-                    evalJs("window.__pick && window.__pick.fail(" + jsStr("读取失败：文件太大或格式不支持") + ")");
-                    return;
-                }
-                evalJs("window.__pick && window.__pick.end(" + skipped + ")");
-            }).start();
+                String note = failed.isEmpty() ? "" : "读取失败（请检查格式或文件大小）：" + android.text.TextUtils.join("、", failed);
+                if (skipped > 0) note += " 最多 6 个附件，已忽略 " + skipped + " 个";
+                evalJs("window.__pick && window.__pick.end(" + jsStr(note) + ")");
+                }).start();
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
@@ -1099,19 +1047,12 @@ public class MainActivity extends Activity {
         super.onResume();
         if (webView != null) webView.onResume();
         // 从后台/解锁返回时重推一次，防止布局停在旧 insets 上
-        if (webView != null) webView.post(() -> scheduleInsetsRetry());
+        if (webView != null) webView.post(this::pushInsetsNow);
     }
 
     @Override
     protected void onDestroy() {
-        // 先断开所有在跑的原生 HTTP 流：否则后台线程会继续跑到读超时，
-        // 再往一个已销毁的 WebView 里 evalJs
-        try {
-            for (Integer key : new ArrayList<>(activeStreams.keySet())) {
-                Object conn = activeStreams.remove(key);
-                try { ((java.net.HttpURLConnection) conn).disconnect(); } catch (Throwable ignored) {}
-            }
-        } catch (Throwable ignored) {}
+        requests.close();
         filePathCallback = null;
         if (webView != null) {
             try {

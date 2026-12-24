@@ -42,9 +42,14 @@
       choices('粒子浓度', 'dsh-flow-particles', value.levels, value.level) +
       choices('流动速度', 'dsh-flow-particle-rate', value.rates, value.rate) +
       '</div>';
-    page.querySelector('.settings-header button').addEventListener('click', function () {
+    const previous = window.__dshSubBack;
+    function close() {
+      if (window.__dshSubBack === close) window.__dshSubBack = previous;
       page.remove();
-    });
+      return true;
+    }
+    window.__dshSubBack = close;
+    page.querySelector('.settings-header button').addEventListener('click', close);
     page.addEventListener('click', function (event) {
       var button = event.target.closest('[data-pref]');
       if (!button) return;
@@ -52,6 +57,7 @@
       button.parentNode.querySelectorAll('button').forEach(function (item) {
         item.setAttribute('aria-pressed', String(item === button));
       });
+      window.dispatchEvent(new Event('particles-changed'));
       updateParticleEntry();
     });
     app.appendChild(page);
@@ -67,20 +73,13 @@
   }
 
   function addParticleSetting() {
-    var section = Array.from(document.querySelectorAll('.settings-page .settings-section')).find(function (item) {
-      var title = item.querySelector('.settings-section-title');
-      return title && /外观与动效|外观与启动/.test(title.textContent.trim());
-    });
-    var list = section && section.querySelector('.settings-list');
-    if (!list) return;
-    var appearance = Array.from(list.querySelectorAll(':scope > .settings-item')).find(function (item) {
-      var itemTitle = item.querySelector('.settings-item-title');
-      return itemTitle && itemTitle.textContent.trim() === '外观';
-    });
+    const appearance = document.querySelector('.settings-item:not(.ds-flow-particle-entry):not(.reading-settings) [data-entry="appearance"]')?.closest('.settings-item');
     if (!appearance) return;
+    const list = appearance.parentElement;
     var entry = list.querySelector(':scope > .ds-flow-particle-entry');
     if (!entry) {
       entry = appearance.cloneNode(true);
+      entry.querySelector('[data-entry]').removeAttribute('data-entry');
       entry.classList.add('ds-flow-particle-entry');
       entry.querySelector('.settings-item-title').textContent = '粒子背景';
       var iconBox = entry.querySelector('.settings-item-icon');
@@ -102,18 +101,9 @@
     updateParticleEntry();
   }
 
-  function alignSettingsSectionTitles() {
-    var names = ['模型与对话', '外观与动效', '使用与数据'];
-    var page = document.querySelector('.settings-page:not(.ds-flow-particle-page):not(.splash-panel)');
-    if (!page) return;
-    page.querySelectorAll(':scope > .settings-body > .settings-section > .settings-section-title').forEach(function (title, index) {
-      if (names[index] && title.textContent !== names[index]) title.textContent = names[index];
-    });
-  }
-
   function sync() {
     setEmptyMode();
-    alignSettingsSectionTitles();
+
     addParticleSetting();
   }
 

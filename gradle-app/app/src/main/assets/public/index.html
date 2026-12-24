@@ -1495,7 +1495,7 @@
       scan();
       var mo = new MutationObserver(function () { schedule(); });
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-      setInterval(function () { if (!document.hidden) scan(); }, 6000);
+      window.addEventListener('pageshow', schedule);
       window.addEventListener('resize', schedule);
     }
     window.__dsMathDebug = { scan: scan, processEl: processEl, schedule: schedule };
@@ -2197,12 +2197,7 @@
       var mo = new MutationObserver(schedule);
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
       scan();
-      // 兜底全扫：频率放低，页面在后台时直接跳过
-      setInterval(function () {
-        if (document.hidden) return;
-        if (!document.querySelector('pre > code')) return;
-        scan();
-      }, 8000);
+      window.addEventListener('pageshow', scan);
     })();
   </script>
 
@@ -3836,12 +3831,7 @@
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () { scan(); });
       } else { scan(); }
-      /* 兜底：懒渲染/虚拟滚动漏掉的消息，慢速全量补一遍 */
-      setInterval(function () {
-        if (document.hidden) return;
-        if (!document.querySelector('.messages-container')) return;
-        scan();
-      }, 8000);
+      window.addEventListener('pageshow', scan);
 
       window.__dsFeDebug = {
         scan: scan, toAoA: toAoA, csvSheets: csvSheets, looksLikeTable: looksLikeTable,
@@ -4119,7 +4109,7 @@
       clearTimeout(saveTs[id]); delete saveTs[id];
       mem[id] = d;
       try { localStorage.setItem(KEY + id, JSON.stringify(d)); }
-      catch (e) { if (!window.__dsBrQuota) { window.__dsBrQuota = 1; console.warn('[branch] 本机存储已满，分支未能保存'); } }
+      catch (e) { if (!window.__dsBrQuota) { window.__dsBrQuota = 1; window.__dsStore.setState({persistError:true}); } }
     }
     function put(id, d) {
       mem[id] = d;
@@ -4146,9 +4136,15 @@
         if (!ids[id]) { delete mem[id]; clearTimeout(saveTs[id]); delete saveTs[id]; }
       });
     }
-    window.__dsBranchSync = function () {
+    window.flushBranches = function () {
+      Object.keys(saveTs).forEach(id => { if (mem[id]) putNow(id,mem[id]); });
+    };
+    window.addEventListener('pagehide',window.flushBranches);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)window.flushBranches()});
+    window.__dsBranchSync = function (resetOnly) {
       Object.keys(mem).forEach(function (k) { delete mem[k]; });
       Object.keys(saveTs).forEach(function (k) { clearTimeout(saveTs[k]); delete saveTs[k]; });
+      if (resetOnly === true) return;
       syncCleanup();
       if (el && el.classList.contains('on')) render();
     };
@@ -4864,8 +4860,17 @@
           }
           if (!previous || state.activeId !== previous.activeId ||
               state.conversations !== previous.conversations) ensureButton();
-          syncCleanup();
-          syncBack();
+          if (!previous || state.conversations.length < previous.conversations.length) syncCleanup();
+          if (previous && state.conversations !== previous.conversations) {
+            const before = new Map(previous.conversations.map(c=>[c.id,c.messages]));
+            state.conversations.forEach(chat=>{
+              if (before.get(chat.id) === chat.messages || !before.has(chat.id) || syncing) return;
+              const tree = loadData(chat.id);
+              if (!tree?.branches?.[tree.active]) return;
+              tree.branches[tree.active].msgs = chat.messages.slice();
+              put(chat.id,tree);
+            });
+          }
           if (el && el.classList.contains('on')) render();
         });
         syncCleanup();
@@ -4893,7 +4898,7 @@
         });
       });
       mo.observe(document.body, { childList: true, subtree: true });
-      setInterval(hideNativeBranch, 1500);
+      window.addEventListener('pageshow', hideNativeBranch);
       hideNativeBranch();
     }
 

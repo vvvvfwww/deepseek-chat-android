@@ -3,7 +3,7 @@
 一个基于 OpenAI 兼容 API 的 Android 聊天客户端。配置自己的服务地址、API Key 和模型，即可在手机上进行流式对话。项目独立维护，不是 DeepSeek 官方 Android 应用，也不代表官方背书。
 
 <p>
-  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.4.4.apk"><strong>下载 3.4.4 APK</strong></a>
+  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.7.0.apk"><strong>下载 3.7.0 APK</strong></a>
   ·
   <a href="https://github.com/vvvvfwww/deepseek-chat-android/releases">查看 Releases</a>
 </p>
@@ -20,7 +20,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.4.4.apk`](release/DeepSeek-Chat-3.4.4.apk)。当前版本为 **3.4.4**（`versionCode 344`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
+1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.7.0.apk`](release/DeepSeek-Chat-3.7.0.apk)。当前版本为 **3.7.0**（`versionCode 370`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -30,7 +30,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 发布版本 | `3.4.4`（`versionCode 344`） |
+| 发布版本 | `3.7.0`（`versionCode 370`） |
 | Android 包名 | `com.dsh.deepseekchat` |
 | 最低 Android 版本 | Android 7.0（API 24） |
 | 当前分支 | `main` |
@@ -42,9 +42,16 @@
 a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
 ```
 
-## 构建 APK
+## 3.7.0 更新
 
-3.4.4 在空会话中显示由 4650 颗细小圆点组成的「银河随流」。标准速度下，星点沿错开的路径每 42 秒循环一次。轻触或滑动时，附近星点沿银河依次改变明暗，随后自然恢复。从空会话发送时，背景粒子错开淡出，靠近正文的粒子组成回复前四个字，后续文字逐字呈现。关闭粒子或减少动态效果时直接显示内容。点击左上角菜单，在侧栏底部打开设置。输入框将思考和联网搜索靠左排列，紧邻附件按钮，发送按钮保留在右下角。启动图标沿笔画从左上向右下散开，状态栏、底部手势区与会话底色一致。流光背景仅在空白会话显示。回复结束后和历史会话中均不显示左侧粒子标记，打开侧栏时隐藏所有会话粒子。在「设置 → 模型接入」切换模型配置，在「设置 → 外观与动效 → 粒子背景」调整粒子强度和速度。
+- 备份覆盖文件夹、各分支图片、当前会话和阅读及粒子偏好。导入预览不写入图片，合并默认保留本机设置。
+- 关闭导出密钥时同时排除模型和搜索服务的 Key。旧版已生成的备份不会自动更新，请勿公开分享。已外发的旧备份如含搜索密钥，请在对应服务更换。
+- 按会话管理发送队列，修复搜索阶段停止、原生网络异常、重试失败丢失原文和空响应提示。优化静止会话耗电和消息保存开销。
+- [查看本版测试、兼容范围和架构说明](docs/3.7.0.md)
+
+## 界面与操作
+
+3.7.0 在空会话中显示由 4650 颗细小圆点组成的「银河随流」。标准速度下，星点沿错开的路径每 42 秒循环一次。轻触或滑动时，附近星点沿银河依次改变明暗，随后自然恢复。从空会话发送时，背景粒子错开淡出，靠近正文的粒子组成回复前四个字，后续文字逐字呈现。关闭粒子或减少动态效果时直接显示内容。点击左上角菜单，在侧栏底部打开设置。输入框将思考和联网搜索靠左排列，紧邻附件按钮，发送按钮保留在右下角。启动图标沿笔画从左上向右下散开，状态栏、底部手势区与会话底色一致。流光背景仅在空白会话显示。回复结束后和历史会话中均不显示左侧粒子标记，打开侧栏时隐藏所有会话粒子。在「设置 → 模型接入」切换模型配置，在「设置 → 外观与动效 → 粒子背景」调整粒子强度和速度。
 
 - 对话达到 3 条消息且包含用户提问后，点击顶部列表图标即可搜索本次对话的提问。选择结果会按需加载早期消息并定位。
 - 在「设置 → 外观与动效 → 阅读与个性化」调整配色、阅读间距和动效强度。偏好保存在本机，默认使用水墨、标准间距和完整动效。
@@ -61,7 +68,7 @@ cd ../..
 
 参考构建仅用于验证。请在 `gradle-app/app/src/main/assets/public/` 中集成并测试改动，整目录覆盖会丢失发布版的启动动画、公式渲染和分支工具栏等优化。
 
-### Gradle 构建
+## Gradle 构建
 
 ```bash
 cd gradle-app
@@ -77,15 +84,15 @@ gradle assembleRelease --no-daemon
 ```bash
 sudo apt update
 sudo apt install default-jre apktool aapt2 zipalign apksigner python3
-bash scripts/build-apk.sh
+bash scripts/build-apk.sh --legacy
 ```
 
 ## 源码结构与版本说明
 
 | 目录 / 文件 | 说明 |
 | --- | --- |
-| `gradle-app/` | **3.4.4 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 344`，`allowBackup=false`） |
-| `release/DeepSeek-Chat-3.4.4.apk` | 3.4.4 已签名发布包，采用「流光」界面并保留既有聊天功能 |
+| `gradle-app/` | **3.7.0 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 370`，`allowBackup=false`） |
+| `release/DeepSeek-Chat-3.7.0.apk` | 3.7.0 已签名发布包，采用「流光」界面并保留既有聊天功能 |
 | `reference/react-source/` | React 18 + TypeScript + Vite 参考工程；包含协议层修复和可独立构建的前端源码 |
 | `reference/android-java/` | Java WebView 壳参考源码 |
 | `android/assets/public/` | 2.7.4 实际发布版前端资源快照，作为后续发布前端的历史基线 |
@@ -125,11 +132,11 @@ npm run dev
 
 ## 修复与测试
 
-3.4.4 已验证 APK 签名、对齐和包内动画资源一致性，尚未在真机上验证。Edge 浏览器自动化覆盖空白首页、侧栏设置入口、分层输入框、设置分组、粒子预览绘制、触控明暗变化、粒子成字、减少动态效果、深色模式和窄屏显示；另有源码检查验证启动方案、粒子数量和图标居中。浏览器测试仅模拟本地消息，不连接模型服务。
+3.7.0 已验证 APK 签名、对齐和包内动画资源一致性，尚未在真机上验证。Edge 浏览器自动化覆盖空白首页、侧栏设置入口、分层输入框、设置分组、粒子预览绘制、触控明暗变化、粒子成字、减少动态效果、深色模式和窄屏显示；另有源码检查验证启动方案、粒子数量和图标居中。浏览器测试仅模拟本地消息，不连接模型服务。
 
-在参考工程安装依赖后，从仓库根目录运行 `node scripts/check-ui.cjs`。默认使用 Playwright Chromium，已安装 Edge 时可设置环境变量 `BROWSER_CHANNEL=msedge`。测试直接加载发布资源，模拟消息与流式状态，不调用模型服务。
+在参考工程安装依赖后，从仓库根目录运行 `node scripts/test-release.cjs`。默认使用 Playwright Chromium，已安装 Edge 时可设置 `BROWSER_CHANNEL=msedge` 并将 `CHROMIUM_EXECUTABLE` 指向 msedge.exe。测试直接加载发布资源，模拟消息与流式状态，不调用模型服务。
 
-3.4.4 APK 文件 SHA-256：`d36eba92b84e6816cf961c363ebbc918f882468ee531424461ac4a6e5dea0704`。
+3.7.0 APK 文件 SHA-256：`3b2cf29c49eeba063de65c380ff62f40f0c6ffcb2e71ff2d21656a735bdb4771`。
 
 这些结果不代表所有设备和全部功能均经过完整自动化测试。更多版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 

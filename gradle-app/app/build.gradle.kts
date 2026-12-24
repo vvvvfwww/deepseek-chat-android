@@ -10,8 +10,8 @@ android {
         applicationId = "com.dsh.deepseekchat"
         minSdk = 24
         targetSdk = 34
-        versionCode = 344
-        versionName = "3.4.4"
+        versionCode = 370
+        versionName = "3.7.0"
     }
 
     buildTypes {

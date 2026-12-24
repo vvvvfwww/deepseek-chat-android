@@ -7,11 +7,15 @@
   }
   const colors = { ink:'#73737a', sea:'#337c75', blue:'#486fa7', rose:'#a65970' }
   const prefs = { tone:'ink', spacing:'normal', motion:'full' }
+  function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem('ds-reading') || '{}')
     for (const key in groups) if (Object.keys(groups[key][1]).includes(saved[key])) prefs[key] = saved[key]
   } catch {}
   Object.assign(root.dataset, prefs)
+  }
+  restore()
+  window.addEventListener('preferences-restored', restore)
   const find = selector => document.querySelector(selector)
   function element(tag, text, parent) {
     const node = document.createElement(tag)
@@ -117,10 +121,10 @@
     input.oninput()
   }
   function sync() {
-    const entry = Array.from(document.querySelectorAll('.settings-list .settings-item')).find(item =>
-      item.querySelector('.settings-item-title')?.textContent.trim() === '外观')
+    const entry = find('.settings-item [data-entry="appearance"]')?.closest('.settings-item')
     if (entry && !find('.reading-settings')) {
       const button = entry.cloneNode(true)
+      button.querySelector('[data-entry]').removeAttribute('data-entry')
       button.classList.add('reading-settings')
       button.querySelector('.settings-item-title').textContent = '阅读与个性化'
       button.querySelector('.settings-item-sub').textContent = '配色、间距、动效'

@@ -201,7 +201,8 @@
         }
         if (!state.streamingIds || !state.streamingIds[state.activeId]) return;
         var chat = state.conversations.find(function (c) { return c.id === state.activeId; });
-        var last = chat && chat.messages[chat.messages.length - 1];
+        var targetId = state.streamingIds[state.activeId].messageId;
+        var last = chat && (targetId ? chat.messages.find(m => m.id === targetId) : chat.messages[chat.messages.length - 1]);
         if (last && last.role === 'assistant' && liveId !== String(last.id)) {
           liveId = String(last.id);
           replyIndex = 0;
@@ -218,7 +219,12 @@
       var previousText = observed.get(content) || '';
       if (previousText === text) return;
       observed.set(content, text);
-      if (!enabled || !text.startsWith(previousText)) return;
+      if (!enabled) return;
+      if (!text.startsWith(previousText)) {
+        let shared = 0;
+        while (shared < text.length && text[shared] === previousText[shared]) shared++;
+        previousText = text.slice(0, shared);
+      }
       var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
       var offset = 0, node, batch = [];
       while ((node = walker.nextNode())) {
@@ -244,14 +250,19 @@
         item.start = next + i * step;
         pending.push(item);
       });
-      if (pending.length > 500) pending.splice(0,pending.length-500);
+      // Keep the first glyphs and sample the rest across the complete output.
+      if (pending.length > 500) {
+        var tail = pending.slice(4);
+        pending = pending.slice(0,4).concat(Array.from({length:496}, (_,i)=>tail[Math.round(i*(tail.length-1)/495)]));
+      }
       if (pending.length && pending[pending.length-1].start > now+3800) {
         pending.forEach(function (item,i) { item.start = Math.min(item.start,now+3800*i/pending.length); });
       }
     }
 
     function updateReply() {
-      var content = root.querySelector('.main .message-assistant:last-child > .message-content');
+      var content = liveId ? root.querySelector('.message-assistant[data-mid="' + CSS.escape(liveId) + '"] > .message-content') :
+        root.querySelector('.main .message-assistant:last-child > .message-content');
       if (!content) return;
       var streaming = content.classList.contains('streaming');
       if (!streaming && (!liveId || content.parentElement.dataset.mid !== liveId)) return;
@@ -498,29 +509,42 @@
       ctx.globalAlpha = 1;
     }
 
-    function frame(now) {
+    var scheduled = false;
+    function wake() {
+      if (scheduled || document.hidden) return;
+      scheduled = true;
       requestAnimationFrame(frame);
-      if (document.hidden || now - previous < (boot || fieldOpacity || finger || (flight && now-flight.start < flight.duration) || pending.length ? 15 : 32)) return;
+    }
+    function frame(now) {
+      scheduled = false;
+      if (document.hidden) return;
+      if (now - previous < 15) { wake(); return; }
+
       var dt = Math.min(64, now - previous);
       previous = now;
       if (!reduce.matches && document.documentElement.dataset.motion !== 'off') {
         phase += dt * [0.000144, 0.00030, 0.00052][particleRate];
       }
       draw(now);
+      var moving = !reduce.matches && document.documentElement.dataset.motion !== 'off';
+      if (boot || pending.length || clipped.size || actionRow || (flight && now-flight.start < flight.duration) ||
+          (moving && (fieldOpacity || document.querySelector('.ds-flow-particle-preview')))) wake();
     }
-
+    ['resize','particles-changed','preferences-restored','focusin','focusout'].forEach(type=>window.addEventListener(type,wake));
+    reduce.addEventListener?.('change',wake);
+    new MutationObserver(wake).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','data-motion']});
     var observer = new MutationObserver(function () {
       updateReply();
-      if (pending.length && !document.hidden) draw(performance.now());
+      wake();
     });
-    observer.observe(root, {childList:true, characterData:true, subtree:true});
+    observer.observe(document.body, {childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class']});
     window.addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) finger = null;
-      else previous = 0;
+      else { previous = 0; wake(); }
     });
     resize();
-    requestAnimationFrame(frame);
+    wake();
   }
 
   function start() {
