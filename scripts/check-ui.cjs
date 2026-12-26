@@ -249,7 +249,7 @@ async function check(browser) {
   await page.getByText('设置', { exact: true }).first().click()
   await page.locator('.reading-settings').click()
   for (const value of ['松绿', '宽松', '轻量']) {
-    await page.locator('.reading-sheet').getByText(value, { exact: true }).click()
+    await page.locator('.reading-page').getByText(value, { exact: true }).click()
   }
   await page.reload()
   await page.locator('#boot').waitFor({ state: 'hidden' })

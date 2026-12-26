@@ -1,3 +1,4 @@
+import {createPreferences, particleSummary} from "../preferences.js";
 import { exportBackup, inspectBackup, importBackup } from "../backup.js";
 import { serializeHistory } from "../history.js";
 const queues = /* @__PURE__ */ new Map(), titles = /* @__PURE__ */ new Map();
@@ -2074,6 +2075,7 @@ function bt({ options: n, value: s, onChange: t, label: r, compact: a }) {
   })] });
 }
 const Gn = [{ id: "working", name: "运转", desc: "粒子沿倾斜轨道绕球旋转，通用等待" }, { id: "searching", name: "搜索", desc: "扫描线掠过点阵地球，适合联网查资料" }, { id: "solving", name: "推演", desc: "点阵打乱再复位，适合深度推理" }, { id: "listening", name: "聆听", desc: "波形滚过纬线环，适合语音/等待输入" }, { id: "connecting", name: "连线", desc: "节点逐步连成网络，适合连接服务" }, { id: "weaving", name: "编织", desc: "三股链绕球编织，节奏舒缓" }, { id: "composing", name: "撰写", desc: "多带丝带波动，适合写长回复" }, { id: "breathing", name: "呼吸", desc: "圆环缓慢变形，最安静低调" }, { id: "shaping", name: "塑形", desc: "轮廓在圆、三角、方之间渐变" }], sr = [{ value: 0.5, label: "慢（0.5×）" }, { value: 1, label: "标准（1×）" }, { value: 1.5, label: "快（1.5×）" }], lo = { auto: "跟随系统", light: "浅色", dark: "深色" }, Qt = (n) => n >= 1e4 ? (n / 1e3).toFixed(1) + "k" : String(n);
+const { PreferencePage, ParticleIcon, ReadingIcon } = createPreferences(x,Re);
 function uo({ onClose: n }) {
   const { settings: s, update: t, addProfile: r, updateProfile: a, removeProfile: i, setActiveProfile: o } = ke(), c = ls((l) => l.entries), u = pe((l) => l.clearAll), m = pe((l) => l.replaceConversations), f = pe((l) => l.mergeConversations), [p, h] = x.useState("home");
   x.useEffect(() => (window.__dshSubBack = () => p !== "home" ? (h("home"), true) : false, () => {
@@ -2141,10 +2143,54 @@ function uo({ onClose: n }) {
         je((d) => ({ ...d, [l]: "fail" }));
       }
     }
-  }, j = () => {
-    var l, k, d, N;
-    return e.jsxs(e.Fragment, { children: [e.jsxs("header", { className: "settings-header", children: [e.jsx("button", { className: "icon-btn", onClick: n, title: "返回", children: e.jsx(Xe, { size: 18 }) }), e.jsx("h2", { children: "设置" })] }), e.jsx("div", { className: "settings-body", children: [e.jsxs("div", { className: "settings-section", children: [e.jsx("div", { className: "settings-section-title", children: "模型与对话" }), e.jsxs("div", { className: "settings-list", children: [e.jsxs("button", { className: "settings-item", onClick: () => h("model"), children: [e.jsx("span", { className: "settings-item-icon", children: e.jsx(vr, { size: 16 }) }), e.jsxs("span", { className: "settings-item-text", children: [e.jsx("span", { className: "settings-item-title", children: "模型接入" }), e.jsx("span", { className: "settings-item-sub", children: s.baseUrl.replace(/^https?:\/\//, "") })] }), e.jsx(Ge, { size: 15, className: "settings-item-arrow" })] }), e.jsxs("button", { className: "settings-item", onClick: () => h("search"), children: [e.jsx("span", { className: "settings-item-icon", children: e.jsx(yr, { size: 16 }) }), e.jsxs("span", { className: "settings-item-text", children: [e.jsx("span", { className: "settings-item-title", children: "联网搜索" }), e.jsxs("span", { className: "settings-item-sub", children: [((l = Xt[s.search.provider]) == null ? void 0 : l.label) ?? "未配置", s.search.apiKey ? " · 已配置" : " · 未配置 Key"] })] }), e.jsx(Ge, { size: 15, className: "settings-item-arrow" })] }), e.jsxs("button", { className: "settings-item", onClick: () => h("params"), children: [e.jsx("span", { className: "settings-item-icon", children: e.jsx(Wa, { size: 16 }) }), e.jsxs("span", { className: "settings-item-text", children: [e.jsx("span", { className: "settings-item-title", children: "对话参数" }), e.jsxs("span", { className: "settings-item-sub", children: ["温度 ", s.temperature, " · 最大 ", s.maxTokens] })] }), e.jsx(Ge, { size: 15, className: "settings-item-arrow" })] })] })] }), e.jsxs("div", { className: "settings-section", children: [e.jsx("div", { className: "settings-section-title", children: "外观与动效" }), e.jsxs("div", { className: "settings-list", children: [e.jsxs("button", { className: "settings-item", onClick: () => h("general"), children: [e.jsx("span", { className: "settings-item-icon", children: e.jsx(Va, { size: 16 }) }), e.jsxs("span", { className: "settings-item-text", children: [e.jsx("span", { className: "settings-item-title", "data-entry": "appearance", children: "外观" }), e.jsxs("span", { className: "settings-item-sub", children: [((k = Ps.find((w) => w.id === s.scheme)) == null ? void 0 : k.name) ?? "水墨黑", " · ", lo[s.theme] ?? s.theme] })] }), e.jsx(Ge, { size: 15, className: "settings-item-arrow" })] })] })] }), e.jsxs("div", { className: "settings-section", children: [e.jsx("div", { className: "settings-section-title", children: "使用与数据" }), e.jsxs("div", { className: "settings-list", children: [e.jsxs("button", { className: "settings-item", onClick: () => h("usage"), children: [e.jsx("span", { className: "settings-item-icon", children: e.jsx(Ga, { size: 16 }) }), e.jsxs("span", { className: "settings-item-text", children: [e.jsx("span", { className: "settings-item-title", children: "使用设置" }), e.jsx("span", { className: "settings-item-sub", children: "打开新对话 · Enter 发送 · 自动命名" })] }), e.jsx(Ge, { size: 15, className: "settings-item-arrow" })] }), e.jsxs("button", { className: "settings-item", onClick: () => h("stats"), children: [e.jsx("span", { className: "settings-item-icon", children: e.jsx(ei, { size: 16 }) }), e.jsxs("span", { className: "settings-item-text", children: [e.jsx("span", { className: "settings-item-title", children: "用量统计" }), e.jsxs("span", { className: "settings-item-sub", children: ["本地记录 · 今日 ", c.filter((w) => new Date(w.t).toDateString() === (/* @__PURE__ */ new Date()).toDateString()).length, " 次请求"] })] }), e.jsx(Ge, { size: 15, className: "settings-item-arrow" })] }), e.jsxs("button", { className: "settings-item", onClick: () => h("data"), children: [e.jsx("span", { className: "settings-item-icon", children: e.jsx(Ya, { size: 16 }) }), e.jsxs("span", { className: "settings-item-text", children: [e.jsx("span", { className: "settings-item-title", children: "数据管理" }), e.jsx("span", { className: "settings-item-sub", children: "清除所有对话" })] }), e.jsx(Ge, { size: 15, className: "settings-item-arrow" })] })] })] })] })] });
-  }, S = ({ title: l }) => e.jsxs("header", { className: "settings-header", children: [e.jsx("button", { className: "icon-btn", onClick: () => h("home"), title: "返回设置", children: e.jsx(Xe, { size: 18 }) }), e.jsx("h2", { children: l })] });
+  };
+  const back = () => h("home");
+  const S = ({title}) => e.jsxs("header", {className:"settings-header",children:[
+    e.jsx("button",{className:"icon-btn",onClick:back,title:"返回设置","aria-label":"返回设置",children:e.jsx(Ge,{size:20,className:"settings-back"})}),
+    e.jsx("h2",{children:title})
+  ]});
+  if (p === "particles" || p === "reading") return e.jsx(PreferencePage, {page:p,header:S});
+  const j = () => {
+    const today = new Date().toDateString();
+    const groups = [
+      ["模型与对话", [
+        ["model","模型接入",s.baseUrl.replace(/^https?:\/\//,""),vr],
+        ["params","对话参数","温度 "+s.temperature+" · 最大 "+s.maxTokens,Wa],
+        ["search","联网搜索",(Xt[s.search.provider]?.label??"未配置")+(s.search.apiKey?" · 已配置":" · 未配置 Key"),yr]
+      ]],
+      ["外观与动效", [
+        ["general","外观",(Ps.find(item=>item.id===s.scheme)?.name??"水墨黑")+" · "+(lo[s.theme]??s.theme),Va],
+        ["particles","粒子背景",particleSummary(),ParticleIcon,"ds-flow-particle-entry"],
+        ["reading","阅读与个性化","配色、间距、动效",ReadingIcon,"reading-settings"]
+      ]],
+      ["使用与数据", [
+        ["usage","使用设置","新对话、发送与自动命名",Ga],
+        ["stats","用量统计","今日 "+c.filter(row=>new Date(row.t).toDateString()===today).length+" 次请求",ei],
+        ["data","数据管理","导入、导出与清理对话",Ya]
+      ]]
+    ];
+    return e.jsxs(e.Fragment,{children:[
+      e.jsxs("header",{className:"settings-header",children:[
+        e.jsx("button",{className:"icon-btn",onClick:n,title:"关闭设置","aria-label":"关闭设置",children:e.jsx(Xe,{size:18})}),
+        e.jsx("h2",{children:"设置"})
+      ]}),
+      e.jsx("div",{className:"settings-body settings-home",children:groups.map(([label,rows])=>
+        e.jsxs("div",{className:"settings-section",children:[
+          e.jsx("div",{className:"settings-section-title",children:label}),
+          e.jsx("div",{className:"settings-list",children:rows.map(([key,title,summary,Icon,extra=""])=>
+            e.jsxs("button",{className:"settings-item "+extra,onClick:()=>h(key),children:[
+              e.jsx("span",{className:"settings-item-icon",children:e.jsx(Icon,{size:18})}),
+              e.jsxs("span",{className:"settings-item-text",children:[
+                e.jsx("span",{className:"settings-item-title",children:title}),
+                e.jsx("span",{className:"settings-item-sub",children:summary})
+              ]}),
+              e.jsx(Ge,{size:16,className:"settings-item-arrow"})
+            ]},key)
+          )})
+        ]},label)
+      )})
+    ]});
+  };
   if (p === "search") {
     const l = s.search, k = [{ value: "bocha", label: Xt.bocha.label }, { value: "tavily", label: Xt.tavily.label }];
     return e.jsxs("div", { className: "settings-page", children: [e.jsx(S, { title: "联网搜索" }), e.jsxs("div", { className: "settings-body", children: [e.jsx("p", { className: "settings-note", children: "开启「联网搜索」后，提问时会先调用搜索接口取回结果，再交给模型结合回答。" }), e.jsxs("div", { className: "form-group", children: [e.jsx("label", { children: "搜索服务" }), e.jsx("select", { value: l.provider, onChange: (d) => {
@@ -2195,7 +2241,7 @@ function uo({ onClose: n }) {
       await st({ title: "清空用量记录", message: "只清除本机的用量统计，不影响对话记录。", confirmText: "清空", danger: true }) && (ls.getState().clear(), Re("用量记录已清空"));
     }, children: "清空用量记录" })] })] });
   }
-  return p === "data" ? e.jsxs("div", { className: "settings-page", children: [e.jsx(S, { title: "数据管理" }), e.jsxs("div", { className: "settings-body", children: [e.jsx("p", { className: "settings-note", children: "备份包含全部对话记录和设置，导入同一份备份可恢复或迁移到其他设备。文件里含有 API Key 时请妥善保管，不要转发给别人。" }), e.jsxs("div", { className: "form-toggle-row", children: [e.jsxs("span", { className: "form-toggle-text", children: [e.jsx("span", { className: "form-toggle-title", children: "导出包含 API Key" }), e.jsx("span", { className: "form-toggle-hint", children: "关闭后导出的备份不含任何 Key，只能恢复对话记录" })] }), e.jsx("button", { className: "switch" + (J ? " on" : ""), onClick: () => V((l) => !l), role: "switch", "aria-checked": J, "aria-label": "导出包含 API Key", children: e.jsx("span", { className: "switch-dot" }) })] }), e.jsxs("button", { className: "btn-block btn-primary", disabled: X, onClick: async () => {
+  return p === "data" ? e.jsxs("div", { className: "settings-page", children: [e.jsx(S, { title: "数据管理" }), e.jsxs("div", { className: "settings-body", children: [e.jsx("p", { className: "settings-note", children: "备份包含全部对话记录和设置，导入同一份备份可恢复或迁移到其他设备。文件里含有 API Key 时请妥善保管，不要转发给别人。" }), e.jsxs("div", { className: "form-toggle-row", children: [e.jsxs("span", { className: "form-toggle-text", children: [e.jsx("span", { className: "form-toggle-title", children: "导出包含 API Key" }), e.jsx("span", { className: "form-toggle-hint", children: "关闭后，备份不包含模型和联网搜索的密钥" })] }), e.jsx("button", { className: "switch" + (J ? " on" : ""), onClick: () => V((l) => !l), role: "switch", "aria-checked": J, "aria-label": "导出包含 API Key", children: e.jsx("span", { className: "switch-dot" }) })] }), e.jsxs("button", { className: "btn-block btn-primary", disabled: X, onClick: async () => {
     if (!X) {
       re(true);
       try {
@@ -2598,7 +2644,7 @@ function No({ onSend: n, onSendWhileStreaming: s, onStop: t, streaming: r, disab
   }, children: [e.jsx(Qa, { size: 15 }), e.jsx("span", { children: "图片" }), e.jsx("span", { className: "attach-menu-hint", children: "打开相册" })] }), e.jsxs("button", { className: "attach-menu-item", onClick: () => {
     var d;
     H(false), !As("file") && ((d = _.current) == null || d.click());
-  }, children: [e.jsx(Ft, { size: 15 }), e.jsx("span", { children: "文件" }), e.jsx("span", { className: "attach-menu-hint", children: "PDF / Excel / ZIP" })] })] })] }), e.jsx("input", { ref: D, type: "file", multiple: true, accept: "image/*", className: "visually-hidden", onChange: (d) => ve(d.target.files), tabIndex: -1, "aria-hidden": "true" }), e.jsx("input", { ref: _, type: "file", multiple: true, accept: ".pdf,.xlsx,.xls,.docx,.doc,.zip,.txt,.md,.markdown,.csv,.json,.log,text/*", className: "visually-hidden", onChange: (d) => ve(d.target.files), tabIndex: -1, "aria-hidden": "true" }), e.jsx("textarea", { ref: A, value: u, onChange: (d) => le(d.target.value), onKeyDown: je, onPaste: Ne, placeholder: "发送消息", className: "chat-textarea", rows: 1, disabled: a }), r && !(s && (u.trim() || f.length > 0)) ? e.jsx("button", { className: "send-btn stop", onClick: t, title: "停止生成", "aria-label": "停止生成", children: e.jsx(Ba, { size: 14 }) }) : e.jsx("button", { className: "send-btn", onClick: oe, disabled: !l, title: r ? "发送（当前回复生成中）" : "发送", "aria-label": r ? "发送（当前回复生成中）" : "发送", children: e.jsx(Ka, { size: 15 }) })] })] }), e.jsxs("div", { className: "composer-tools", children: [X && e.jsxs("div", { className: "chip-wrap", ref: z, children: [e.jsxs("button", { className: `tool-chip${O.thinkingLevel !== "off" ? " on" : ""}`, onClick: () => !r && v((d) => !d), disabled: r, title: "思考模式", children: [e.jsx(br, { size: 13 }), "思考：", S] }), h && e.jsx("div", { className: "chip-menu", children: Qn.map((d) => e.jsxs("button", { className: "chip-menu-item" + (O.thinkingLevel === d.value ? " current" : ""), onClick: () => j(d.value), children: [e.jsx("span", { children: d.label }), O.thinkingLevel === d.value && e.jsx(ct, { size: 13 })] }, d.value)) })] }), e.jsxs("button", { className: `tool-chip${O.webSearch ? " on" : ""}`, onClick: () => !r && G({ webSearch: !O.webSearch }), disabled: r, title: "联网搜索", children: [e.jsx(yr, { size: 13 }), "联网搜索"] }), e.jsxs("div", { className: "chip-wrap", ref: B, children: [e.jsxs("button", { className: `tool-chip${O.profiles.length > 1, ""}`, onClick: () => !r && L((d) => !d), disabled: r, title: "切换模型配置", children: [e.jsx(vr, { size: 13 }), e.jsx("span", { className: "chip-text", children: (V == null ? void 0 : V.name) ?? "默认" })] }), y && e.jsx("div", { className: "chip-menu profile-chip-menu", children: O.profiles.map((d) => e.jsxs("button", { className: "chip-menu-item" + (d.id === O.activeProfileId ? " current" : ""), onClick: () => {
+  }, children: [e.jsx(Ft, { size: 15 }), e.jsx("span", { children: "文件" }), e.jsx("span", { className: "attach-menu-hint", children: "PDF / Excel / ZIP" })] })] })] }), e.jsx("input", { ref: D, type: "file", multiple: true, accept: "image/*", className: "visually-hidden", onChange: (d) => ve(d.target.files), tabIndex: -1, "aria-hidden": "true" }), e.jsx("input", { ref: _, type: "file", multiple: true, accept: ".pdf,.xlsx,.xls,.docx,.doc,.zip,.txt,.md,.markdown,.csv,.json,.log,text/*", className: "visually-hidden", onChange: (d) => ve(d.target.files), tabIndex: -1, "aria-hidden": "true" }), e.jsx("textarea", { ref: A, value: u, onChange: (d) => le(d.target.value), onKeyDown: je, onPaste: Ne, placeholder: "发送消息", className: "chat-textarea", rows: 1, disabled: a }), r && !(s && (u.trim() || f.length > 0)) ? e.jsx("button", { className: "send-btn stop", onClick: t, title: "停止生成", "aria-label": "停止生成", children: e.jsx(Ba, { size: 14 }) }) : e.jsx("button", { className: "send-btn", onClick: oe, disabled: !l, title: r ? "发送（当前回复生成中）" : "发送", "aria-label": r ? "发送（当前回复生成中）" : "发送", children: e.jsx(Ka, { size: 15 }) })] })] }), e.jsxs("div", { className: "composer-tools", children: [X && e.jsxs("div", { className: "chip-wrap", ref: z, children: [e.jsxs("button", { className: `tool-chip${O.thinkingLevel !== "off" ? " on" : ""}`, onClick: () => !r && v((d) => !d), disabled: r, title: "思考模式", children: [e.jsx(br, { size: 13 }), "思考：", S] }), h && e.jsx("div", { className: "chip-menu", children: Qn.map((d) => e.jsxs("button", { className: "chip-menu-item" + (O.thinkingLevel === d.value ? " current" : ""), onClick: () => j(d.value), children: [e.jsx("span", { children: d.label }), O.thinkingLevel === d.value && e.jsx(ct, { size: 13 })] }, d.value)) })] }), e.jsxs("button", { className: `tool-chip${O.webSearch ? " on" : ""}`, onClick: () => !r && G({ webSearch: !O.webSearch }), disabled: r, title: "联网搜索", children: [e.jsx(yr, { size: 13 }), "联网搜索"] }), e.jsxs("div", { className: "chip-wrap", hidden: true, ref: B, children: [e.jsxs("button", { className: `tool-chip${O.profiles.length > 1, ""}`, onClick: () => !r && L((d) => !d), disabled: r, title: "切换模型配置", children: [e.jsx(vr, { size: 13 }), e.jsx("span", { className: "chip-text", children: (V == null ? void 0 : V.name) ?? "默认" })] }), y && e.jsx("div", { className: "chip-menu profile-chip-menu", children: O.profiles.map((d) => e.jsxs("button", { className: "chip-menu-item" + (d.id === O.activeProfileId ? " current" : ""), onClick: () => {
     r || (J(d.id), L(false));
   }, children: [e.jsxs("span", { className: "chip-menu-label", children: [e.jsx("span", { className: "chip-menu-name", children: d.name }), e.jsx("small", { children: d.model })] }), d.id === O.activeProfileId && e.jsx(ct, { size: 13 })] }, d.id)) })] })] })] }), b && Kt.createPortal(e.jsx("div", { className: "attach-editor-mask", onClick: () => I(null), children: e.jsxs("div", { className: "attach-editor", onClick: (d) => d.stopPropagation(), children: [e.jsxs("div", { className: "attach-editor-head", children: [e.jsx("span", { children: "查看 / 编辑文本" }), e.jsx("button", { className: "ae-close", onClick: () => I(null), title: "关闭", children: e.jsx(Xe, { size: 14 }) })] }), e.jsx("textarea", { className: "attach-editor-text", value: b.draft, onChange: (d) => I({ ...b, draft: d.target.value }), spellCheck: false, autoFocus: true }), e.jsxs("div", { className: "attach-editor-actions", children: [e.jsxs("span", { className: "attach-editor-count", children: [b.draft.length, " 字"] }), e.jsx("button", { className: "ae-btn", onClick: () => I(null), children: "取消" }), e.jsx("button", { className: "ae-btn primary", onClick: Pe, children: "保存" })] })] }) }), document.body)] });
 }
@@ -2776,7 +2822,12 @@ function To() {
       M.scrollTop = g.top + (M.scrollHeight - g.height);
     }));
   }, [ue]);
-  const we = n.find((g) => g.id === s), fe = (we == null ? void 0 : we.messages) ?? [], [Ne, Pe] = x.useState(false), [j, S] = x.useState(""), [l, k] = x.useState(0), d = x.useMemo(() => {
+  const we = n.find((g) => g.id === s), fe = we?.messages ?? [];
+  const empty = fe.length === 0;
+  x.useLayoutEffect(() => {
+    document.body.classList.toggle("flow-empty", empty);
+  }, [empty]);
+  const [Ne, Pe] = x.useState(false), [j, S] = x.useState(""), [l, k] = x.useState(0), d = x.useMemo(() => {
     const g = j.trim().toLowerCase();
     return !Ne || !g ? [] : fe.filter((M) => (M.content || "").toLowerCase().includes(g) || (M.reasoning || "").toLowerCase().includes(g)).map((M) => M.id);
   }, [Ne, j, fe]), N = d.length ? d[Math.min(l, d.length - 1)] : null;

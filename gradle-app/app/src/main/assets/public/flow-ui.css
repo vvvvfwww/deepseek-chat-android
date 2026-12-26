@@ -132,16 +132,6 @@ html body #root .settings-transition {
 html body #root .settings-transition > .splash-panel {
   position: absolute !important;
 }
-html body #root .app .ds-flow-particle-page {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  min-width: 0;
-  background: var(--bg-base) !important;
-}
-html body #root .main .ds-flow-particle-page .settings-body {
-  padding: 14px 16px 36px;
-}
 .ds-flow-particle-preview {
   position: relative;
   height: 148px;
@@ -541,9 +531,6 @@ html body #root .settings-page .settings-section .settings-item-title {
 }
 html body #root .settings-page .settings-section .settings-item-sub {
   font-size: 12px;
-}
-html body #root .settings-page .settings-section .settings-item.ds-flow-particle-entry {
-  order: 4 !important;
 }
 html body #root .settings-page .settings-body .form-toggle-row,
 html body #root .settings-page .settings-body :is(.profile-card, .loader-list, .usage-chart, .style-card, .usage-card) {

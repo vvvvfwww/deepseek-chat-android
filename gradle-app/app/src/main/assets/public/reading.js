@@ -5,7 +5,7 @@
     spacing: ['阅读间距', { compact:'紧凑', normal:'标准', airy:'宽松' }],
     motion: ['界面动效', { full:'完整', light:'轻量', off:'关闭' }]
   }
-  const colors = { ink:'#73737a', sea:'#337c75', blue:'#486fa7', rose:'#a65970' }
+
   const prefs = { tone:'ink', spacing:'normal', motion:'full' }
   function restore() {
   try {
@@ -51,28 +51,6 @@
     exit.onclick = close
     overlay.onclick = e => { if (e.target === overlay) close() }
     return { sheet, head, close }
-  }
-  function personalize() {
-    const { sheet } = panel('阅读与个性化')
-    for (const [key, [title, choices]] of Object.entries(groups)) {
-      element('h3', title, sheet)
-      const row = element('div', '', sheet)
-      row.className = 'reading-options'
-      for (const [value, name] of Object.entries(choices)) {
-        const btn = element('button', name, row)
-        if (key === 'tone') {
-          const dot = element('i', '')
-          dot.style.background = colors[value]
-          btn.prepend(dot)
-        }
-        btn.setAttribute('aria-pressed', prefs[key] === value)
-        btn.onclick = () => {
-          root.dataset[key] = prefs[key] = value
-          for (const other of row.children) other.setAttribute('aria-pressed', other === btn)
-          try { localStorage.setItem('ds-reading', JSON.stringify(prefs)) } catch {}
-        }
-      }
-    }
   }
   async function jump(id, message) {
     const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
@@ -121,28 +99,6 @@
     input.oninput()
   }
   function sync() {
-    const entry = find('.settings-item [data-entry="appearance"]')?.closest('.settings-item')
-    if (entry && !find('.reading-settings')) {
-      const button = entry.cloneNode(true)
-      button.querySelector('[data-entry]').removeAttribute('data-entry')
-      button.classList.add('reading-settings')
-      button.querySelector('.settings-item-title').textContent = '阅读与个性化'
-      button.querySelector('.settings-item-sub').textContent = '配色、间距、动效'
-      button.onclick = personalize
-      button.querySelector('.settings-item-icon').innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h12M3 19h16"/></svg>'
-      const particles = entry.parentElement.querySelector('.ds-flow-particle-entry')
-      if (particles) particles.after(button)
-      else entry.after(button)
-      const body = entry.closest('.settings-body')
-      const order = ['模型接入','对话参数','联网搜索','外观','粒子背景','阅读与个性化','使用设置','用量统计','数据管理']
-      body?.querySelectorAll('.settings-item').forEach(item => {
-        const title = item.querySelector('.settings-item-title')?.textContent.trim()
-        const rank = order.indexOf(title)
-        if (rank < 0) return
-        item.style.order = rank
-        if (title === '数据管理') item.querySelector('.settings-item-sub').textContent = '导入、导出与清理对话'
-      })
-    }
     const bar = find('.topbar:not(.select-topbar)')
     if (!bar) return
     const existing = bar.querySelector('.reading-index')

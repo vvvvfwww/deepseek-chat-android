@@ -68,8 +68,72 @@ html body .settings-page .settings-body .btn-danger {
 .settings-page .settings-body .usage-card { padding:14px 4px; min-width:0; }
 .settings-page .settings-body .usage-card-num { font-size:18px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .settings-page .usage-card-label { font-size:12px; }
-.reading-sheet .reading-options button { border-radius:12px; min-height:46px; background:var(--soft); }
-.reading-sheet .reading-options button[aria-pressed=true] { background:rgba(var(--tint),.16); }
+.settings-back { transform:rotate(180deg); }
+.settings-page .ds-flow-choice button {
+  display:flex; align-items:center; justify-content:center; gap:6px; padding-inline:3px;
+  line-height:1.4; font-weight:500; overflow-wrap:anywhere;
+}
+.settings-page .ds-flow-choice button[aria-pressed=true] { font-weight:600; }
+html:is([data-theme=dark],[data-style=ink]) .settings-page .ds-flow-choice button[aria-pressed=true],
+html:is([data-theme=dark],[data-style=ink]) .settings-page .settings-body .seg-indicator {
+  background:#424246;
+}
+html:is([data-theme=dark],[data-style=ink]) .reading-sample strong {
+  color:var(--text-secondary);
+}
+.tone-swatch { width:11px; height:11px; border-radius:50%; flex:none; }
+.reading-sample {
+  margin:4px 0 22px; padding:18px; border:1px solid var(--line);
+  background:var(--panel); color:var(--text-primary); border-radius:var(--flow-radius);
+}
+.reading-sample strong { font-size:14px; color:var(--mark); }
+.reading-sample p { margin:10px 0 0; font-size:16px; line-height:1.75; }
+html[data-spacing=compact] .reading-sample p { line-height:1.5; }
+html[data-spacing=airy] .reading-sample p { line-height:2; }
+html body #root .settings-page .settings-body { margin-inline:auto; }
+html body #root .settings-page .settings-section .settings-item {
+  position:relative; padding:9px 13px; min-height:62px;
+}
+html body #root .settings-page .settings-section .settings-item + .settings-item { border-top:none !important; }
+html body #root .settings-page .settings-section .settings-item + .settings-item::before {
+  content:""; position:absolute; top:0; inset-inline:58px 0; height:1px; background:var(--flow-line);
+}
+html body #root .settings-page .settings-item-icon svg { width:18px; height:18px; }
+html body #root .settings-page .settings-item-text { min-width:0; }
+html body #root .settings-page .settings-item-sub {
+  line-height:1.5; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+html body #root .settings-page .settings-item-title { line-height:1.45; }
+html body #root .settings-page .settings-body .form-group > label {
+  display:block; margin:0 3px 8px; font-size:14px; color:var(--text-primary); font-weight:600;
+}
+html body #root .settings-page .settings-body :is(.btn-block,.btn-danger,.profile-add,.btn-secondary),
+html body #root .sider :is(.sider-search-wrap,.new-chat-btn,.sider-item) {
+  border-radius:var(--flow-radius) !important; min-height:46px;
+}
+html body #root .message-user .user-bubble {
+  border:0 !important; box-shadow:none !important; background:var(--flow-control) !important;
+  border-radius:20px 20px 6px 20px !important;
+}
+html[data-tone]:not([data-tone=ink]) body #root .message-user .user-bubble {
+  background:rgba(var(--tint),.14) !important;
+}
+html body #root .message .message-actions button {
+  width:36px; height:36px; min-width:36px; border-radius:50%; color:var(--text-secondary);
+}
+html body #root .message .message-actions button svg { width:16px !important; height:16px !important; }
+html body #root .message .message-actions button:active { background:var(--flow-control); }
+html body #root .topbar .topbar-title { margin-inline:6px; min-width:0; }
+html body #root .sider .sider-item.active { background:rgba(var(--tint),.14) !important; }
+html body #root .sider .sider-item .item-title { line-height:1.45; }
+html body #root .sider .sider-search { font-size:14px; }
+html body #root .sider .new-chat-btn { font-size:14px; }
+html body #root button:focus-visible { outline:2px solid var(--mark); outline-offset:-2px; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion=full] body #root .settings-page:not(:has(.settings-home)) > .settings-body {
+    animation:ds-flow-page-in 235ms cubic-bezier(.22,.8,.24,1) both;
+  }
+}
 @media (max-width:360px) {
   .settings-page .settings-body { padding-inline:12px; }
   .settings-page .settings-body .seg-item { font-size:12px; padding-inline:2px; }
