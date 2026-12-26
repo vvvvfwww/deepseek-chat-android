@@ -449,18 +449,6 @@ html body #root .main .chat-input-row .send-btn svg {
   height: 16px;
 }
 
-html body #root .sider {
-  background: var(--bg-side) !important;
-}
-html body #root .sider :is(.sider-search-wrap, .new-chat-btn) {
-  border-radius: var(--flow-radius) !important;
-}
-html body #root .sider .sider-item.active {
-  background: rgba(var(--tint), .18) !important;
-}
-html body #root .sider .sider-item .item-title {
-  font-size: 15px;
-}
 html body #root .settings-page {
   background: var(--bg-base) !important;
   animation: ds-flow-page-in 320ms cubic-bezier(.22,.8,.24,1) both;

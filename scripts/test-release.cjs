@@ -13,7 +13,7 @@ const server = http.createServer((req, res) => {
 });
 server.listen(0, "127.0.0.1", async () => {
   try {
-    for (let f of ["check-flow-release.cjs", "test-math-rendering.mjs", "test-audit-fixes.mjs", "test-welcome-overlap.mjs", "check-370.cjs", "check-ui.cjs"]) {
+    for (let f of ["check-flow-release.cjs", "test-math-rendering.mjs", "test-audit-fixes.mjs", "test-welcome-overlap.mjs", "check-370.cjs", "check-ui.cjs", "check-history.cjs"]) {
       try {
         let r = await promisify(cp.execFile)(process.execPath, ["scripts/" + f], { timeout: 5e4, env: { PLAYWRIGHT_MODULE: path.resolve("reference/react-source/node_modules/playwright"), ...process.env, CHAT_PREVIEW_URL: "http://127.0.0.1:" + server.address().port + "/" } });
         console.log(f, r.stdout);

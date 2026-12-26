@@ -107,8 +107,7 @@ html body #root .settings-page .settings-item-title { line-height:1.45; }
 html body #root .settings-page .settings-body .form-group > label {
   display:block; margin:0 3px 8px; font-size:14px; color:var(--text-primary); font-weight:600;
 }
-html body #root .settings-page .settings-body :is(.btn-block,.btn-danger,.profile-add,.btn-secondary),
-html body #root .sider :is(.sider-search-wrap,.new-chat-btn,.sider-item) {
+html body #root .settings-page .settings-body :is(.btn-block,.btn-danger,.profile-add,.btn-secondary) {
   border-radius:var(--flow-radius) !important; min-height:46px;
 }
 html body #root .message-user .user-bubble {
@@ -124,10 +123,6 @@ html body #root .message .message-actions button {
 html body #root .message .message-actions button svg { width:16px !important; height:16px !important; }
 html body #root .message .message-actions button:active { background:var(--flow-control); }
 html body #root .topbar .topbar-title { margin-inline:6px; min-width:0; }
-html body #root .sider .sider-item.active { background:rgba(var(--tint),.14) !important; }
-html body #root .sider .sider-item .item-title { line-height:1.45; }
-html body #root .sider .sider-search { font-size:14px; }
-html body #root .sider .new-chat-btn { font-size:14px; }
 html body #root button:focus-visible { outline:2px solid var(--mark); outline-offset:-2px; }
 @media (prefers-reduced-motion:no-preference) {
   html[data-motion=full] body #root .settings-page:not(:has(.settings-home)) > .settings-body {

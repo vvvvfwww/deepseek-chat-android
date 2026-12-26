@@ -1,3 +1,4 @@
+import { createHistory } from "../conversations.js";
 import {createPreferences, particleSummary} from "../preferences.js";
 import { exportBackup, inspectBackup, importBackup } from "../backup.js";
 import { serializeHistory } from "../history.js";
@@ -1280,9 +1281,10 @@ function ui(n, s) {
   }
   return t.slice(0, 50);
 }
+const History = createHistory(x,ui);
 const qs = 450, Ks = 10;
 function hi({ open: n, onClose: s, onOpenSettings: t, onJumpToMessage: r }) {
-  const [a, i] = x.useState(""), { conversations: o, folders: c, activeId: u, setActive: m, createConversation: f, deleteConversation: p, renameConversation: h, togglePin: v, moveToFolder: y, addFolder: L, renameFolder: b, deleteFolder: I } = pe(), [$, C] = x.useState(/* @__PURE__ */ new Set()), [A, z] = x.useState(null), [B, _] = x.useState(null), [D, q] = x.useState(null), E = x.useRef(null), H = x.useRef({ x: 0, y: 0 }), O = x.useRef(false), G = () => {
+  const { conversations: o, folders: c, activeId: u, setActive: m, createConversation: f, deleteConversation: p, renameConversation: h, togglePin: v, moveToFolder: y, addFolder: L, renameFolder: b, deleteFolder: I } = pe(), [$, C] = x.useState(/* @__PURE__ */ new Set()), [A, z] = x.useState(null), [B, _] = x.useState(null), [D, q] = x.useState(null), E = x.useRef(null), H = x.useRef({ x: 0, y: 0 }), O = x.useRef(false), G = () => {
     f(), s();
   }, J = (j) => {
     const S = f();
@@ -1292,8 +1294,6 @@ function hi({ open: n, onClose: s, onOpenSettings: t, onJumpToMessage: r }) {
   }, X = async (j) => {
     const S = await xn({ title: "重命名对话", value: j.title, placeholder: "对话标题", confirmText: "保存" });
     S && S.trim() && h(j.id, S.trim());
-  }, re = async (j, S) => {
-    j.stopPropagation(), await st({ title: "删除对话", message: "删除后无法恢复。", confirmText: "删除", danger: true }) && p(S);
   }, ce = (j, S) => {
     A || B || (H.current = { x: j.clientX, y: j.clientY }, O.current = false, E.current && clearTimeout(E.current), E.current = setTimeout(() => {
       O.current = true, _(S), navigator.vibrate && navigator.vibrate(12);
@@ -1311,39 +1311,32 @@ function hi({ open: n, onClose: s, onOpenSettings: t, onJumpToMessage: r }) {
       const l = new Set(S);
       return l.has(j) ? l.delete(j) : l.add(j), l;
     });
-  }, xe = x.useDeferredValue(a).trim().toLowerCase(), oe = xe.length > 0, ue = x.useMemo(() => oe ? ui(o, xe) : [], [oe, o, xe]), je = oe ? o.filter((j) => j.title.toLowerCase().includes(xe) || j.messages.some((S) => (S.content || "").toLowerCase().includes(xe))) : o, ve = je.filter((j) => j.pinned), we = c.map((j) => ({ folder: j, items: je.filter((S) => S.folderId === j.id && !S.pinned) })).filter((j) => j.items.length > 0 || oe === false), fe = je.filter((j) => !j.pinned && (!j.folderId || !c.some((S) => S.id === j.folderId))), Ne = mi(fe), Pe = (j) => e.jsxs("div", { className: `sider-item ${j.id === u ? "active" : ""}`, onClick: () => {
-    if (O.current) {
-      O.current = false;
-      return;
+  };
+  x.useEffect(()=>{
+    if (!n) { ae(); _(null); z(null); q(null); return; }
+    if (!A && !B && !D) return;
+    const previous=window.__dshSubBack;
+    const back=()=>{_(null);z(null);q(null);return true};
+    window.__dshSubBack=back;
+    return ()=>{ if(window.__dshSubBack===back)window.__dshSubBack=previous };
+  },[n,A,B,D]);
+  const addFolder=async()=>{
+    const name=await xn({title:"新建文件夹",placeholder:"文件夹名称",confirmText:"创建"});
+    if(name?.trim()){
+      const id=L(name.trim());
+      C(expanded=>new Set(expanded).add(id));
     }
-    V(j.id);
-  }, onPointerDown: (S) => ce(S, j), onPointerMove: ee, onPointerUp: ae, onPointerCancel: ae, onContextMenu: (S) => {
-    S.preventDefault(), _(j);
-  }, children: [j.pinned && e.jsx(zs, { size: 11, className: "item-pin" }), j.folderId && c.some((S) => S.id === j.folderId) && e.jsx(Ft, { size: 11, className: "item-folder-ico" }), e.jsx("span", { className: "item-title", children: j.title }), e.jsxs("span", { className: "item-actions", children: [e.jsx("button", { onClick: (S) => {
-    S.stopPropagation(), $s(j);
-  }, title: "导出为 Markdown", "aria-label": `导出「${j.title}」为 Markdown`, children: e.jsx(sn, { size: 12 }) }), e.jsx("button", { onClick: (S) => {
-    S.stopPropagation(), X(j);
-  }, title: "重命名", "aria-label": `重命名「${j.title}」`, children: e.jsx(tn, { size: 12 }) }), e.jsx("button", { onClick: (S) => re(S, j.id), title: "删除", "aria-label": `删除「${j.title}」`, children: e.jsx(Xe, { size: 12 }) })] })] }, j.id);
-  return e.jsxs(e.Fragment, { children: [e.jsx("div", { className: `sider-mask ${n ? "show" : ""}`, onClick: s }), e.jsxs("aside", { className: `sider ${n ? "open" : ""}`, "aria-hidden": !n, ...n ? {} : { inert: "" }, children: [e.jsxs("div", { className: "sider-header", children: [e.jsxs("div", { className: "sider-brand", children: [e.jsx("span", { className: "dot", children: e.jsx(jr, { size: 18 }) }), "DeepSeek"] }), e.jsxs("button", { className: "new-chat-btn", onClick: G, children: [e.jsx(jt, { size: 14 }), " 发起新对话"] })] }), e.jsxs("div", { className: "sider-search-wrap", children: [e.jsx(xr, { size: 14 }), e.jsx("input", { className: "sider-search", placeholder: "搜索会话与消息", value: a, onChange: (j) => i(j.target.value) }), a && e.jsx("button", { className: "sider-search-clear", onClick: () => i(""), title: "清空", children: e.jsx(Xe, { size: 12 }) })] }), e.jsx("div", { className: "new-folder-row", children: e.jsxs("button", { onClick: async () => {
-    const j = await xn({ title: "新建文件夹", placeholder: "文件夹名称", confirmText: "创建" });
-    if (j && j.trim()) {
-      const S = L(j.trim());
-      C((l) => new Set(l).add(S));
-    }
-  }, children: [e.jsx(jt, { size: 12 }), " 新建文件夹"] }) }), e.jsxs("div", { className: "sider-list", children: [o.length === 0 && e.jsx("div", { className: "sider-empty", children: "暂无对话" }), o.length > 0 && oe && ue.length === 0 && e.jsx("div", { className: "sider-empty", children: "没有匹配的内容" }), oe && e.jsx("div", { className: "sider-hits", children: ue.map((j, S) => e.jsxs("button", { className: "sider-hit", onClick: () => {
-    r && j.msgId ? r(j.convId, j.msgId) : V(j.convId);
-  }, children: [e.jsx("span", { className: "hit-title", children: j.convTitle }), j.snippet && e.jsx("span", { className: "hit-snippet", children: j.snippet })] }, j.convId + (j.msgId || "title") + S)) }), !oe && ve.length > 0 && e.jsxs("div", { className: "sider-group", children: [e.jsx("div", { className: "group-label", children: "置顶" }), ve.map(Pe)] }), !oe && we.map(({ folder: j, items: S }) => {
-    const l = $.has(j.id);
-    return e.jsxs("div", { className: "sider-group", children: [e.jsxs("div", { className: "folder-row", onClick: () => {
-      if (O.current) {
-        O.current = false;
-        return;
-      }
-      ie(j.id);
-    }, onPointerDown: (k) => Z(k, j), onPointerMove: ee, onPointerUp: ae, onPointerCancel: ae, onContextMenu: (k) => {
-      k.preventDefault(), q(j);
-    }, children: [e.jsx(Ft, { size: 13 }), e.jsx("span", { className: "folder-name", children: j.name }), e.jsx("span", { className: "folder-count", children: S.length }), e.jsx(Ge, { size: 12, className: "folder-chev" + (l ? " open" : "") })] }), l && S.map(Pe), l && e.jsxs("button", { className: "folder-new-row", onClick: () => J(j.id), children: [e.jsx(jt, { size: 12 }), " 在此文件夹新建对话"] })] }, j.id);
-  }), !oe && Ne.map((j) => e.jsxs("div", { className: "sider-group", children: [e.jsx("div", { className: "group-label", children: j.label }), j.items.map(Pe)] }, j.label))] }), e.jsx("div", { className: "sider-footer", children: e.jsxs("button", { onClick: t, children: [e.jsx(gr, { size: 14 }), " 设置"] }) })] }), B && Kt.createPortal(e.jsx("div", { className: "action-sheet-mask", onClick: () => _(null), children: e.jsxs("div", { className: "action-sheet", onClick: (j) => j.stopPropagation(), children: [e.jsx("div", { className: "action-sheet-title", children: B.title }), e.jsxs("button", { className: "action-sheet-item", onClick: () => {
+  };
+  return e.jsxs(e.Fragment,{children:[
+    e.jsx("div",{className:"sider-mask"+(n?" show":""),onClick:s}),
+    e.jsx("aside",{className:"sider history"+(n?" open":""),"aria-label":"历史对话","aria-hidden":!n,...n?{}:{inert:""},
+      children:e.jsx(History,{
+        open:n,chats:o,folders:c,active:u,expanded:$,select:V,openChatMenu:_,openFolderMenu:q,
+        addChat:G,addFolder,toggleFolder:ie,addInFolder:J,settings:t,jump:r,
+        press:ce,pressFolder:Z,move:ee,end:ae,held:O
+      })
+    }),
+    B && Kt.createPortal(e.jsx("div", { className: "action-sheet-mask", onClick: () => _(null), children: e.jsxs("div", { className: "action-sheet", onClick: (j) => j.stopPropagation(), children: [e.jsx("div", { className: "action-sheet-title", children: B.title }), e.jsxs("button", { className: "action-sheet-item", onClick: () => {
     v(B.id), _(null);
   }, children: [e.jsx(zs, { size: 16 }), e.jsx("span", { children: B.pinned ? "取消置顶" : "置顶" })] }), e.jsxs("button", { className: "action-sheet-item", onClick: () => {
     z(B), _(null);
@@ -1384,11 +1377,6 @@ function hi({ open: n, onClose: s, onOpenSettings: t, onJumpToMessage: r }) {
     const j = D.id, S = D.name;
     q(null), await st({ title: `删除文件夹「${S}」`, message: "里面的对话会退回未分组，不会被删除。", confirmText: "删除", danger: true }) && I(j);
   }, children: [e.jsx(Xe, { size: 16 }), e.jsx("span", { children: "删除文件夹" })] }), e.jsx("button", { className: "action-sheet-cancel", onClick: () => q(null), children: "取消" })] }) }), document.body)] });
-}
-function mi(n) {
-  const s = /* @__PURE__ */ new Date(), t = new Date(s.getFullYear(), s.getMonth(), s.getDate()).getTime(), r = t - 864e5, a = t - 7 * 864e5, i = [{ label: "今天", items: [] }, { label: "昨天", items: [] }, { label: "最近 7 天", items: [] }, { label: "更早", items: [] }];
-  for (const o of n) o.updatedAt >= t ? i[0].items.push(o) : o.updatedAt >= r ? i[1].items.push(o) : o.updatedAt >= a ? i[2].items.push(o) : i[3].items.push(o);
-  return i.filter((o) => o.items.length > 0);
 }
 function Hn(n, s, t) {
   return n + (s - n) * t;

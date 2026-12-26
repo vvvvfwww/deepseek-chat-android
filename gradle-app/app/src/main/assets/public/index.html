@@ -114,78 +114,8 @@
       border: 1px solid var(--ds-card-border) !important;
       box-shadow: var(--ds-card-shadow);
     }
-    /* 3b) 会话列表：用清晰的分组标题、独立条目间距和选中态建立主次层级。 */
-    html body .sider .sider-group {
-      margin-bottom: 14px !important;
-    }
-    /* 时间分组（今天/昨天/最近 7 天/更早）加黑加粗，与会话标题拉开层级 */
-    html body .sider .group-label {
-      padding: 0 12px !important;
-      margin: 0 0 7px !important;
-      color: var(--text-primary) !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      letter-spacing: 0 !important;
-      line-height: 18px !important;
-      text-transform: uppercase;
-      opacity: .92;
-    }
-    html body .sider .folder-row,
-    html body .sider .sider-item,
-    html body .sider .sider-item + .sider-item {
-      position: relative;
-      min-height: 46px !important;
-      margin: 2px 0 !important;
-      padding: 10px 13px !important;
-      border: 1px solid transparent !important;
-      border-radius: 12px !important;
-      color: var(--text-secondary) !important;
-      font-weight: 450 !important;
-      transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease !important;
-    }
-    html body .sider .sider-item:hover {
-      background: var(--bg-hover) !important;
-      color: var(--text-primary) !important;
-    }
-    html body .sider .sider-item.active {
-      background: rgba(var(--tint),.13) !important;
-      border-radius: 12px !important;
-      border-color: transparent !important;
-      color: var(--text-primary) !important;
-      font-weight: 600 !important;
-      box-shadow: none !important;
-    }
-    html[data-theme=dark] body .sider .sider-item.active {
-      background: rgba(var(--tint), .28) !important;
-    }
-    html body .sider .sider-item.active::before {
-      content: ""; position:absolute; left:3px; top:50%; transform:translateY(-50%);
-      width:3px; height:20px; border-radius:3px; background:var(--mark);
-    }
-    html body .sider .sider-item .item-title {
-      display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
-      min-width:0; white-space:normal; overflow-wrap:anywhere; overflow:hidden;
-      line-height:1.45; font-size:14px;
-    }
-    html body .sider .sider-search-wrap, html body .sider .new-chat-btn {
-      border-radius:13px !important; box-shadow:none !important; min-height:44px;
-    }
-    html body .sider .sider-search-wrap {
-      background:var(--bg-elevated) !important; border:1px solid rgba(var(--tint),.2) !important;
-    }
-    html body .sider .sider-search-wrap:focus-within { border-color:var(--mark) !important; }
-    html body .sider .new-chat-btn {
-      background:var(--mark) !important; color:white !important; font-weight:600;
-    }
-    html body .sider .sider-footer {
-      border-top:1px solid rgba(var(--tint),.16);
-    }
-    html body .sider .item-actions {
-      display: none !important;
-    }
     /* 4) 卡片：设置分组 / 搜索框 / 对话框 / 用户气泡统一材质 */
     html body .settings-section > .settings-list,
-    html body .sider-search-wrap,
     html body .dialog-card,
     html body .user-bubble {
       background: var(--bg-elevated) !important;
@@ -194,7 +124,6 @@
     }
     html body .settings-section > .settings-list,
     html body .dialog-card { border-radius: var(--ds-card-radius) !important; }
-    html body .sider-search-wrap { border-radius: 999px !important; }
     html body .user-bubble { border-radius: var(--user-bubble-radius, 16px) !important; }
 
     .message-user > .msg-attachments { align-self:flex-end; max-width:92%; margin:0; }
@@ -267,6 +196,7 @@
   <link rel="modulepreload" crossorigin href="./assets/react-CC_ZIGTP.js">
   <link rel="stylesheet" crossorigin href="./assets/index-DYZWv1kg.css">
   <link rel="stylesheet" href="./settings-detail.css">
+  <link rel="stylesheet" href="./conversations.css">
 </head>
 <body>
   <div id="boot" aria-hidden="true">
