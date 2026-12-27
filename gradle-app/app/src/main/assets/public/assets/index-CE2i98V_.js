@@ -2151,7 +2151,7 @@ function uo({ onClose: n }) {
         ["search","联网搜索",(Xt[s.search.provider]?.label??"未配置")+(s.search.apiKey?" · 已配置":" · 未配置 Key"),yr]
       ]],
       ["外观与动效", [
-        ["general","外观",(Ps.find(item=>item.id===s.scheme)?.name??"水墨黑")+" · "+(lo[s.theme]??s.theme),Va],
+        ["general","外观",(Rs.find(item=>item.id===s.styleId)?.name??"极简白")+" · "+(lo[s.theme]??s.theme),Va],
         ["character","角色外观",appearanceSummary(),BotIcon,"bot-entry"],
         ["particles","粒子背景",particleSummary(),ParticleIcon,"ds-flow-particle-entry"],
         ["reading","阅读与个性化","配色、间距、动效",ReadingIcon,"reading-settings"]

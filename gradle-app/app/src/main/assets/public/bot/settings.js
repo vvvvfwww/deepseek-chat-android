@@ -1,8 +1,12 @@
-import {key,readLook,initialLook,paints,forms,character} from './look.js'
+import {key,readLook,initialLook,paints,forms,character,inkFor,quiet} from './look.js'
+
+function paintLabel(v){
+  return v.paint==='black'&&inkFor(v).ink==='#ffffff'?'纯白':paints[v.paint]?.[0]
+}
 
 export function appearanceSummary(){
   const v=readLook()
-  return v.enabled ? [paints[v.paint]?.[0]||'自定义',forms[v.form],v.soft+'%'].join(' · ') : '已关闭'
+  return v.enabled ? [paintLabel(v)||'自定义',forms[v.form],v.soft+'%'].join(' · ') : '已关闭'
 }
 
 export function createAppearance(React,toast){
@@ -18,7 +22,7 @@ export function createAppearance(React,toast){
       const instance=character()
       actor.current=instance
       stage.current.append(instance.svg)
-      instance.bot.setFollowPointer(true)
+      instance.bot.setFollowPointer(!quiet())
       return ()=>{instance.bot.destroy();instance.svg.remove();actor.current=null}
     },[])
     React.useLayoutEffect(()=>{actor.current.style(look)},[look])
@@ -34,10 +38,10 @@ export function createAppearance(React,toast){
     return h('div',{className:'settings-page bot-settings'},
       h(header,{title:'角色外观'}),
       h('div',{className:'settings-body'},
-        h('div',{className:'bot-stage',ref:stage,'aria-hidden':true,onClick:()=>actor.current.bot.bounceOnce()}),
+        h('div',{className:'bot-stage',ref:stage,'aria-hidden':true,onClick:()=>{if(!quiet())actor.current.bot.bounceOnce()}}),
         h('div',{className:'form-toggle-row'},h('span',{className:'form-toggle-title'},'显示会话角色'),
           h('button',{className:'switch'+(look.enabled?' on':''),role:'switch','aria-checked':look.enabled,'aria-label':'显示会话角色',onClick:()=>update({enabled:!look.enabled})},h('span',{className:'switch-dot'}))),
-        title('颜色',look.paint==='black'&&dark?'纯白':(paints[look.paint]?.[0]||look.custom)),
+        title('颜色',paintLabel(look)||look.custom),
         h('div',{className:'bot-paints'},
           Object.entries(paints).map(([id,[label,color]])=>h('button',{key:id,title:dark&&id==='black'?'纯白':label,'aria-pressed':look.paint===id,onClick:()=>update({paint:id})},
             h('i',{style:{background:dark&&id==='black'?'#fff':color}}))),

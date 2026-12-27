@@ -5,6 +5,7 @@ const moods=['curious','happy','playful','humming','listening','bored','excited'
 const ease=t=>t*t*(3-2*t)
 let look=readLook(),actor,slot,flight,oldRect,previous,sequence=0,clock,visible=true
 let hidden=false
+let stampKey='',greeting,pendingHome
 const carrier=document.createElement('div')
 const sizeObserver=new ResizeObserver(capture)
 carrier.className='bot-carrier'
@@ -12,12 +13,20 @@ carrier.setAttribute('aria-hidden','true')
 function paint(){
   look=readLook()
   root.classList.toggle('with-bot',look.enabled)
-  root.style.setProperty('--bot-ink',inkFor(look).ink)
-  if(look.enabled)root.style.setProperty('--bot-stamp',iconFor(look))
+  const {ink}=inkFor(look)
+  const key=look.form+ink
+  if(look.enabled&&key!==stampKey){
+    root.style.setProperty('--bot-ink',ink)
+    root.style.setProperty('--bot-stamp',iconFor(look))
+    stampKey=key
+  }
   if(actor)actor.style(look,slot?.classList.contains('reply-face')?1:0)
   if(previous)sync({...previous,refresh:true})
 }
 function stopFlight(){
+  greeting?.cancel()
+  greeting=null
+  document.querySelector('.bot-farewell')?.remove()
   if(flight)cancelAnimationFrame(flight)
   flight=null
   carrier.removeAttribute('style')
@@ -53,7 +62,12 @@ function move(next,travel){
   const startY=Math.max(zone.top+18,Math.min(bottom-18,source.top+source.height/2))
   const now=performance.now()
   document.body.append(carrier)
-  if(!home){
+  const duration=home?910:805
+  if(home){
+    greeting=next.closest('.welcome')?.querySelector('h1')?.animate(
+      [{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],
+      {duration:300,delay:duration-300,fill:'backwards',easing:'ease-out'})
+  }else{
     const welcome=document.createElement('span')
     welcome.className='bot-farewell'
     welcome.textContent='今天聊点什么？'
@@ -62,7 +76,6 @@ function move(next,travel){
     welcome.animate([{opacity:1},{opacity:0,transform:'translateY(-7px)'}],{duration:200,fill:'forwards'}).finished.then(()=>welcome.remove())
   }
   carrier.classList.add('in-flight')
-  const duration=home?910:805
   function step(time){
     if(!next.isConnected||hidden){dock();return}
     const rect=next.getBoundingClientRect()
@@ -96,6 +109,10 @@ function sync(state){
   const next=state.empty?document.querySelector('.welcome .home-face'):
     state.id&&document.querySelector('.message-assistant[data-mid="'+CSS.escape(state.id)+'"] .reply-face')
   if(!next||!look.enabled){
+    // Keep the departure point through extra renders before the first reply mounts.
+    if(prior?.empty&&!state.empty&&oldRect)pendingHome={active:state.active,rect:oldRect}
+    if(hidden||state.empty||pendingHome?.active!==state.active)pendingHome=null
+    oldRect=null
     clearTimeout(clock);stopFlight();sizeObserver.disconnect();carrier.remove();slot?.classList.remove('live-face');slot=null
     actor?.bot.setPaused(true)
     return
@@ -103,11 +120,15 @@ function sync(state){
   if(!actor){actor=character();carrier.append(actor.svg)}
   const home=state.empty
   const changed=slot!==next
-  const cross=changed&&prior&&prior.empty!==home
+  const departing=!home&&pendingHome?.active===state.active&&pendingHome?.rect
+  if(departing)oldRect=departing
+  pendingHome=null
+  const cross=changed&&oldRect&&prior&&(prior.empty!==home||!!departing)
   const wasLive=prior?.id===state.id&&prior?.stream
   if(changed)move(next,cross)
   carrier.classList.toggle('in-flight',!!flight)
   carrier.hidden=hidden
+  if(hidden)document.querySelector('.bot-farewell')?.remove()
   const ended=wasLive&&!state.stream&&state.hasText&&!state.error&&!prior.stream.signal?.aborted
   if(!changed&&!state.refresh&&prior?.blocked===state.blocked&&prior?.stream===state.stream&&prior?.hasText===state.hasText)return
   actor.bot.setPaused(hidden||document.hidden)

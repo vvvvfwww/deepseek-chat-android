@@ -104,6 +104,7 @@ async function check(browser) {
     items.map(item => ({ title: item.querySelector('.settings-item-title').textContent, order: Number(getComputedStyle(item).order) }))
       .sort((a, b) => a.order - b.order).map(item => item.title)),
     ['外观', '角色外观', '粒子背景', '阅读与个性化'])
+  assert.match(await page.locator('.settings-section').nth(1).locator('.settings-item').first().innerText(),/极简白/)
   await page.locator('.bot-entry').click()
   await page.locator('.bot-stage .chat-bot').waitFor()
   assert.equal(await page.locator('.bot-forms button').count(),18)
