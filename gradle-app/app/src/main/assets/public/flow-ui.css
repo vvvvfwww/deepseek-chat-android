@@ -10,19 +10,6 @@ html body {
 html body #root .main .chat-input-container::before {
   background: var(--bg-base) !important;
 }
-html.flow-launching body #root {
-  opacity: 0;
-  pointer-events: none;
-}
-html.flow-reveal body #root {
-  animation: flow-reveal 380ms ease;
-}
-@keyframes flow-reveal { from { opacity: 0; } to { opacity: 1; } }
-#boot[data-flow] img {
-  opacity: 0;
-  border-radius: 27%;
-  box-shadow: 0 5px 24px #0000000c;
-}
 html:not([data-theme="dark"]):not([data-style="ink"]) body #root .main .chat-input-inner {
   background-color: #efefef !important;
 }
@@ -132,23 +119,6 @@ html body #root .settings-transition {
 html body #root .settings-transition > .splash-panel {
   position: absolute !important;
 }
-.ds-flow-particle-preview {
-  position: relative;
-  height: 148px;
-  margin: 4px 0 22px;
-  overflow: hidden;
-  border: 1px solid var(--border-light);
-  border-radius: 22px;
-  background: var(--bg-elevated);
-}
-.ds-flow-particle-preview i {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: var(--text-primary);
-  animation: ds-flow-preview-drift 2.6s ease-in-out infinite alternate;
-}
 .ds-flow-choice {
   display: flex;
   gap: 4px;
@@ -168,12 +138,6 @@ html body #root .settings-transition > .splash-panel {
   background: var(--bg-elevated);
   color: var(--text-primary);
   box-shadow: 0 1px 4px rgba(0, 0, 0, .09);
-}
-@keyframes ds-flow-preview-drift {
-  to { transform: translate3d(5px, -4px, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ds-flow-particle-preview i { animation: none; }
 }
 html body #root .main > .topbar:not(.select-topbar) > .icon-btn:hover {
   background: rgba(120, 120, 120, .14);
@@ -533,30 +497,6 @@ html body #root .settings-page .settings-body .seg-indicator {
 @keyframes ds-flow-page-in {
   from { opacity: .55; transform: translateX(22px); }
   to { opacity: 1; transform: translateX(0); }
-}
-html body #root .ds-flow-particle-page .settings-body {
-  width: min(100%, 620px);
-  padding: 12px 15px calc(34px + env(safe-area-inset-bottom, 0px));
-}
-html body #root .ds-flow-particle-page .ds-flow-particle-preview {
-  height: 165px;
-  margin: 4px 0 22px;
-  border-radius: 19px;
-  background: var(--bg-elevated);
-}
-html body #root .ds-flow-particle-page .ds-flow-particle-preview canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-html body #root .ds-flow-particle-page .form-group > label {
-  margin: 0 0 8px 3px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 550;
-}
-html body #root .ds-flow-particle-page .settings-note {
-  margin: 2px 3px 16px;
 }
 @media (prefers-reduced-motion: reduce) {
   html body #root .settings-page,

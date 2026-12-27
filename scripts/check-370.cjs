@@ -87,7 +87,7 @@ async function exercise(browser, mode) {
     assert.ok(idle < 6, "idle clears " + idle);
     await page.locator('[title="历史对话"]').click();
     await page.getByText("设置", { exact: true }).first().click();
-    await page.locator(".ds-flow-particle-entry").click();
+    await page.locator(".bot-entry").click();
     await page.evaluate(() => window.__androidBack());
     await page.getByText("数据管理", { exact: true }).click();
     const toggle = page.locator('[aria-label="导出包含 API Key"]');

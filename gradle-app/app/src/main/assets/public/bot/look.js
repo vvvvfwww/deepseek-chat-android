@@ -9,7 +9,7 @@ const paints={
 const forms={blob:'原形',pebble:'卵石',bean:'豆子',egg:'椭圆',squircle:'圆角方',tablet:'扁方',
  capsule:'胶囊',cylinder:'圆柱',hex:'六边形',gem:'宝石',crystal:'水晶',wedge:'三角',
  shield:'盾牌',dome:'圆顶',arch:'拱门',cloud:'云朵',teardrop:'水滴',leaf:'叶子'}
-const initialLook={enabled:true,paint:'black',custom:'#5752ee',form:'blob',soft:48}
+const initialLook={enabled:true,paint:'black',custom:'#5752ee',form:'blob',soft:8}
 
 export {paints, forms, initialLook}
 export const key='ds-bot-look'

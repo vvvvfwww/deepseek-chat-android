@@ -2038,6 +2038,21 @@ window.GROK_GEO.solids = {
       }
     }
 
+    if(opt.iconMix>0){
+      const f=opt.iconMix
+      for(let i=0;i<2;i++){
+        const eye=eyeEls[i],poly=polys[i]
+        const xs=poly.map(v=>v[0]),ys=poly.map(v=>v[1])
+        const x=Math.min(...xs),y=Math.min(...ys)
+        const w=Math.max(...xs)-x,h=Math.max(...ys)-y
+        const live=eye.transform.baseVal.consolidate().matrix
+        const icon=new DOMMatrix().translate(124,113).rotate(-10).translate(i?30:-30,0)
+          .scale(32/w,52/h).translate(-x-w/2,-y-h/2)
+        const [a,b,c,d,e,g]=['a','b','c','d','e','f'].map(k=>live[k]*(1-f)+icon[k]*f)
+        const sy=1-.94*opt.openingBlink
+        eye.setAttribute('transform','matrix('+[a,b*sy,c,d*sy,e,g*sy+113*(1-sy)].join(' ')+')')
+      }
+    }
     if (badgeEl) {
       const amt = clamp(notifyX, 0, 1.4);
       if (amt <= 0.01) badgeEl.style.display = "none";
@@ -2675,6 +2690,7 @@ window.GROK_GEO.solids = {
       }
       const blinkKey = EY.consumeBlink(this.blinkQueue, now);
       this.blink.t = blinkKey ?? (this.blinkQueue.length ? this.blink.t : (this.extras.lidMul ?? pose.lid));
+      if(this.lidLimit!=null)this.blink.t=Math.min(this.blink.t,this.lidLimit)
 
       if (now >= this.gazeUntil) {
         const gz = nextGaze(this.state);
@@ -2791,6 +2807,7 @@ window.GROK_GEO.solids = {
       );
       this.group.style.opacity = ((1 - (1 - ov.rX.tone) * ov.Lee) * (1 - ov.fade)).toFixed(3);
 
+      if(this.iconMix>0)this.group.setAttribute('transform','rotate('+rot*(1-this.iconMix)+' 114.27 114.27)')
       const Jc = clamp(yl / FX.P_BLEND, 0, 1);
       const pencil = this.ovKind === "pencil" || this.ovPrev === "pencil";
       const tear = geo.shapes.teardrop?.path;
@@ -2867,6 +2884,8 @@ window.GROK_GEO.solids = {
         notifyX: this.notify.x,
         overlayX: this.overlay.x,
         eyeEls: this.eyeEls,
+        iconMix:this.iconMix||0,
+        openingBlink:this.openingBlink||0,
         badgeEl: this.badge,
         badgeColor: this.badgeColor,
         Re: R,

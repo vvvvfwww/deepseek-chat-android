@@ -1,4 +1,4 @@
-const prefs = ['ds-reading','dsh-flow-particles','dsh-flow-particle-rate','ds-bot-look']
+const prefs = ['ds-reading','ds-bot-look']
 const branchKey = id => 'dsgo-branch:' + id
 const safe = id => typeof id === 'string' && /^[a-zA-Z0-9_-]+$/.test(id) && !(id in Object.prototype)
 const select = (obj, keys) => Object.fromEntries(keys.filter(key=>Object.prototype.hasOwnProperty.call(obj,key)).map(key=>[key,obj[key]]))

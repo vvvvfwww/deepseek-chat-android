@@ -12,21 +12,10 @@ async function check(browser) {
     const url = new URL(route.request().url())
     if (url.origin !== 'http://localhost') return route.abort()
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
-    if (file === 'ambient-particles.js') {
-      // Inspect local touch response separately from the underlying drift, only in this test page.
-      const js = require('node:fs').readFileSync(path.join(assets, file), 'utf8')
-      return route.fulfill({ contentType: 'application/javascript',
-        body: js.replace('var points = Array.from', 'var points = window.testPoints = Array.from') })
-    }
     return route.fulfill({ path: path.join(assets, file) }).catch(() => route.abort())
   })
   await page.goto('http://localhost/?boot=1')
-  await page.waitForFunction(() => {
-    const c = document.querySelector('.ds-particle-field')
-    if (!c || !document.querySelector('#boot[data-flow]')) return false
-    const ink = c.getContext('2d').getImageData(c.width / 2 - 32, c.height / 2 - 32, 64, 64).data
-    return ink.some((v, i) => i % 4 === 3 && v > 130)
-  })
+  await page.locator('#boot[data-stage=opening]').waitFor()
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
   await page.waitForFunction(() => document.body.classList.contains('flow-empty'))
@@ -34,40 +23,21 @@ async function check(browser) {
   assert.ok(newChat.x > 290)
   assert.equal((await page.locator('.welcome h1').innerText()).trim(), '今天聊点什么？')
   await page.locator('.home-face .chat-bot').waitFor()
-  await page.waitForFunction(() => !document.documentElement.classList.contains('flow-reveal'))
-  const particleSpread = await page.evaluate(() => {
-    const canvas = document.querySelector('.ds-particle-field')
-    const rect = document.querySelector('.messages-container').getBoundingClientRect()
-    const dpr = canvas.width / innerWidth
-    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
-    const bands = [[.1, .28], [.55, .82]].map(([start, end]) => {
-      const low = (rect.top + rect.height * start) * dpr
-      const high = (rect.top + rect.height * end) * dpr
-      let count = 0
-      for (let y = Math.floor(low); y < Math.min(canvas.height, high); y += 2) {
-        for (let x = 0; x < canvas.width; x += 4) {
-          if (pixels[(y * canvas.width + x) * 4 + 3] > 0) count++
-        }
-      }
-      return count
-    })
-    return bands
-  })
-  const session = await page.context().newCDPSession(page)
-  const touch = (type, x) => session.send('Input.dispatchTouchEvent', {
-    type, touchPoints: x == null ? [] : [{ x, y: 410 }]
-  })
-  await touch('touchStart', 140)
-  await page.waitForFunction(() => window.testPoints.some(p => p.spark && p.power > .1))
-  assert.equal(await page.evaluate(() => window.testPoints.length), 4650)
-  await touch('touchMove', 205)
-  await page.waitForFunction(() => window.testPoints.some(p => p.spark && p.power > .2 && p.x > 210))
-  assert.ok(await page.evaluate(() => window.testPoints.every(p => Math.abs(p.y - 410) < 150 || !p.spark)))
-  await touch('touchEnd')
-  await page.waitForFunction(() => window.testPoints.every(p => !p.spark))
-  assert.ok(await page.evaluate(() => window.testPoints.every(p => p.radius <= .66 && Number.isFinite(p.x+p.y))))
-  await session.detach()
-  assert.ok(particleSpread.every(count => count > 20), JSON.stringify(particleSpread))
+  assert.equal(await page.locator('.ds-particle-field').count(),0)
+  const bot=page.locator('.home-face .bot-carrier')
+  const box=await bot.boundingBox()
+  assert.ok(box.width<=120&&box.width>=100)
+  const cx=box.x+box.width/2,cy=box.y+box.height/2
+  await page.mouse.move(cx,cy)
+  await page.mouse.down()
+  await page.locator('[data-gesture=hold]').waitFor()
+  await page.mouse.move(cx-70,cy-30,{steps:6})
+  await page.waitForFunction(x=>document.querySelector('[data-gesture=drag]')?.getBoundingClientRect().left<x-24,box.x)
+  await page.mouse.up()
+  await page.waitForFunction(()=>!document.querySelector('[data-gesture]'))
+  assert.ok(Math.abs((await bot.boundingBox()).x-box.x)<1)
+  await page.mouse.dblclick(cx,cy)
+  await page.locator('[data-pose=laughing]').waitFor()
   assert.deepEqual(await page.locator('.topbar:not(.select-topbar) button').evaluateAll(
     buttons => buttons.map(button => button.title)), ['历史对话', '新对话'])
   const composerLayout = await page.evaluate(() => {
@@ -79,7 +49,6 @@ async function check(browser) {
   assert.ok(composerLayout.attachTop > composerLayout.textTop + 20)
   assert.ok(composerLayout.sendTop > composerLayout.textTop + 20)
   assert.ok(composerLayout.width <= 360)
-  await page.waitForFunction(() => !document.documentElement.classList.contains('flow-launching'))
   const composer = page.locator('.chat-input-inner')
   const backdrop = await page.locator('.chat-input-container').evaluate(el => {
     const mask = getComputedStyle(el, '::before')
@@ -88,6 +57,7 @@ async function check(browser) {
   assert.deepEqual(backdrop, ['rgb(255, 255, 255)', 'none', 'rgb(255, 255, 255)'])
   assert.equal(await composer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(239, 239, 239)')
   await composer.locator('textarea').focus()
+  await page.locator('[data-gesture=reading]').waitFor()
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.chat-input-inner')).backgroundColor === 'rgb(245, 245, 245)')
   assert.equal(await composer.evaluate(el => getComputedStyle(el).borderTopWidth), '0px')
   assert.equal(await page.locator('[title="切换模型配置"]:visible').count(), 0)
@@ -95,15 +65,15 @@ async function check(browser) {
   await page.locator('[title="历史对话"]').click()
   await page.locator('.sider-footer button').first().click()
   await page.locator('.settings-page').waitFor()
-  await page.locator('.ds-flow-particle-entry').waitFor()
+  assert.equal(await page.locator('.ds-flow-particle-entry').count(),0)
   assert.deepEqual(await page.locator('.settings-section-title').allTextContents(),
     ['模型与对话', '外观与动效', '使用与数据'])
   assert.deepEqual(await page.locator('.settings-section').nth(1).locator('.settings-item-title').allTextContents(),
-    ['外观', '角色外观', '粒子背景', '阅读与个性化'])
+    ['外观', '角色外观', '阅读与个性化'])
   assert.deepEqual(await page.locator('.settings-section').nth(1).locator('.settings-item').evaluateAll(items =>
     items.map(item => ({ title: item.querySelector('.settings-item-title').textContent, order: Number(getComputedStyle(item).order) }))
       .sort((a, b) => a.order - b.order).map(item => item.title)),
-    ['外观', '角色外观', '粒子背景', '阅读与个性化'])
+    ['外观', '角色外观', '阅读与个性化'])
   assert.match(await page.locator('.settings-section').nth(1).locator('.settings-item').first().innerText(),/极简白/)
   await page.locator('.bot-entry').click()
   await page.locator('.bot-stage .chat-bot').waitFor()
@@ -119,32 +89,12 @@ async function check(browser) {
   await page.locator('.settings-page .settings-header button').first().click()
   const headerStyle = el => [el.offsetLeft, getComputedStyle(el).fontSize]
   const settingsTitle = await page.locator('.settings-header h2').first().evaluate(headerStyle)
-  await page.locator('.ds-flow-particle-entry').click()
-  await page.waitForFunction(() => !document.querySelector('.ds-flow-particle-page').getAnimations().some(a => a.playState === 'running'))
-  assert.deepEqual(await page.locator('.ds-flow-particle-page h2').evaluate(headerStyle), settingsTitle)
-  await page.locator('.ds-flow-particle-page').waitFor()
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('.ds-flow-particle-preview canvas')
-    if (!canvas) return false
-    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
-    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true
-    return false
-  })
-  const particleChoice = page.locator('.ds-flow-particle-page .ds-flow-choice').first()
-  await particleChoice.getByRole('button', { name: '关闭' }).click()
-  assert.equal(await page.evaluate(() => localStorage.getItem('dsh-flow-particles')), '0')
-  await particleChoice.getByRole('button', { name: '轻柔' }).click()
-  assert.equal(await page.evaluate(() => localStorage.getItem('dsh-flow-particles')), '1')
-  await page.locator('.ds-flow-particle-page .settings-header button').click()
+  await page.locator('.reading-settings').click()
+  await page.waitForFunction(() => !document.querySelector('.reading-page').getAnimations().some(a => a.playState === 'running'))
+  assert.deepEqual(await page.locator('.reading-page h2').evaluate(headerStyle), settingsTitle)
+  await page.locator('.reading-page .settings-header button').click()
   await page.locator('.settings-page .settings-header .icon-btn').first().click()
   await page.locator('.settings-page').waitFor({ state: 'detached' })
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('.ds-particle-field')
-    if (!canvas) return false
-    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
-    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true
-    return false
-  })
   assert.equal(await page.locator('.ds-reply-field').count(), 0)
   const chip = page.locator('.ds-br-chip')
   assert.equal(await chip.count(), 0)
@@ -181,7 +131,6 @@ async function check(browser) {
   await page.reload()
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
-  await page.waitForFunction(() => window.testPoints.some(p => p.strength > .1))
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('ds-bot-look'))),
     {enabled:false,paint:'blue',custom:'#5752ee',form:'cloud',soft:67})
   await page.evaluate(() => {
@@ -205,7 +154,6 @@ async function check(browser) {
     return pixels.some((value, i) => i % 4 === 3 && value > 50)
   })
   await ink()
-  assert.ok(await page.evaluate(() => window.testPoints.some(p => p.from > 0 && p.strength > 0 && p.strength < p.from)))
   await page.waitForFunction(() => !document.querySelector('.markdown-body p')?.style.clipPath)
   await page.evaluate(() => window.testReply('，落在窗台。'))
   await ink()
@@ -222,10 +170,8 @@ async function check(browser) {
     return !pixels.some((v, i) => i % 4 === 3 && v)
   }, selector)
   await assertClear('.ds-text-field')
-  await assertClear('.ds-particle-field')
   await page.locator('[title="历史对话"]').click()
   await page.locator('.sider.open').waitFor()
-  await assertClear('.ds-particle-field')
   await page.locator('.sider-mask.show').click({ position: { x: 350, y: 200 } })
   await page.locator('.sider.open').waitFor({ state: 'detached' })
   for (const width of [320, 360, 412]) {

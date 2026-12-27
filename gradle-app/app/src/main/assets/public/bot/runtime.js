@@ -1,15 +1,23 @@
 import {readLook,character,iconFor,quiet,inkFor} from './look.js'
+import {homeGestures} from './touch.js'
+import {launch} from './launch.js'
 
 const root=document.documentElement
 const moods=['curious','happy','playful','humming','listening','bored','excited','surprised','proud','confused','shy']
 const ease=t=>t*t*(3-2*t)
-let look=readLook(),actor,slot,flight,oldRect,previous,sequence=0,clock,visible=true
+let look=readLook(),actor,slot,flight,oldRect,previous,sequence=0,clock
 let hidden=false
 let stampKey='',greeting,pendingHome
 const carrier=document.createElement('div')
 const sizeObserver=new ResizeObserver(capture)
 carrier.className='bot-carrier'
 carrier.setAttribute('aria-hidden','true')
+const canMove=()=>previous?.empty&&!hidden&&!flight&&carrier.isConnected
+const resetHand=homeGestures(carrier,()=>actor?.bot,canMove,pose,
+  ()=>clearTimeout(clock),()=>{if(canMove())clock=setTimeout(idle,1450)})
+window.addEventListener('chat-ready',()=>{
+  launch(carrier,canMove()?actor:null)
+},{once:true})
 function paint(){
   look=readLook()
   root.classList.toggle('with-bot',look.enabled)
@@ -50,7 +58,16 @@ function move(next,travel){
     stopFlight()
     next.append(carrier)
     actor.edge(home?0:1)
-    actor.bot.setFollowPointer(home&&!quiet())
+    actor.bot.setFollowPointer(false)
+    if(home){
+      carrier.removeAttribute('aria-hidden')
+      carrier.setAttribute('role','button')
+      carrier.setAttribute('aria-label','和角色打招呼')
+      carrier.tabIndex=0
+    }else{
+      carrier.setAttribute('aria-hidden','true')
+      for(const key of ['role','aria-label','tabindex'])carrier.removeAttribute(key)
+    }
     sizeObserver.disconnect()
     sizeObserver.observe(next)
     capture()
@@ -71,7 +88,7 @@ function move(next,travel){
     const welcome=document.createElement('span')
     welcome.className='bot-farewell'
     welcome.textContent='今天聊点什么？'
-    welcome.style.top=(source.bottom+16)+'px'
+    welcome.style.top=(source.bottom+10)+'px'
     document.body.append(welcome)
     welcome.animate([{opacity:1},{opacity:0,transform:'translateY(-7px)'}],{duration:200,fill:'forwards'}).finished.then(()=>welcome.remove())
   }
@@ -108,6 +125,7 @@ function sync(state){
   hidden=state.blocked||!look.enabled
   const next=state.empty?document.querySelector('.welcome .home-face'):
     state.id&&document.querySelector('.message-assistant[data-mid="'+CSS.escape(state.id)+'"] .reply-face')
+  if(!flight&&(hidden||slot!==next||state.refresh))resetHand()
   if(!next||!look.enabled){
     // Keep the departure point through extra renders before the first reply mounts.
     if(prior?.empty&&!state.empty&&oldRect)pendingHome={active:state.active,rect:oldRect}
@@ -123,7 +141,7 @@ function sync(state){
   const departing=!home&&pendingHome?.active===state.active&&pendingHome?.rect
   if(departing)oldRect=departing
   pendingHome=null
-  const cross=changed&&oldRect&&prior&&(prior.empty!==home||!!departing)
+  const cross=changed&&oldRect&&prior&&!document.getElementById('boot')&&(prior.empty!==home||!!departing)
   const wasLive=prior?.id===state.id&&prior?.stream
   if(changed)move(next,cross)
   carrier.classList.toggle('in-flight',!!flight)
@@ -173,11 +191,6 @@ window.addEventListener('preferences-restored',paint)
 document.addEventListener('scroll',e=>{if(e.target===slot?.closest('.messages-container'))capture()},true)
 new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','data-style','data-motion']})
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){actor?.bot.setPaused(true);clearTimeout(clock)}
+  if(document.hidden){if(!flight)resetHand();actor?.bot.setPaused(true);clearTimeout(clock)}
   else if(previous)sync({...previous,refresh:true})
-})
-document.addEventListener('pointerdown',e=>{
-  if(look.enabled&&previous?.empty&&!hidden&&!quiet()&&e.target.closest('.welcome')){
-    clearTimeout(clock);pose('idle');idle()
-  }
 })
