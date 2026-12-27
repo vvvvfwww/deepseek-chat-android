@@ -4,12 +4,23 @@ import {launch} from './launch.js'
 
 const root=document.documentElement
 const moods=['curious','happy','playful','humming','listening','bored','excited','surprised','proud','confused','shy']
+const replyMoods=['listening','curious','happy','shy']
 const ease=t=>t*t*(3-2*t)
 let look=readLook(),actor,slot,flight,oldRect,previous,sequence=0,clock
 let hidden=false
 let stampKey='',greeting,pendingHome
 const carrier=document.createElement('div')
 const sizeObserver=new ResizeObserver(capture)
+let inView=true
+const visibility=new IntersectionObserver(entries=>{
+  const entry=entries[entries.length-1]
+  if(entry.target!==slot||inView===entry.isIntersecting)return
+  inView=entry.isIntersecting
+  if(!inView){
+    clearTimeout(clock)
+    actor.bot.setPaused(true)
+  }else if(previous)sync({...previous,refresh:true})
+})
 carrier.className='bot-carrier'
 carrier.setAttribute('aria-hidden','true')
 const canMove=()=>previous?.empty&&!hidden&&!flight&&carrier.isConnected
@@ -51,6 +62,8 @@ function move(next,travel){
   const source=oldRect
   oldRect=null
   stopFlight()
+  visibility.disconnect()
+  inView=true
   slot?.classList.remove('live-face')
   slot=next
   next.classList.add('live-face')
@@ -65,6 +78,7 @@ function move(next,travel){
       carrier.setAttribute('aria-label','和角色打招呼')
       carrier.tabIndex=0
     }else{
+      visibility.observe(next)
       carrier.setAttribute('aria-hidden','true')
       for(const key of ['role','aria-label','tabindex'])carrier.removeAttribute(key)
     }
@@ -119,6 +133,21 @@ function idle(){
   if(next==='playful'||next==='happy')actor.bot.bounceOnce()
   clock=setTimeout(idle,next==='idle'?640:1600+Math.random()*1650)
 }
+function restAtReply(){
+  pose('idle')
+  if(quiet()){
+    clock=setTimeout(()=>actor.bot.setPaused(true),460)
+    return
+  }
+  // Keep the small avatar expressive without bouncing beside the text.
+  function glance(){
+    if(!inView||hidden||document.hidden||quiet()||previous.stream||previous.empty)return
+    const resting=actor.bot.state==='idle'
+    pose(resting?replyMoods[Math.floor(Math.random()*replyMoods.length)]:'idle')
+    clock=setTimeout(glance,resting?1700:2500+Math.random()*1800)
+  }
+  clock=setTimeout(glance,2400)
+}
 function sync(state){
   const prior=previous
   previous=state
@@ -127,6 +156,7 @@ function sync(state){
     state.id&&document.querySelector('.message-assistant[data-mid="'+CSS.escape(state.id)+'"] .reply-face')
   if(!flight&&(hidden||slot!==next||state.refresh))resetHand()
   if(!next||!look.enabled){
+    visibility.disconnect()
     // Keep the departure point through extra renders before the first reply mounts.
     if(prior?.empty&&!state.empty&&oldRect)pendingHome={active:state.active,rect:oldRect}
     if(hidden||state.empty||pendingHome?.active!==state.active)pendingHome=null
@@ -149,11 +179,12 @@ function sync(state){
   if(hidden)document.querySelector('.bot-farewell')?.remove()
   const ended=wasLive&&!state.stream&&state.hasText&&!state.error&&!prior.stream.signal?.aborted
   if(!changed&&!state.refresh&&prior?.blocked===state.blocked&&prior?.stream===state.stream&&prior?.hasText===state.hasText)return
-  actor.bot.setPaused(hidden||document.hidden)
+  const paused=hidden||document.hidden||!inView
+  actor.bot.setPaused(paused)
   clearTimeout(clock)
   const token=++sequence
   const after=(ms,fn)=>{clock=setTimeout(()=>{if(token===sequence)fn()},ms)}
-  if(hidden)return
+  if(paused)return
   if(home){
     pose(cross?'playful':'curious')
     if(cross)after(900,()=>{pose('curious');if(!quiet())actor.bot.bounceOnce();after(1500,idle)})
@@ -166,11 +197,9 @@ function sync(state){
     }
   }else if(ended&&!quiet()){
     pose('celebrate')
-    after(1200,()=>{pose('happy');after(950,()=>{pose('idle');after(500,()=>actor.bot.setPaused(true))})})
+    after(1200,()=>{pose('happy');after(950,restAtReply)})
   }else{
-    actor.bot.setPaused(false)
-    pose('idle')
-    after(460,()=>actor.bot.setPaused(true))
+    restAtReply()
   }
 }
 export function useCharacter(React,active,messages,stream,blocked,web){
@@ -188,6 +217,7 @@ export function useCharacter(React,active,messages,stream,blocked,web){
 paint()
 window.addEventListener('bot-look',paint)
 window.addEventListener('preferences-restored',paint)
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',paint)
 document.addEventListener('scroll',e=>{if(e.target===slot?.closest('.messages-container'))capture()},true)
 new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','data-style','data-motion']})
 document.addEventListener('visibilitychange',()=>{

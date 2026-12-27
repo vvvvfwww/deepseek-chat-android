@@ -34,6 +34,26 @@ async function test(browser) {
   await page.locator('.reply-face [data-pose=writing]').waitFor()
   await page.evaluate(()=>window.finish())
   await page.locator('.reply-face [data-pose=celebrate]').waitFor()
+  // The old build froze after 2.65 seconds. Check rendered frames beyond that point.
+  async function assertMoving(){
+    const frames=await dock.evaluate(async el=>{
+      const seen=new Set()
+      for(let i=0;i<6;i++){
+        seen.add(el.querySelector('svg').innerHTML)
+        await new Promise(resolve=>setTimeout(resolve,110))
+      }
+      return seen.size
+    })
+    assert.ok(frames>=3,'latest avatar stopped animating')
+  }
+  await page.waitForTimeout(3500)
+  await assertMoving()
+  await page.locator('[title="历史对话"]').click()
+  await page.locator('.sider.open').waitFor()
+  await page.locator('.sider-mask.show').click({position:{x:350,y:200}})
+  await dock.waitFor()
+  await page.waitForTimeout(1200)
+  await assertMoving()
   await page.evaluate(()=>window.nextTurn())
   await page.locator('.message-assistant').last().locator('.bot-carrier').waitFor()
   assert.equal(await page.locator('.reply-face').count(),2)
