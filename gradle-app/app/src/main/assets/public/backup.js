@@ -1,4 +1,4 @@
-const prefs = ['ds-reading','dsh-flow-particles','dsh-flow-particle-rate']
+const prefs = ['ds-reading','dsh-flow-particles','dsh-flow-particle-rate','ds-bot-look']
 const branchKey = id => 'dsgo-branch:' + id
 const safe = id => typeof id === 'string' && /^[a-zA-Z0-9_-]+$/.test(id) && !(id in Object.prototype)
 const select = (obj, keys) => Object.fromEntries(keys.filter(key=>Object.prototype.hasOwnProperty.call(obj,key)).map(key=>[key,obj[key]]))
@@ -95,7 +95,7 @@ export async function importBackup(plan,replace,api) {
     for(const [id,tree] of trees) put(branchKey(id),JSON.stringify(tree))
     if(plan.restore) for(const k of prefs) {
       const v=raw.preferences?.[k]
-      if(typeof v==='string'&&(k==='ds-reading'?!!JSON.parse(v):/^[012]$/.test(v))) put(k,v)
+      if(typeof v==='string'&&((k==='ds-reading'||k==='ds-bot-look')?!!JSON.parse(v):/^[012]$/.test(v))) put(k,v)
     }
     put('deepseek-conversations',JSON.stringify({state:next,version:0}))
     if(plan.restore&&raw.settings) api.settings(restoreConfig(raw.settings,api.current()))

@@ -1,0 +1,162 @@
+import {readLook,character,iconFor,quiet,inkFor} from './look.js'
+
+const root=document.documentElement
+const moods=['curious','happy','playful','humming','listening','bored','excited','surprised','proud','confused','shy']
+const ease=t=>t*t*(3-2*t)
+let look=readLook(),actor,slot,flight,oldRect,previous,sequence=0,clock,visible=true
+let hidden=false
+const carrier=document.createElement('div')
+const sizeObserver=new ResizeObserver(capture)
+carrier.className='bot-carrier'
+carrier.setAttribute('aria-hidden','true')
+function paint(){
+  look=readLook()
+  root.classList.toggle('with-bot',look.enabled)
+  root.style.setProperty('--bot-ink',inkFor(look).ink)
+  if(look.enabled)root.style.setProperty('--bot-stamp',iconFor(look))
+  if(actor)actor.style(look,slot?.classList.contains('reply-face')?1:0)
+  if(previous)sync({...previous,refresh:true})
+}
+function stopFlight(){
+  if(flight)cancelAnimationFrame(flight)
+  flight=null
+  carrier.removeAttribute('style')
+  carrier.classList.remove('in-flight')
+}
+function capture(){
+  if(carrier.isConnected&&!hidden){
+    const rect=carrier.getBoundingClientRect()
+    if(rect.width)oldRect=rect
+  }
+}
+function move(next,travel){
+  const home=next.classList.contains('home-face')
+  const source=oldRect
+  oldRect=null
+  stopFlight()
+  slot?.classList.remove('live-face')
+  slot=next
+  next.classList.add('live-face')
+  function dock(){
+    stopFlight()
+    next.append(carrier)
+    actor.edge(home?0:1)
+    actor.bot.setFollowPointer(home&&!quiet())
+    sizeObserver.disconnect()
+    sizeObserver.observe(next)
+    capture()
+  }
+  if(!source||!travel||quiet()||hidden){dock();return}
+  const zone=document.querySelector('.messages-container').getBoundingClientRect()
+  const bottom=document.querySelector('.chat-input-container')?.getBoundingClientRect().top||zone.bottom
+  const startX=source.left+source.width/2
+  const startY=Math.max(zone.top+18,Math.min(bottom-18,source.top+source.height/2))
+  const now=performance.now()
+  document.body.append(carrier)
+  if(!home){
+    const welcome=document.createElement('span')
+    welcome.className='bot-farewell'
+    welcome.textContent='今天聊点什么？'
+    welcome.style.top=(source.bottom+16)+'px'
+    document.body.append(welcome)
+    welcome.animate([{opacity:1},{opacity:0,transform:'translateY(-7px)'}],{duration:200,fill:'forwards'}).finished.then(()=>welcome.remove())
+  }
+  carrier.classList.add('in-flight')
+  const duration=home?910:805
+  function step(time){
+    if(!next.isConnected||hidden){dock();return}
+    const rect=next.getBoundingClientRect()
+    const t=Math.min(1,Math.max(0,(time-now)/duration)),f=ease(t),bend=Math.sin(Math.PI*f)
+    if(t===1){dock();return}
+    const x=startX+(rect.left+rect.width/2-startX)*f+bend*innerWidth*(home?.09:-.075)
+    const y=startY+(rect.top+rect.height/2-startY)*f+30*bend
+    const scale=(source.width+(rect.width-source.width)*f)*(1+.045*bend)/152
+    carrier.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+bend*(home?14:-19)+'deg) scale('+scale+')'
+    actor.edge(home?1-f:f)
+    flight=requestAnimationFrame(step)
+  }
+  step(now)
+}
+function pose(name){
+  if(actor.bot.state!==name)actor.bot.setState(name,{resetEyes:false})
+  carrier.dataset.pose=name
+}
+function idle(){
+  if(quiet()||hidden||document.hidden)return
+  const choices=moods.filter(m=>m!==actor.bot.state)
+  const next=actor.bot.state==='idle'?choices[Math.floor(Math.random()*choices.length)]:'idle'
+  pose(next)
+  if(next==='playful'||next==='happy')actor.bot.bounceOnce()
+  clock=setTimeout(idle,next==='idle'?640:1600+Math.random()*1650)
+}
+function sync(state){
+  const prior=previous
+  previous=state
+  hidden=state.blocked||!look.enabled
+  const next=state.empty?document.querySelector('.welcome .home-face'):
+    state.id&&document.querySelector('.message-assistant[data-mid="'+CSS.escape(state.id)+'"] .reply-face')
+  if(!next||!look.enabled){
+    clearTimeout(clock);stopFlight();sizeObserver.disconnect();carrier.remove();slot?.classList.remove('live-face');slot=null
+    actor?.bot.setPaused(true)
+    return
+  }
+  if(!actor){actor=character();carrier.append(actor.svg)}
+  const home=state.empty
+  const changed=slot!==next
+  const cross=changed&&prior&&prior.empty!==home
+  const wasLive=prior?.id===state.id&&prior?.stream
+  if(changed)move(next,cross)
+  carrier.classList.toggle('in-flight',!!flight)
+  carrier.hidden=hidden
+  const ended=wasLive&&!state.stream&&state.hasText&&!state.error&&!prior.stream.signal?.aborted
+  if(!changed&&!state.refresh&&prior?.blocked===state.blocked&&prior?.stream===state.stream&&prior?.hasText===state.hasText)return
+  actor.bot.setPaused(hidden||document.hidden)
+  clearTimeout(clock)
+  const token=++sequence
+  const after=(ms,fn)=>{clock=setTimeout(()=>{if(token===sequence)fn()},ms)}
+  if(hidden)return
+  if(home){
+    pose(cross?'playful':'curious')
+    if(cross)after(900,()=>{pose('curious');if(!quiet())actor.bot.bounceOnce();after(1500,idle)})
+    else after(1500,idle)
+  }else if(state.stream){
+    if(state.hasText)pose('writing')
+    else {
+      pose(cross?'excited':state.web?'searching':'working')
+      after(cross?780:10,()=>{pose(state.web?'searching':'working');after(950,()=>pose('thinking'))})
+    }
+  }else if(ended&&!quiet()){
+    pose('celebrate')
+    after(1200,()=>{pose('happy');after(950,()=>{pose('idle');after(500,()=>actor.bot.setPaused(true))})})
+  }else{
+    actor.bot.setPaused(false)
+    pose('idle')
+    after(460,()=>actor.bot.setPaused(true))
+  }
+}
+export function useCharacter(React,active,messages,stream,blocked,web){
+  const last=messages[messages.length-1]
+  const msg=stream?.messageId?messages.find(m=>m.id===stream.messageId):last
+  const id=msg?.role==='assistant'?msg.id:null
+  const hasText=!!msg?.content
+  const error=msg?.content?.startsWith('错误：')
+  const empty=!messages.length
+  React.useLayoutEffect(()=>{
+    sync({active,id,empty,stream,blocked,web,hasText,error})
+    return capture
+  },[active,id,empty,stream,blocked,web,hasText,error])
+}
+paint()
+window.addEventListener('bot-look',paint)
+window.addEventListener('preferences-restored',paint)
+document.addEventListener('scroll',e=>{if(e.target===slot?.closest('.messages-container'))capture()},true)
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','data-style','data-motion']})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){actor?.bot.setPaused(true);clearTimeout(clock)}
+  else if(previous)sync({...previous,refresh:true})
+})
+document.addEventListener('pointerdown',e=>{
+  if(look.enabled&&previous?.empty&&!hidden&&!quiet()&&e.target.closest('.welcome')){
+    clearTimeout(clock);pose('idle');idle()
+  }
+})

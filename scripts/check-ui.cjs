@@ -32,7 +32,8 @@ async function check(browser) {
   await page.waitForFunction(() => document.body.classList.contains('flow-empty'))
   const newChat = await page.locator('.topbar [title="新对话"]').boundingBox()
   assert.ok(newChat.x > 290)
-  assert.equal((await page.locator('.welcome h1').innerText()).trim(), '今天想聊点什么？')
+  assert.equal((await page.locator('.welcome h1').innerText()).trim(), '今天聊点什么？')
+  await page.locator('.home-face .chat-bot').waitFor()
   await page.waitForFunction(() => !document.documentElement.classList.contains('flow-reveal'))
   const particleSpread = await page.evaluate(() => {
     const canvas = document.querySelector('.ds-particle-field')
@@ -98,11 +99,20 @@ async function check(browser) {
   assert.deepEqual(await page.locator('.settings-section-title').allTextContents(),
     ['模型与对话', '外观与动效', '使用与数据'])
   assert.deepEqual(await page.locator('.settings-section').nth(1).locator('.settings-item-title').allTextContents(),
-    ['外观', '粒子背景', '阅读与个性化'])
+    ['外观', '角色外观', '粒子背景', '阅读与个性化'])
   assert.deepEqual(await page.locator('.settings-section').nth(1).locator('.settings-item').evaluateAll(items =>
     items.map(item => ({ title: item.querySelector('.settings-item-title').textContent, order: Number(getComputedStyle(item).order) }))
       .sort((a, b) => a.order - b.order).map(item => item.title)),
-    ['外观', '粒子背景', '阅读与个性化'])
+    ['外观', '角色外观', '粒子背景', '阅读与个性化'])
+  await page.locator('.bot-entry').click()
+  await page.locator('.bot-stage .chat-bot').waitFor()
+  assert.equal(await page.locator('.bot-forms button').count(),18)
+  assert.equal(await page.locator('.bot-paints button').count(),11)
+  await page.locator('.bot-forms [title="云朵"]').click()
+  await page.locator('.bot-paints [title="亮蓝"]').click()
+  await page.locator('.bot-settings input[type=range]').fill('67')
+  await page.locator('.bot-settings [role=switch]').click()
+  await page.locator('.bot-settings .settings-header button').click()
   await page.getByText('模型接入', { exact: true }).first().click()
   await page.locator('.profile-card .profile-radio').first().waitFor()
   await page.locator('.settings-page .settings-header button').first().click()
@@ -171,6 +181,8 @@ async function check(browser) {
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
   await page.waitForFunction(() => window.testPoints.some(p => p.strength > .1))
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('ds-bot-look'))),
+    {enabled:false,paint:'blue',custom:'#5752ee',form:'cloud',soft:67})
   await page.evaluate(() => {
     const store = window.__dsStore.getState()
     const id = store.createConversation()

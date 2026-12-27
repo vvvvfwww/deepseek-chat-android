@@ -207,7 +207,7 @@
           liveId = String(last.id);
           replyIndex = 0;
           flight = null;
-          if (fieldOpacity > 0 && greeting && !reduce.matches && document.documentElement.dataset.motion !== 'off') startSend();
+          if (fieldOpacity > 0 && greeting && !reduce.matches && document.documentElement.dataset.motion !== 'off' && !document.documentElement.classList.contains('with-bot')) startSend();
         }
       });
     }

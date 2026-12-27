@@ -1,5 +1,11 @@
 # Third-party notices
 
+## 动态角色
+
+`gradle-app/app/src/main/assets/public/bot/engine.js` 改编自项目维护者提供的 [blessonism/grok-icon-study](https://github.com/blessonism/grok-icon-study) 的 `replica/` 素材。Grok 角色及相关标识权利归原权利人所有。上游说明限定学习用途，禁止未经授权的分发和商用。项目维护者表示已单独取得作者许可；本仓库的 MIT 许可不覆盖这些第三方素材，也不向下游转授相关权利。
+
+## 其他依赖
+
 本项目 README 记录其基于 [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo) 改造。上游 MIT 文本于 2026-12-15 从 https://raw.githubusercontent.com/deepseek-ai/chat-demo/main/LICENSE 获取，保存在 `third_party/chat-demo-LICENSE`。
 
 参考工程使用 React、React DOM、Zustand、react-markdown、remark/rehype、KaTeX、highlight.js、PDF.js、Mammoth、fflate、SheetJS/xlsx、thinking-orbs 等组件；具体本地依赖版本与声明见 `third_party/dependencies.json`，构建依赖锁定信息见 `reference/react-source/package-lock.json`。
