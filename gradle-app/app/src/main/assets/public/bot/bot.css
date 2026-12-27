@@ -22,7 +22,8 @@ html.with-bot body.flow-empty #root .main .welcome h1,.bot-farewell{
   transform:none;line-height:28px;font-size:18px;font-weight:500;padding-left:.38em;
   color:var(--text-primary);color:color-mix(in srgb,var(--text-primary) 78%,var(--text-secondary));margin:0;text-align:center;flex:none;
 }
-html.with-bot body.flow-empty #root .main .welcome h1{position:static}
+/* Release transform and opacity to the drag gesture after the entrance. */
+html.with-bot body.flow-empty #root .main .welcome h1{position:static;animation-fill-mode:backwards}
 @media(max-height:495px){html.with-bot body.flow-empty #root .main .welcome h1,.bot-farewell{font-size:15px}}
 html.with-bot body #root .main .message-assistant:not(.selecting){
   padding-inline-start:44px;box-sizing:border-box;min-height:34px

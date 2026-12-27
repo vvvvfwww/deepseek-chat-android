@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.9.1 (2026-12-28)
+
+- [下载签名 APK](release/DeepSeek-Chat-3.9.1.apk)（versionCode 391）。
+- 修复旧入场动画持续覆盖问候语位置和透明度的问题。四个方向拖动 Bot 时，文字跟随并轻微淡化，松手后恢复居中。
+- 增加四向拖动和松手归位的界面回归检查。沿用 3.9.0 的开屏动画。
+
 ## 3.9.0 (2026-12-27)
 
 - [下载签名 APK](release/DeepSeek-Chat-3.9.0.apk)（versionCode 390）。

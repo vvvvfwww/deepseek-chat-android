@@ -28,14 +28,26 @@ async function check(browser) {
   const box=await bot.boundingBox()
   assert.ok(box.width<=120&&box.width>=100)
   const cx=box.x+box.width/2,cy=box.y+box.height/2
+  const greeting=page.locator('.welcome h1')
+  const origin=await greeting.boundingBox()
   await page.mouse.move(cx,cy)
   await page.mouse.down()
   await page.locator('[data-gesture=hold]').waitFor()
-  await page.mouse.move(cx-70,cy-30,{steps:6})
-  await page.waitForFunction(x=>document.querySelector('[data-gesture=drag]')?.getBoundingClientRect().left<x-24,box.x)
+  for(const [dx,dy] of [[-70,0],[70,0],[0,-60],[0,60]]){
+    await page.mouse.move(cx+dx,cy+dy,{steps:6})
+    await page.waitForFunction(({dx,dy,origin})=>{
+      const face=document.querySelector('[data-gesture=drag]')?.getBoundingClientRect()
+      const text=document.querySelector('.welcome h1').getBoundingClientRect()
+      const shift=dx ? (text.x-origin.x)*Math.sign(dx) : (text.y-origin.y)*Math.sign(dy)
+      return face && shift>12 && text.top>=face.bottom && Number(getComputedStyle(document.querySelector('.welcome h1')).opacity)<.99
+    },{dx,dy,origin},{timeout:1500})
+  }
   await page.mouse.up()
   await page.waitForFunction(()=>!document.querySelector('[data-gesture]'))
   assert.ok(Math.abs((await bot.boundingBox()).x-box.x)<1)
+  const restored=await greeting.boundingBox()
+  assert.ok(Math.hypot(restored.x-origin.x,restored.y-origin.y)<1)
+  assert.equal(await greeting.evaluate(el=>getComputedStyle(el).opacity),'1')
   await page.mouse.dblclick(cx,cy)
   await page.locator('[data-pose=laughing]').waitFor()
   assert.deepEqual(await page.locator('.topbar:not(.select-topbar) button').evaluateAll(

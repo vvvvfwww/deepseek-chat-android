@@ -13,6 +13,7 @@ function spring(s,to,k,c,dt){
 
 export function homeGestures(carrier,getBot,canMove,pose,pauseIdle,resumeIdle){
   const x=axis(),y=axis(),press=axis(),tilt=axis(),nod=axis()
+  let draggingLabel=false
   let hand,follow,until=0,typed=-Infinity,aim=0,lastTap=-Infinity,frame=0,tick=0,label
   function ready(){
     return canMove()&&!quiet()&&!document.hidden&&!document.getElementById('boot')
@@ -20,6 +21,7 @@ export function homeGestures(carrier,getBot,canMove,pose,pauseIdle,resumeIdle){
   function reset(){
     cancelAnimationFrame(frame)
     frame=0
+    draggingLabel=false
     hand=follow=null
     until=tick=0
     typed=lastTap=-Infinity
@@ -77,6 +79,7 @@ export function homeGestures(carrier,getBot,canMove,pose,pauseIdle,resumeIdle){
     if(hand){
       const h=hand
       if(h.drag){
+        draggingLabel=true
         const zone=carrier.closest('.messages-container').getBoundingClientRect()
         const maxX=Math.max(10,Math.min(box.left-zone.left,zone.right-box.right)-12)
         const range=h.dy>0?Math.min(48,zone.bottom-box.bottom-48):Math.min(112,box.top-zone.top-6)
@@ -117,9 +120,12 @@ export function homeGestures(carrier,getBot,canMove,pose,pauseIdle,resumeIdle){
     carrier.dataset.gesture=state||'settling'
     bot.setGazeTarget(state?{x:cx+x.p+lx*size,y:cy+y.p+ly*size}:null)
     carrier.style.transform='translate3d('+x.p+'px,'+(y.p+nod.p+7*press.p)+'px,0) rotate('+tilt.p+'deg) scale('+stretch+','+1/stretch+')'
-    if(label){
-      label.style.transform='translateY('+Math.max(0,y.p)*.96+'px)'
-      label.style.opacity=1-.52*clamp(y.p/45,0,1)
+    if(label&&draggingLabel){
+      // Follow the same springs through release. Leave space for the face on downward pulls.
+      const dx=clamp(x.p*.42,-50,50)
+      const dy=y.p<0?y.p*.5:y.p
+      label.style.transform='translate3d('+dx+'px,'+dy+'px,0)'
+      label.style.opacity=1-.26*clamp(Math.hypot(x.p,y.p)/95,0,1)
     }
     frame=requestAnimationFrame(update)
   }
