@@ -33,14 +33,19 @@ async function check(browser) {
   await page.mouse.move(cx,cy)
   await page.mouse.down()
   await page.locator('[data-gesture=hold]').waitFor()
-  for(const [dx,dy] of [[-70,0],[70,0],[0,-60],[0,60]]){
+  // Settled greeting offsets and opacity sampled from the approved Continuity preview.
+  for(const [dx,dy,offset,opacity] of [
+    [-70,0,0,1],[70,0,0,1],[0,-60,0,1],[0,30,25.56,.692],[-70,60,39.09,.529],[0,110,45.15,.48]
+  ]){
     await page.mouse.move(cx+dx,cy+dy,{steps:6})
-    await page.waitForFunction(({dx,dy,origin})=>{
+    await page.waitForFunction(({dx,dy,box,origin,offset,opacity})=>{
       const face=document.querySelector('[data-gesture=drag]')?.getBoundingClientRect()
-      const text=document.querySelector('.welcome h1').getBoundingClientRect()
-      const shift=dx ? (text.x-origin.x)*Math.sign(dx) : (text.y-origin.y)*Math.sign(dy)
-      return face && shift>12 && text.top>=face.bottom && Number(getComputedStyle(document.querySelector('.welcome h1')).opacity)<.99
-    },{dx,dy,origin},{timeout:1500})
+      const heading=document.querySelector('.welcome h1')
+      const text=heading.getBoundingClientRect()
+      return face && (!dx||(face.x-box.x)*Math.sign(dx)>30) && (!dy||(face.y-box.y)*Math.sign(dy)>12)
+        && Math.abs(text.x-origin.x)<.5 && Math.abs(text.y-origin.y-offset)<.7
+        && Math.abs(Number(getComputedStyle(heading).opacity)-opacity)<.01
+    },{dx,dy,box,origin,offset,opacity},{timeout:1500})
   }
   await page.mouse.up()
   await page.waitForFunction(()=>!document.querySelector('[data-gesture]'))

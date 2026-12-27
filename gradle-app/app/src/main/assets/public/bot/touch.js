@@ -121,11 +121,10 @@ export function homeGestures(carrier,getBot,canMove,pose,pauseIdle,resumeIdle){
     bot.setGazeTarget(state?{x:cx+x.p+lx*size,y:cy+y.p+ly*size}:null)
     carrier.style.transform='translate3d('+x.p+'px,'+(y.p+nod.p+7*press.p)+'px,0) rotate('+tilt.p+'deg) scale('+stretch+','+1/stretch+')'
     if(label&&draggingLabel){
-      // Follow the same springs through release. Leave space for the face on downward pulls.
-      const dx=clamp(x.p*.42,-50,50)
-      const dy=y.p<0?y.p*.5:y.p
-      label.style.transform='translate3d('+dx+'px,'+dy+'px,0)'
-      label.style.opacity=1-.26*clamp(Math.hypot(x.p,y.p)/95,0,1)
+      // Match the preview: the greeting only yields when the face moves toward it.
+      const down=Math.max(0,y.p)
+      label.style.transform='translateY('+down*.96+'px)'
+      label.style.opacity=1-.52*clamp(down/45,0,1)
     }
     frame=requestAnimationFrame(update)
   }

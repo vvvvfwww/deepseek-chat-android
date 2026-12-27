@@ -3,7 +3,7 @@
 一个基于 OpenAI 兼容 API 的 Android 聊天客户端。配置自己的服务地址、API Key 和模型，即可在手机上进行流式对话。项目独立维护，不是 DeepSeek 官方 Android 应用，也不代表官方背书。
 
 <p>
-  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.9.1.apk"><strong>下载 3.9.1 APK</strong></a>
+  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.9.2.apk"><strong>下载 3.9.2 APK</strong></a>
   ·
   <a href="https://github.com/vvvvfwww/deepseek-chat-android/releases">查看 Releases</a>
 </p>
@@ -21,7 +21,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.9.1.apk`](release/DeepSeek-Chat-3.9.1.apk)。当前版本为 **3.9.1**（`versionCode 391`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
+1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.9.2.apk`](release/DeepSeek-Chat-3.9.2.apk)。当前版本为 **3.9.2**（`versionCode 392`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -31,7 +31,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 发布版本 | `3.9.1`（`versionCode 391`） |
+| 发布版本 | `3.9.2`（`versionCode 392`） |
 | Android 包名 | `com.dsh.deepseekchat` |
 | 最低 Android 版本 | Android 7.0（API 24） |
 | 当前分支 | `main` |
@@ -43,9 +43,9 @@
 a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
 ```
 
-## 3.9.1 更新
+## 3.9.2 更新
 
-- 修复新会话中拖动 Bot 时问候语停在原地的问题。文字随拖动方向移动并略微变淡，松手后与角色一起回到中央。
+- 新会话的问候语保持水平居中。向下拖动 Bot 时，文字向下让位并逐渐变淡，松手后恢复。横拖和上拖时文字保持原位。
 
 ### 3.9.0 角色与开屏
 
@@ -98,9 +98,9 @@ bash scripts/build-apk.sh --legacy
 
 | 目录 / 文件 | 说明 |
 | --- | --- |
-| `gradle-app/` | **3.9.1 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 391`，`allowBackup=false`） |
+| `gradle-app/` | **3.9.2 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 392`，`allowBackup=false`） |
 | `gradle-app/app/src/main/assets/public/bot/` | 角色引擎、会话动效和外观设置 |
-| `release/DeepSeek-Chat-3.9.1.apk` | 3.9.1 已签名发布包 |
+| `release/DeepSeek-Chat-3.9.2.apk` | 3.9.2 已签名发布包 |
 | `reference/react-source/` | React 18 + TypeScript + Vite 参考工程；包含协议层修复和可独立构建的前端源码 |
 | `reference/android-java/` | Java WebView 壳参考源码 |
 | `android/assets/public/` | 2.7.4 实际发布版前端资源快照，作为后续发布前端的历史基线 |
@@ -140,11 +140,11 @@ npm run dev
 
 ## 修复与测试
 
-3.9.1 已通过移动视口界面回归，检查四向拖动时的文字位置、透明度和松手归位。已核对签名、APK 对齐和 53 个前端资源，并在 22041211AC 上覆盖安装，确认向左上方拖动时问候语跟随角色。
+3.9.2 已通过移动视口界面回归。相同窗口下对比预览与发布资源，核对问候语在拖动和松手后的位移及透明度。已检查 APK 原签名、对齐和 53 个前端资源，并在 22041211AC 上覆盖安装，确认斜向下拖动时文字水平居中、下移并淡化。
 
 在参考工程安装依赖后，从仓库根目录运行 `node scripts/test-release.cjs`。默认使用 Playwright Chromium，已安装 Edge 时可设置 `BROWSER_CHANNEL=msedge` 并将 `CHROMIUM_EXECUTABLE` 指向 msedge.exe。测试直接加载发布资源，模拟消息与流式状态，不调用模型服务。
 
-3.9.1 APK 文件 SHA-256：`726318f20d3ee7f86531e3213de1d61350de39cad6f60284a3dcae2d3dc5b03a`。
+3.9.2 APK 文件 SHA-256：`c314a7eae46ce73780bdf89d278a3d903d2e0326db11337af01f470aa3d34147`。
 
 这些结果不代表所有设备和全部功能均经过完整自动化测试。更多版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 
