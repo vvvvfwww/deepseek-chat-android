@@ -188,7 +188,7 @@ function sync(state){
   if(home){
     pose(cross?'playful':'curious')
     if(cross)after(900,()=>{pose('curious');if(!quiet())actor.bot.bounceOnce();after(1500,idle)})
-    else after(1500,idle)
+    else after(document.getElementById('boot')?3300:1500,idle)
   }else if(state.stream){
     if(state.hasText)pose('writing')
     else {

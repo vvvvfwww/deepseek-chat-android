@@ -27,7 +27,7 @@ async function test(browser) {
   })
   await page.locator('body > .bot-carrier.in-flight').waitFor()
   await dock.waitFor()
-  assert.equal((await dock.boundingBox()).width,34)
+  assert.equal((await dock.boundingBox()).width,25)
   assert.equal(await page.locator('.bot-carrier').count(),1)
   await page.waitForFunction(()=>document.querySelector('.reply-face .bot-carrier')?.dataset.pose==='thinking')
   await page.evaluate(()=>window.respond())

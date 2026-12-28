@@ -58,7 +58,8 @@ export function createHistory(React,search) {
   },icon(name,21))
 
   function History({chats,folders,active,expanded,select,openChatMenu,openFolderMenu,addChat,addFolder,
-    toggleFolder,addInFolder,settings,jump,press,pressFolder,move,end,held}) {
+    toggleFolder,addInFolder,settings,jump,press,pressFolder,move,end,held,theme,styleId,update}) {
+    const dark=styleId==='ink'||theme==='dark'||(theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)
     const [query,setQuery] = React.useState('')
     const term = React.useDeferredValue(query).trim().toLowerCase()
     const ordered = React.useMemo(()=>[...chats].sort((a,b)=>timestamp(b)-timestamp(a)),[chats])
@@ -74,18 +75,17 @@ export function createHistory(React,search) {
       }
     })
     function row(chat) {
-      const summary = preview(chat)
-      return h('button',{key:chat.id,type:'button',
+      return h('div',{className:'history-entry',key:chat.id},
+        h('button',{type:'button',title:chat.title,
         className:'sider-item'+(chat.id===active?' active':''),
         'aria-current':chat.id===active?'true':undefined,
         ...gestures(chat,press,openChatMenu,select)},
         h('span',{className:'history-line'},
-          h('span',{className:'item-title'},chat.title || '新对话'),
-          h('span',{className:'history-time'},timeLabel(chat))),
-        summary && h('span',{className:'history-preview'},summary))
+          h('span',{className:'item-title'},chat.title || '新对话'))),
+        chat.id===active&&action('Ellipsis','会话操作',()=>openChatMenu(chat),'history-more'))
     }
     const group = (label,items)=>h('section',{key:label,className:'sider-group'},
-      h('h3',{className:'group-label'},label==='置顶'&&icon('Pin',14),label),
+      h('h3',{className:'group-label'},label),
       items.map(row))
     function folder(f) {
       const items = byFolder.get(f.id)
@@ -107,12 +107,12 @@ export function createHistory(React,search) {
     }
     const empty = (name,label)=>h('div',{className:'sider-empty',role:'status'},icon(name,34),label)
     return h(React.Fragment,null,
-      h('header',{className:'history-header'},h('h2',null,'会话'),
+      h('header',{className:'history-header'},h('img',{src:'./bot/wink.svg',width:34,height:34,alt:''}),h('h2',null,'DeepSeek'),
         action('FolderPlus','新建文件夹',addFolder,'history-tool'),
         action('SquarePen','新建对话',addChat,'history-tool history-compose')),
       h('div',{className:'sider-search-wrap'},icon('Search',17),
         h('input',{className:'sider-search',ref:input,'aria-label':'搜索会话与消息',
-          placeholder:'搜索会话与消息',value:query,onChange:event=>setQuery(event.target.value)}),
+          placeholder:'搜索会话',value:query,onChange:event=>setQuery(event.target.value)}),
         query && action('X','清空搜索',()=>{setQuery('');input.current?.focus()},'sider-search-clear')),
       h('div',{className:'sider-list',key:term?'hits':'list'},term ?
         (results.length ? h('div',{className:'sider-hits'},results.map(hit)) : empty('SearchX','没有匹配的内容')) :
@@ -122,7 +122,8 @@ export function createHistory(React,search) {
           !chats.length && !folders.length && empty('MessagesSquare','暂无对话'),
           [...groups].map(([label,items])=>group(label,items)))),
       h('footer',{className:'sider-footer'},h('button',{type:'button',onClick:settings},
-        icon('Settings',20),h('span',null,'设置'),icon('ChevronRight',16,'history-chevron'))))
+        icon('Settings',20),h('span',null,'设置')),
+        action(dark?'Sun':'Moon','切换明暗',()=>update({theme:dark?'light':'dark',styleId:dark?'minimal':styleId}),'history-theme')))
   }
   // Preserve scroll and search state, but skip list updates during background streaming.
   return React.memo(History,(before,after)=>!before.open && !after.open)

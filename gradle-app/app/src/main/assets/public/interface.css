@@ -1,0 +1,76 @@
+:root{--slide:cubic-bezier(.21,.8,.21,1);--drawer:cubic-bezier(.22,.8,.24,1);--ease-out:var(--slide);--dur-med:280ms;--dur-slow:460ms}
+html body #root .history{border-radius:0;width:min(86%,382px);transition:transform .34s var(--drawer),visibility 0s linear .34s}
+html body #root .history.open{transition-delay:0s}
+#root .history .history-header{padding:7px 10px 15px 20px;gap:8px}
+#root .history .history-header h2{font-size:19px;font-weight:620}
+#root .history .history-tool{background:none;color:inherit}
+#root .history .sider-list{padding-inline:13px}
+#root .history .group-label{font-size:12px;font-weight:500;margin:20px 12px 6px}
+html body #root .history .sider-item{height:47px;min-height:47px;padding:0 12px;border-radius:13px}
+html body #root .history .item-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:420;font-size:15px}
+#root .history .history-entry{position:relative}
+#root .history .sider-item.active{padding-right:44px}
+#root .history .history-more{position:absolute;right:0;top:1px;width:44px;height:44px;color:var(--history-muted)}
+#root .history .sider-footer{display:flex;align-items:center}
+#root .history .sider-footer button{width:auto}
+#root .history .sider-footer .history-theme{margin-left:auto;width:44px;justify-content:center}
+html:is([data-theme=dark],[data-style=ink]) .history-header img{filter:invert(1)}
+#root .main{transition:translate .44s var(--slide)}
+#root .app:has(.history.open) .main{translate:min(86%,382px) 0}
+html body #root .sider-mask{background:#11121624;backdrop-filter:blur(5px);transition:opacity .33s ease,visibility .33s}
+html body #root .main .topbar:not(.select-topbar) .icon-btn{background:none!important;border:0;box-shadow:none}
+html body #root .main .topbar:not(.select-topbar) .topbar-title{position:static!important;transform:none!important;display:flex;align-items:center;justify-content:center;flex:1;max-width:none;font-size:16px;gap:4px;pointer-events:auto;min-height:40px;padding:0;margin:0}
+.topbar-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #root .topbar [title="在当前对话中搜索"],html body #root .topbar .reading-index,html body #root .main .composer-tools .ds-br-chip{display:none!important}
+.chat-rename{display:flex;padding:15px;gap:10px}
+.chat-rename input{flex:1;min-width:0;padding:10px;border-radius:12px;background:var(--bg-base);color:var(--text-primary)}
+html body #root .main .message-assistant:not(.selecting){padding-inline-start:34px}
+html body #root .main .reply-face{width:25px;height:25px}
+html body #root .main .message-user .user-bubble{border-radius:20px!important;padding:10px 15px;max-width:86%}
+html.with-bot body #root .main .message-assistant:not(.selecting){padding-inline-start:34px}
+html:not([data-theme=dark]):not([data-style=ink]) body #root .main .chat-input-inner,
+html:not([data-theme=dark]):not([data-style=ink]) body #root .main .chat-input-inner:focus-within{background-color:#fff!important}
+html body #root .main .chat-input-row .input-plus,html body #root .main .composer-tools .tool-chip:not(.on){background:transparent!important}
+html body #root .main .topbar:not(.select-topbar) .topbar-title{width:auto!important}
+html body .action-sheet{border-radius:28px 28px 0 0;padding-inline:16px}
+html body .action-sheet-title{text-align:left;font-size:16px;font-weight:600;color:var(--text-primary);padding-block:14px}
+html body .action-sheet-item{min-height:50px}
+html body #root .main .message-actions{gap:0;margin:4px 0 0 -10px}
+html body #root .main .message-actions button{width:40px;height:38px;color:var(--text-muted);opacity:.92}
+html body #root .main .message-actions button svg{width:16px;height:16px}
+html body #root .main .message{margin-bottom:20px}
+html body #root .main .markdown-body p+p{margin-top:12px}
+html body #root .main .chat-input-inner{background:var(--bg-base)!important;border-radius:25px!important;box-shadow:inset 0 0 0 1px #8882,0 3px 17px #15151d0d!important;transition:box-shadow .28s var(--slide),background-color .22s ease}
+html body #root .main .chat-input-inner:focus-within{box-shadow:inset 0 0 0 1px #8883,0 3px 18px #15151d18!important}
+html body #root .main .composer-tools .tool-chip:not(.on){box-shadow:inset 0 0 0 1px #8883;background:transparent}
+html body #root .main .input-plus{background:transparent}
+@keyframes screen-in{from{transform:translateX(100%);opacity:.35}}
+@keyframes screen-out{to{transform:translateX(100%);opacity:0}}
+@keyframes panel-in{from{transform:translateY(102%)}}
+@keyframes slide-detail{from{transform:translateX(22px);opacity:0}}
+@keyframes chat-in{from{transform:translateY(10px);opacity:.2}}
+@keyframes question-in{from{transform:translateY(19px);opacity:0}}
+@keyframes reveal-menu{from{transform:translateY(8px) scale(.97);opacity:0}}
+@keyframes reveal-shade{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ html[data-motion=full] body #root .settings-transition{animation:screen-in .46s var(--slide)}
+ html[data-motion=full] body #root .settings-transition.closing{animation:screen-out .46s var(--slide) forwards}
+ html[data-motion=full] body #root .settings-transition .settings-page{animation:none}
+ html[data-motion=full] body #root .settings-transition .settings-page>.settings-body{animation:none!important}
+ html[data-motion=full] body :is(.action-sheet,.reading-sheet){animation:panel-in .38s var(--slide)}
+ html[data-motion=full] body :is(.action-sheet-mask,.reading-panel){animation:reveal-shade .33s ease}
+ html[data-motion=full] body :is(.attach-menu,.chip-menu,.find-bar,.modal,.dialog,.toast,.quote-banner){animation:reveal-menu .28s var(--slide)}
+ html[data-motion=full] body #root .messages-list{animation:chat-in .41s var(--drawer)}
+ html[data-motion=full] body #root .message-user.ds-new,html[data-motion=full] body #root .message-user:has(+.message-assistant .thinking-indicator){animation:question-in .46s var(--drawer)}
+ html[data-motion=full] body #root .message-actions{animation:reveal-shade .44s ease}
+ html[data-motion=full] body .ds-br-panel{transition:transform .46s var(--slide),opacity .33s ease!important}
+ html[data-motion=full] body .ds-br-panel .ds-br-head{transition:transform .38s var(--slide),opacity .33s ease}
+ html[data-motion=full] body .ds-br-panel .ds-br-sheet{transition:transform .38s var(--slide)}
+ html[data-motion=full] body button{transition:transform .28s var(--slide),background-color .22s ease,color .22s ease}
+ html[data-motion=full] body button:active{transform:scale(.96)}
+}
+.leaving-overlay{position:fixed;inset:0;z-index:300;background:#0004;display:flex;align-items:flex-end;justify-content:center}
+.leaving-sheet{width:100%;max-width:520px;max-height:76vh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg-elevated);border-radius:28px 28px 0 0;padding:6px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+html[data-motion=light] body :is(.action-sheet,.reading-sheet,.ds-br-panel,.settings-transition,.history,.main,.chip-menu,.attach-menu){transition-duration:120ms!important;animation-duration:120ms!important}
+html[data-motion=off] body :is(.action-sheet,.reading-sheet,.ds-br-panel,.settings-transition,.history,.main,.chip-menu,.attach-menu){transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){html body #root :is(.history,.main,.sider-mask,.settings-transition,.attach-menu,.chip-menu),html body :is(.action-sheet,.reading-sheet){transition:none!important;animation:none!important}}

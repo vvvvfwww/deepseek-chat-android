@@ -3,7 +3,7 @@
 一个基于 OpenAI 兼容 API 的 Android 聊天客户端。配置自己的服务地址、API Key 和模型，即可在手机上进行流式对话。项目独立维护，不是 DeepSeek 官方 Android 应用，也不代表官方背书。
 
 <p>
-  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-3.9.3.apk"><strong>下载 3.9.3 APK</strong></a>
+  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-4.0.0.apk"><strong>下载 4.0.0 APK</strong></a>
   ·
   <a href="https://github.com/vvvvfwww/deepseek-chat-android/releases">查看 Releases</a>
 </p>
@@ -21,7 +21,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 [`release/DeepSeek-Chat-3.9.3.apk`](release/DeepSeek-Chat-3.9.3.apk)。当前版本为 **3.9.3**（`versionCode 393`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
+1. 下载仓库内已签名的 [`release/DeepSeek-Chat-4.0.0.apk`](release/DeepSeek-Chat-4.0.0.apk)。当前版本为 **4.0.0**（`versionCode 400`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -31,7 +31,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 发布版本 | `3.9.3`（`versionCode 393`） |
+| 发布版本 | `4.0.0`（`versionCode 400`） |
 | Android 包名 | `com.dsh.deepseekchat` |
 | 最低 Android 版本 | Android 7.0（API 24） |
 | 当前分支 | `main` |
@@ -43,7 +43,14 @@
 a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
 ```
 
-## 3.9.3 更新
+## 4.0.0 更新
+
+- 采用眨眼 Bot 图标，开屏时白底展开，角色移动到问候语上方。保留已设置的颜色、形状和渐隐。
+- 侧栏按日期、置顶和文件夹分组，默认只显示单行标题。搜索仍可匹配正文。
+- 会话标题居中，消息下方减少常驻操作。侧栏、设置、弹层和输入区采用分层过渡，保留轻量和关闭动效选项。
+- [操作与验证范围](docs/4.0.0.md) · [历史更新](CHANGELOG.md)
+
+### 3.9.3 头像待机
 
 - 回复完成后，最新一条回复的 Bot 继续眨眼、轻微偏头和切换表情。头像离开可视区域或应用进入后台时暂停，重新可见时恢复。历史回复保留静态头像。
 
@@ -64,7 +71,8 @@ a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
 
 - 点击左上角菜单，在侧栏底部打开设置。在「模型接入」切换模型配置。
 - 在「外观与动效 → 角色外观」选择颜色、形状和内外渐隐，也可关闭会话角色。
-- 对话达到 3 条消息且包含用户提问后，点击顶部列表图标即可搜索本次对话的提问。选择结果会按需加载早期消息并定位。
+- 点击会话标题打开搜索、重命名和可用的分支入口。对话达到 3 条消息且含提问后，菜单还会显示提问目录。
+- 点按或长按提问可编辑、引用、复制、多选或删除。点击回复下方的更多按钮，可使用引用、继续生成等可用操作。
 - 在「设置 → 外观与动效 → 阅读与个性化」调整配色、阅读间距和动效强度。偏好保存在本机，默认使用水墨、标准间距和完整动效。
 
 ### 前端参考工程
@@ -102,9 +110,9 @@ bash scripts/build-apk.sh --legacy
 
 | 目录 / 文件 | 说明 |
 | --- | --- |
-| `gradle-app/` | **3.9.3 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 393`，`allowBackup=false`） |
+| `gradle-app/` | **4.0.0 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 400`，`allowBackup=false`） |
 | `gradle-app/app/src/main/assets/public/bot/` | 角色引擎、会话动效和外观设置 |
-| `release/DeepSeek-Chat-3.9.3.apk` | 3.9.3 已签名发布包 |
+| `release/DeepSeek-Chat-4.0.0.apk` | 4.0.0 已签名发布包 |
 | `reference/react-source/` | React 18 + TypeScript + Vite 参考工程；包含协议层修复和可独立构建的前端源码 |
 | `reference/android-java/` | Java WebView 壳参考源码 |
 | `android/assets/public/` | 2.7.4 实际发布版前端资源快照，作为后续发布前端的历史基线 |
@@ -144,11 +152,11 @@ npm run dev
 
 ## 修复与测试
 
-3.9.3 通过 8 组回归测试。浏览器使用模拟消息检查回复结束后的头像变化、侧栏返回及滚出屏幕后暂停和恢复。已核对签名、APK 对齐和 53 个前端资源，在 22041211AC 上完成覆盖安装与冷启动。
+4.0.0 通过 8 组回归测试。已核对原证书签名、APK 对齐及 56 个前端资源，使用签名包解出的资源检查页面动画。在 22041211AC 上覆盖安装、冷启动并检查设置往返和草稿保留。
 
 在参考工程安装依赖后，从仓库根目录运行 `node scripts/test-release.cjs`。默认使用 Playwright Chromium，已安装 Edge 时可设置 `BROWSER_CHANNEL=msedge` 并将 `CHROMIUM_EXECUTABLE` 指向 msedge.exe。测试直接加载发布资源，模拟消息与流式状态，不调用模型服务。
 
-3.9.3 APK 文件 SHA-256：`a3b325d86b96bd8a879e8e5e0dd19d7895ae63c1951772ab5ea509bcf51e7f31`。
+4.0.0 APK 文件 SHA-256：`d0355eedae79633bdff6a0dd01acc1be5ed3e8ddd8d833fb082083e03c2b7a41`。
 
 这些结果不代表所有设备和全部功能均经过完整自动化测试。更多版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 

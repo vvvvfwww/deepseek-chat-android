@@ -179,6 +179,7 @@
   <link rel="stylesheet" href="./settings-detail.css">
   <link rel="stylesheet" href="./conversations.css">
   <link rel="stylesheet" href="./bot/bot.css">
+  <link rel="stylesheet" href="./interface.css">
 </head>
 <body>
   <div id="boot" aria-hidden="true">
@@ -3676,7 +3677,7 @@
         if (!opening) root.add('ds-br-closing', 'ds-br-arrive');
         finishMotion = finish;
         el.addEventListener('transitionend', finish);
-        var timer = setTimeout(finish, opening ? 370 : 290);
+        var timer = setTimeout(finish, document.documentElement.dataset.motion === 'light' ? 160 : 510);
       }
       el.classList.toggle('on', opening);
       el.setAttribute('aria-hidden', String(!opening));

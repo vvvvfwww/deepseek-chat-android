@@ -55,7 +55,7 @@ async function check(browser) {
   assert.equal(await greeting.evaluate(el=>getComputedStyle(el).opacity),'1')
   await page.mouse.dblclick(cx,cy)
   await page.locator('[data-pose=laughing]').waitFor()
-  assert.deepEqual(await page.locator('.topbar:not(.select-topbar) button').evaluateAll(
+  assert.deepEqual(await page.locator('.topbar:not(.select-topbar) .icon-btn').evaluateAll(
     buttons => buttons.map(button => button.title)), ['历史对话', '新对话'])
   const composerLayout = await page.evaluate(() => {
     const text = document.querySelector('.chat-textarea').getBoundingClientRect()
@@ -72,10 +72,10 @@ async function check(browser) {
     return [mask.backgroundColor, mask.backgroundImage, getComputedStyle(document.body).backgroundColor]
   })
   assert.deepEqual(backdrop, ['rgb(255, 255, 255)', 'none', 'rgb(255, 255, 255)'])
-  assert.equal(await composer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(239, 239, 239)')
+  assert.equal(await composer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)')
   await composer.locator('textarea').focus()
   await page.locator('[data-gesture=reading]').waitFor()
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.chat-input-inner')).backgroundColor === 'rgb(245, 245, 245)')
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.chat-input-inner')).backgroundColor === 'rgb(255, 255, 255)')
   assert.equal(await composer.evaluate(el => getComputedStyle(el).borderTopWidth), '0px')
   assert.equal(await page.locator('[title="切换模型配置"]:visible').count(), 0)
   await composer.locator('textarea').blur()
@@ -180,7 +180,7 @@ async function check(browser) {
   await page.waitForFunction(() => !document.querySelector('.markdown-body p')?.style.clipPath)
   assert.equal(await page.locator('.message-assistant .markdown-body').innerText(), '星光穿过夜空，落在窗台。')
   assert.equal(await page.locator('.ds-reply-field').count(), 0)
-  await chip.waitFor()
+  await chip.waitFor({state:'attached'})
   const assertClear = selector => page.waitForFunction(sel => {
     const c = document.querySelector(sel)
     const pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
@@ -195,12 +195,12 @@ async function check(browser) {
     await page.setViewportSize({ width, height: 680 })
     const boxes = await page.locator('.composer-tools button:visible').evaluateAll(nodes =>
       nodes.map(node => node.getBoundingClientRect().toJSON()))
-    assert.equal(boxes.length, 3)
+    assert.equal(boxes.length, 2)
     const attach = await page.locator('.input-plus').boundingBox()
     const gap = boxes[0].left - attach.x - attach.width
     assert.ok(gap >= 0 && gap <= 10, JSON.stringify({width, gap}))
     const title = await page.locator('.topbar-title').boundingBox()
-    const searchButton = await page.locator('.topbar [title="在当前对话中搜索"]').boundingBox()
+    const searchButton = await page.locator('.topbar [title="新对话"]').boundingBox()
     assert.ok(title.x + title.width <= searchButton.x)
     const send = await page.locator('.send-btn').boundingBox()
     for (const box of [...boxes, send]) {
@@ -214,7 +214,8 @@ async function check(browser) {
   }
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.emulateMedia({ reducedMotion })
-    await chip.click()
+    await page.locator('.topbar-title').click()
+    await page.getByText('会话分支',{exact:true}).click()
     await page.locator('.ds-br-panel.on').waitFor()
     await page.goBack()
     await page.waitForFunction(() => !document.querySelector('.ds-br-panel.on, html.ds-br-anim, html.ds-br-closing'))
@@ -237,7 +238,8 @@ async function check(browser) {
       store.addMessage(id, { role: i % 2 ? 'assistant' : 'user', content: 'Test ' + i })
     }
   })
-  await page.locator('.reading-index').click()
+  await page.locator('.topbar-title').click()
+  await page.getByText('提问目录',{exact:true}).click()
   await page.locator('.reading-sheet input').fill('Test 0')
   await page.locator('.question').click()
   await page.waitForFunction(() => {
@@ -256,7 +258,7 @@ async function check(browser) {
   await page.locator('[title="历史对话"]').click()
   await page.getByText('置顶', { exact: true }).first().waitFor()
   const title = page.locator('.sider-item.active .item-title')
-  assert.equal(await title.evaluate(el => getComputedStyle(el).webkitLineClamp), '2')
+  assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap')
   await page.locator('.sider-search').fill('Pinned')
   await page.locator('.sider-list').getByText('Pinned example', { exact: true }).first().waitFor()
   await page.locator('.sider-search-clear').click()

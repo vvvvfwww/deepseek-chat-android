@@ -2046,8 +2046,8 @@ window.GROK_GEO.solids = {
         const x=Math.min(...xs),y=Math.min(...ys)
         const w=Math.max(...xs)-x,h=Math.max(...ys)-y
         const live=eye.transform.baseVal.consolidate().matrix
-        const icon=new DOMMatrix().translate(124,113).rotate(-10).translate(i?30:-30,0)
-          .scale(32/w,52/h).translate(-x-w/2,-y-h/2)
+        const icon=new DOMMatrix().translate(114,114).rotate(-9).translate(i?45:-26,-3)
+          .scale((i?51:31)/w,(i?18:58)/h).translate(-x-w/2,-y-h/2)
         const [a,b,c,d,e,g]=['a','b','c','d','e','f'].map(k=>live[k]*(1-f)+icon[k]*f)
         const sy=1-.94*opt.openingBlink
         eye.setAttribute('transform','matrix('+[a,b*sy,c,d*sy,e,g*sy+113*(1-sy)].join(' ')+')')
@@ -2807,7 +2807,10 @@ window.GROK_GEO.solids = {
       );
       this.group.style.opacity = ((1 - (1 - ov.rX.tone) * ov.Lee) * (1 - ov.fade)).toFixed(3);
 
-      if(this.iconMix>0)this.group.setAttribute('transform','rotate('+rot*(1-this.iconMix)+' 114.27 114.27)')
+      if(this.iconMix>0){
+        const live=1-this.iconMix
+        this.group.setAttribute('transform','translate('+(R+tx*live)+' '+(R+ty*live)+') rotate('+rot*live+') scale('+(1+(sx-1)*live)+' '+(1+(sy-1)*live)+') translate('+(-R)+' '+(-R)+')')
+      }
       const Jc = clamp(yl / FX.P_BLEND, 0, 1);
       const pencil = this.ovKind === "pencil" || this.ovPrev === "pencil";
       const tear = geo.shapes.teardrop?.path;
