@@ -55,6 +55,15 @@ async function check(browser) {
   assert.equal(await greeting.evaluate(el=>getComputedStyle(el).opacity),'1')
   await page.mouse.dblclick(cx,cy)
   await page.locator('[data-pose=laughing]').waitFor()
+  for(let i=0;i<6;i++){
+    await page.waitForTimeout(80)
+    await page.mouse.down()
+    assert.equal(await bot.getAttribute('data-pose'),'laughing')
+    await page.mouse.up()
+    assert.equal(await bot.getAttribute('data-pose'),'laughing')
+  }
+  await page.waitForFunction(()=>!document.querySelector('[data-gesture]'))
+  assert.equal(await bot.getAttribute('data-pose'),'idle')
   assert.deepEqual(await page.locator('.topbar:not(.select-topbar) .icon-btn').evaluateAll(
     buttons => buttons.map(button => button.title)), ['历史对话', '新对话'])
   const composerLayout = await page.evaluate(() => {

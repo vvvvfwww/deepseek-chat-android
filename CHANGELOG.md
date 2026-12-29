@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.5 (2026-12-29)
+
+- [下载签名 APK](release/DeepSeek-Chat-4.0.5.apk)（versionCode 405）。
+- 修复快速连点打断跳跃、反复切换表情和堆积眨眼动作的问题。新增双击后连续六次点击及恢复待机的回归检查。
+
 ## 4.0.4 (2026-12-29)
 
 - [下载签名 APK](release/DeepSeek-Chat-4.0.4.apk)（versionCode 404）。

@@ -24,7 +24,7 @@ const visibility=new IntersectionObserver(entries=>{
 carrier.className='bot-carrier'
 carrier.setAttribute('aria-hidden','true')
 const canMove=()=>previous?.empty&&!hidden&&!flight&&carrier.isConnected
-const resetHand=homeGestures(carrier,()=>actor?.bot,canMove,pose,
+const resetHand=homeGestures(carrier,()=>actor?.bot,canMove,name=>pose(name,true),
   ()=>clearTimeout(clock),()=>{if(canMove())clock=setTimeout(idle,1450)})
 window.addEventListener('chat-ready',()=>{
   launch(carrier,canMove()?actor:null)
@@ -123,8 +123,8 @@ function move(next,travel){
   }
   step(now)
 }
-function pose(name){
-  if(actor.bot.state!==name)actor.bot.setState(name,{resetEyes:false})
+function pose(name,gesture=false){
+  if(actor.bot.state!==name)actor.bot.setState(name,{resetEyes:false,gesture})
   carrier.dataset.pose=name
 }
 function idle(){

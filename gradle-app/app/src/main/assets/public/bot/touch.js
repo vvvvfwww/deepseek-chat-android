@@ -45,7 +45,9 @@ export function homeGestures(carrier,getBot,canMove,pose,pauseIdle,resumeIdle){
     if(!ready()||hand)return
     hand={id,cx,cy,start:performance.now(),ax:x.p,ay:y.p,dx:0,dy:0,drag:false}
     follow=null;until=0;typed=-Infinity
-    press.v=9;pose('curious');wake()
+    press.v=clamp(press.v+8,2,11)
+    if(hand.start-lastTap>=370)pose('curious')
+    wake()
   }
   function end(cancel=false){
     if(!hand)return
@@ -54,20 +56,28 @@ export function homeGestures(carrier,getBot,canMove,pose,pauseIdle,resumeIdle){
     const bot=getBot()
     bot.lidLimit=null
     if(cancel){pose('idle');until=0;return}
-    const twice=!held&&!h.drag&&now-lastTap<370
-    lastTap=held||h.drag||twice?-Infinity:now
-    if(twice){
-      pose('laughing');bot.bounceOnce()
+    // Repeated taps extend one reaction and feed the existing springs.
+    const repeat=!held&&!h.drag&&h.start-lastTap<370
+    lastTap=held||h.drag?-Infinity:now
+    if(repeat){
+      if(bot.state!=='laughing'){
+        pose('laughing');bot.bounceOnce()
+      }else{
+        nod.v=clamp(nod.v-90,-165,110)
+      }
     }else if(h.drag)pose('surprised')
     else if(held){pose('happy');nod.v=-160}
     else{
       const box=carrier.parentElement.getBoundingClientRect()
       const left=h.cx<box.left+box.width/2
       pose('playful')
-      bot.winkEye=left?0:1;bot.winkAt=now+35;bot.winkUntil=now+1500
-      tilt.v=left?-170:170;nod.v=-145
+      if(now-bot.winkAt>=320){bot.winkEye=left?0:1;bot.winkAt=now+35}
+      bot.winkUntil=now+1500
+      tilt.v=clamp(tilt.v+(left?-150:150),-185,185)
+      nod.v=clamp(nod.v-145,-175,100)
     }
     until=now+(h.drag?570:860)
+    if(bot.hopAt>=0)until=Math.max(until,bot.hopAt+1340)
   }
   function update(now){
     if(!ready()){reset();return}

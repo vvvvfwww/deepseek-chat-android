@@ -2298,7 +2298,7 @@ window.GROK_GEO.solids = {
       this.svg.style.setProperty("--bg", this.eyeColor || EYE_BG);
     }
 
-    setState(name, { resetEyes = false } = {}) {
+    setState(name, { resetEyes = false, gesture = false } = {}) {
       if (!EYE_PLAYLIST[name]) return;
       this.state = name;
       this.stateAt = performance.now();
@@ -2329,10 +2329,10 @@ window.GROK_GEO.solids = {
       this.celebrateAt = name === "celebrate" ? this.stateAt + 140 : -1;
       this.trick = null;
       this.spinTurn = null;
-      this.hopAt = -1;
+      if (!gesture) this.hopAt = -1;
       this.wildWide = false;
       if (name !== "writing") this.fx?.resetInk();
-      if (name !== "waking" && name !== "sleeping" && name !== "drowsy") {
+      if (!gesture && name !== "waking" && name !== "sleeping" && name !== "drowsy") {
         EY.queueBlink(this.blinkQueue, this.stateAt);
       }
       try {
