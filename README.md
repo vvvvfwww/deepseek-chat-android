@@ -3,7 +3,7 @@
 一个基于 OpenAI 兼容 API 的 Android 聊天客户端。配置自己的服务地址、API Key 和模型，即可在手机上进行流式对话。项目独立维护，不是 DeepSeek 官方 Android 应用，也不代表官方背书。
 
 <p>
-  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-4.0.3.apk"><strong>下载 4.0.3 APK</strong></a>
+  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-4.0.4.apk"><strong>下载 4.0.4 APK</strong></a>
   ·
   <a href="https://github.com/vvvvfwww/deepseek-chat-android/releases">查看 Releases</a>
 </p>
@@ -21,7 +21,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 [`release/DeepSeek-Chat-4.0.3.apk`](release/DeepSeek-Chat-4.0.3.apk)。当前版本为 **4.0.3**（`versionCode 403`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
+1. 下载仓库内已签名的 [`release/DeepSeek-Chat-4.0.4.apk`](release/DeepSeek-Chat-4.0.4.apk)。当前版本为 **4.0.4**（`versionCode 404`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -31,7 +31,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 发布版本 | `4.0.3`（`versionCode 403`） |
+| 发布版本 | `4.0.4`（`versionCode 404`） |
 | Android 包名 | `com.dsh.deepseekchat` |
 | 最低 Android 版本 | Android 7.0（API 24） |
 | 当前分支 | `main` |
@@ -43,7 +43,11 @@
 a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
 ```
 
-## 4.0.3 更新
+## 4.0.4 更新
+
+- 在「设置 → 外观与动效 → 角色外观」分别调整新会话角色（60% 至 150%）和回复头像（80% 至 160%）。滑动时实时预览，默认均为 100%。小屏或键盘展开时会限制角色高度。
+
+### 4.0.3 纯色开屏
 
 - 开屏采用纯色背景，移除矩形展开。Bot 放大上移时，导航栏和输入框同步淡入。
 
@@ -122,9 +126,9 @@ bash scripts/build-apk.sh --legacy
 
 | 目录 / 文件 | 说明 |
 | --- | --- |
-| `gradle-app/` | **4.0.3 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 403`，`allowBackup=false`） |
+| `gradle-app/` | **4.0.4 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 404`，`allowBackup=false`） |
 | `gradle-app/app/src/main/assets/public/bot/` | 角色引擎、会话动效和外观设置 |
-| `release/DeepSeek-Chat-4.0.3.apk` | 4.0.3 已签名发布包 |
+| `release/DeepSeek-Chat-4.0.4.apk` | 4.0.4 已签名发布包 |
 | `reference/react-source/` | React 18 + TypeScript + Vite 参考工程；包含协议层修复和可独立构建的前端源码 |
 | `reference/android-java/` | Java WebView 壳参考源码 |
 | `android/assets/public/` | 2.7.4 实际发布版前端资源快照，作为后续发布前端的历史基线 |
@@ -164,11 +168,11 @@ npm run dev
 
 ## 修复与测试
 
-4.0.3 已通过启动交接与首页布局测试。已验证原签名、APK 对齐及 56 个前端资源，并在 PLQ110 上覆盖安装和冷启动。该机未完成录屏复查。
+4.0.4 已通过界面、角色转场及开屏布局回归。已验证原签名、APK 对齐及 56 个前端资源，并在 PLQ110 上覆盖安装。
 
 在参考工程安装依赖后，从仓库根目录运行 `node scripts/test-release.cjs`。默认使用 Playwright Chromium，已安装 Edge 时可设置 `BROWSER_CHANNEL=msedge` 并将 `CHROMIUM_EXECUTABLE` 指向 msedge.exe。测试直接加载发布资源，模拟消息与流式状态，不调用模型服务。
 
-4.0.3 APK 文件 SHA-256：`fc1176e65be42464f2d25af0335c6dc9b30ce9fb205be95b15759e3a66023797`。
+4.0.4 APK 文件 SHA-256：`ade56fef9f57e0aa74fa3fff9f31a0a8b4a3ad20682ba53bba859f6f4d83de00`。
 
 这些结果不代表所有设备和全部功能均经过完整自动化测试。更多版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 

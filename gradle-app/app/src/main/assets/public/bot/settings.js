@@ -1,4 +1,4 @@
-import {key,readLook,initialLook,paints,forms,character,inkFor,quiet} from './look.js'
+import {key,readLook,initialLook,paints,forms,character,inkFor,quiet,sizes} from './look.js'
 
 function paintLabel(v){
   return v.paint==='black'&&inkFor(v).ink==='#ffffff'?'纯白':paints[v.paint]?.[0]
@@ -17,6 +17,7 @@ export function createAppearance(React,toast){
   }
   function Appearance({header}){
     const [look,setLook]=React.useState(readLook)
+    const [preview,setPreview]=React.useState('homeSize')
     const stage=React.useRef(null),actor=React.useRef(null)
     React.useLayoutEffect(()=>{
       const instance=character()
@@ -25,8 +26,9 @@ export function createAppearance(React,toast){
       instance.bot.setFollowPointer(!quiet())
       return ()=>{instance.bot.destroy();instance.svg.remove();actor.current=null}
     },[])
-    React.useLayoutEffect(()=>{actor.current.style(look)},[look])
+    React.useLayoutEffect(()=>{actor.current.style(look,preview==='replySize'?1:0)},[look,preview])
     function update(patch){
+      setPreview('replySize' in patch&&!('homeSize' in patch)?'replySize':'homeSize')
       const next={...look,...patch}
       try{localStorage.setItem(key,JSON.stringify(next))}
       catch{toast('本地空间不足，无法保存角色外观','error');return}
@@ -38,9 +40,15 @@ export function createAppearance(React,toast){
     return h('div',{className:'settings-page bot-settings'},
       h(header,{title:'角色外观'}),
       h('div',{className:'settings-body'},
-        h('div',{className:'bot-stage',ref:stage,'aria-hidden':true,onClick:()=>{if(!quiet())actor.current.bot.bounceOnce()}}),
+        h('div',{className:'bot-stage',ref:stage,'data-preview':preview,'aria-hidden':true,onClick:()=>{if(!quiet())actor.current.bot.bounceOnce()}}),
         h('div',{className:'form-toggle-row'},h('span',{className:'form-toggle-title'},'显示会话角色'),
           h('button',{className:'switch'+(look.enabled?' on':''),role:'switch','aria-checked':look.enabled,'aria-label':'显示会话角色',onClick:()=>update({enabled:!look.enabled})},h('span',{className:'switch-dot'}))),
+        Object.entries(sizes).map(([id,[name,min,max,step]])=>
+          h('div',{key:id,className:'size-control'},
+            title(name,look[id]+'%'),
+            h('input',{type:'range',min,max,step,value:look[id],'aria-label':name,
+              onPointerDown:()=>setPreview(id),onFocus:()=>setPreview(id),
+              onChange:e=>update({[id]:Number(e.target.value)})}))),
         title('颜色',paintLabel(look)||look.custom),
         h('div',{className:'bot-paints'},
           Object.entries(paints).map(([id,[label,color]])=>h('button',{key:id,title:dark&&id==='black'?'纯白':label,'aria-pressed':look.paint===id,onClick:()=>update({paint:id})},

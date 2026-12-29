@@ -9,7 +9,13 @@ const paints={
 const forms={blob:'原形',pebble:'卵石',bean:'豆子',egg:'椭圆',squircle:'圆角方',tablet:'扁方',
  capsule:'胶囊',cylinder:'圆柱',hex:'六边形',gem:'宝石',crystal:'水晶',wedge:'三角',
  shield:'盾牌',dome:'圆顶',arch:'拱门',cloud:'云朵',teardrop:'水滴',leaf:'叶子'}
-const initialLook={enabled:true,paint:'black',custom:'#5752ee',form:'blob',soft:8}
+export const sizes={homeSize:['新会话角色',60,150,5],replySize:['回复头像',80,160,4]}
+const initialLook={enabled:true,paint:'black',custom:'#5752ee',form:'blob',soft:8,homeSize:100,replySize:100}
+function size(v,key){
+  const [,min,max,step]=sizes[key]
+  const n=v[key]
+  return Number.isInteger(n)&&n>=min&&n<=max&&(n-min)%step===0?n:100
+}
 
 export {paints, forms, initialLook}
 export const key='ds-bot-look'
@@ -23,7 +29,8 @@ export function readLook(){
     if(v && (Object.prototype.hasOwnProperty.call(paints,v.paint)||v.paint==='custom') &&
        Object.prototype.hasOwnProperty.call(forms,v.form)&&/^#[0-9a-f]{6}$/i.test(v.custom)&&
        Number.isFinite(v.soft)&&v.soft>=0&&v.soft<=100)
-      return {enabled:v.enabled!==false,paint:v.paint,form:v.form,soft:v.soft,custom:v.custom}
+      return {enabled:v.enabled!==false,paint:v.paint,form:v.form,soft:v.soft,custom:v.custom,
+        homeSize:size(v,'homeSize'),replySize:size(v,'replySize')}
   }catch{}
   return {...initialLook}
 }

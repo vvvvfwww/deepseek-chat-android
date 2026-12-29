@@ -98,7 +98,11 @@ async function check(browser) {
   assert.equal(await page.locator('.bot-paints button').count(),11)
   await page.locator('.bot-forms [title="云朵"]').click()
   await page.locator('.bot-paints [title="亮蓝"]').click()
-  await page.locator('.bot-settings input[type=range]').fill('67')
+  await page.getByRole('slider',{name:'新会话角色'}).fill('150')
+  assert.ok(await page.locator('.bot-stage svg').evaluate(el=>el.clientWidth>160))
+  await page.getByRole('slider',{name:'回复头像'}).fill('160')
+  assert.equal(await page.locator('.bot-stage svg').evaluate(el=>el.clientWidth),40)
+  await page.getByRole('slider',{name:'内外渐隐'}).fill('67')
   await page.locator('.bot-settings [role=switch]').click()
   await page.locator('.bot-settings .settings-header button').click()
   await page.getByText('模型接入', { exact: true }).first().click()
@@ -149,7 +153,7 @@ async function check(browser) {
   await page.locator('#boot').waitFor({ state: 'hidden' })
   await page.locator('.welcome').waitFor()
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('ds-bot-look'))),
-    {enabled:false,paint:'blue',custom:'#5752ee',form:'cloud',soft:67})
+    {enabled:false,paint:'blue',custom:'#5752ee',form:'cloud',soft:67,homeSize:150,replySize:160})
   await page.evaluate(() => {
     const store = window.__dsStore.getState()
     const id = store.createConversation()

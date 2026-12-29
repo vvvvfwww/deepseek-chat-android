@@ -32,6 +32,8 @@ window.addEventListener('chat-ready',()=>{
 function paint(){
   look=readLook()
   root.classList.toggle('with-bot',look.enabled)
+  root.style.setProperty('--bot-scale',String(look.homeSize/100))
+  root.style.setProperty('--reply-size',look.replySize/4+'px')
   const {ink}=inkFor(look)
   const key=look.form+ink
   if(look.enabled&&key!==stampKey){

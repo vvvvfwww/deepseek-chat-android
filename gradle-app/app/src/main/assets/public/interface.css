@@ -24,10 +24,9 @@ html body #root .main .topbar:not(.select-topbar) .topbar-title{position:static!
 html body #root .topbar [title="在当前对话中搜索"],html body #root .topbar .reading-index,html body #root .main .composer-tools .ds-br-chip{display:none!important}
 .chat-rename{display:flex;padding:15px;gap:10px}
 .chat-rename input{flex:1;min-width:0;padding:10px;border-radius:12px;background:var(--bg-base);color:var(--text-primary)}
-html body #root .main .message-assistant:not(.selecting){padding-inline-start:34px}
-html body #root .main .reply-face{width:25px;height:25px}
+html body #root .main .reply-face{width:var(--reply-size,25px);height:var(--reply-size,25px)}
 html body #root .main .message-user .user-bubble{border-radius:20px!important;padding:10px 15px;max-width:86%}
-html.with-bot body #root .main .message-assistant:not(.selecting){padding-inline-start:34px}
+html.with-bot body #root .main .message-assistant:not(.selecting){padding-inline-start:calc(var(--reply-size,25px) + 9px);min-height:max(34px,var(--reply-size,25px))}
 html:not([data-theme=dark]):not([data-style=ink]) body #root .main .chat-input-inner,
 html:not([data-theme=dark]):not([data-style=ink]) body #root .main .chat-input-inner:focus-within{background-color:#fff!important}
 html body #root .main .chat-input-row .input-plus,html body #root .main .composer-tools .tool-chip:not(.on){background:transparent!important}

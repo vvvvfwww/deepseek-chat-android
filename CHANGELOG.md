@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.4 (2026-12-29)
+
+- [下载签名 APK](release/DeepSeek-Chat-4.0.4.apk)（versionCode 404）。
+- 新会话角色和回复头像可独立缩放、实时预览。调整头像时同步更新正文缩进。旧版设置默认按原尺寸显示。
+
 ## 4.0.3 (2026-12-29)
 
 - [下载签名 APK](release/DeepSeek-Chat-4.0.3.apk)（versionCode 403）。
