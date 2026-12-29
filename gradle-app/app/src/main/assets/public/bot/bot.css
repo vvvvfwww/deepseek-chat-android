@@ -1,9 +1,11 @@
 .home-face,.reply-face{display:none}
 .bot-farewell{position:fixed;inset-inline:0;z-index:2;text-align:center;pointer-events:none}
-#boot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#e9eaee;color:#27272b}
-#boot-plate{position:absolute;inset:0;background:var(--bg-base);clip-path:inset(calc(50% - 44px) round 24px)}
-#boot-face{position:relative;width:88px;height:88px}
-html:is([data-theme=dark],[data-style=ink]) #boot{background:#343438;color:#eee}
+#boot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg-base);color:#080808}
+#boot[data-stage=opening]{background:transparent;pointer-events:none}
+#boot-face{position:relative;width:88px;height:88px;background:var(--bg-base)}
+#boot-face>g>path{fill:currentColor}
+#boot-eyes{fill:var(--bg-base)}
+html:is([data-theme=dark],[data-style=ink]) #boot{color:#fff}
 .home-face .bot-carrier{pointer-events:auto;touch-action:none;user-select:none;cursor:grab;-webkit-touch-callout:none}
 .home-face .bot-carrier:active{cursor:grabbing}
 .home-face .bot-carrier:focus-visible{outline:2px solid var(--text-secondary);border-radius:50%}

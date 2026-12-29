@@ -15,6 +15,11 @@ try {
   assert.equal(await page.locator('#boot').getAttribute('data-stage'),null)
   await page.evaluate(()=>window.__startBotIntro())
   await page.locator('#boot[data-stage=opening]').waitFor()
+  assert.equal(await page.locator('#boot-plate').count(),0)
+  await page.waitForFunction(()=>['.main .topbar','.chat-input-container'].every(selector=>{
+    const alpha=Number(getComputedStyle(document.querySelector(selector)).opacity)
+    return alpha>0 && alpha<1
+  }) && document.querySelector('#boot[data-stage=opening]'))
   await page.locator('#boot').waitFor({state:'detached'})
   const face=await page.locator('.home-face').boundingBox()
   const heading=await page.locator('.welcome h1').boundingBox()

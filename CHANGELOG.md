@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.3 (2026-12-29)
+
+- [下载签名 APK](release/DeepSeek-Chat-4.0.3.apk)（versionCode 403）。
+- 移除灰底和白色矩形展开效果，系统启动页、状态栏和 WebView 采用对应主题的纯色底。
+- 完整开屏缩短至 1.2 秒，顶部导航和输入框从第 180 毫秒同步淡入，保留 Bot 眨眼交接。
+
 ## 4.0.2 (2026-12-29)
 
 - [下载签名 APK](release/DeepSeek-Chat-4.0.2.apk)（versionCode 402）。
