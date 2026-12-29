@@ -17,8 +17,8 @@ export function launch(carrier,actor){
   const home=carrier.parentElement
   const title=home.closest('.welcome').querySelector('h1')
   const plate=boot.querySelector('#boot-plate')
-  const icon=boot.querySelector('img')
-  const caption=boot.querySelector('span')
+  const icon=boot.querySelector('#boot-face')
+  const eyes=boot.querySelector('#boot-eyes')
   const start=performance.now()
   const {bot}=actor
   const effects=[]
@@ -37,6 +37,7 @@ export function launch(carrier,actor){
     boot.remove()
     effects.forEach(effect=>effect.cancel())
     bot.iconMix=bot.openingBlink=0
+    bot.eyeEls.forEach(eye=>eye.style.removeProperty('opacity'))
     if(carrier.parentElement===home){
       carrier.style.removeProperty('transform')
       actor.edge(0)
@@ -72,11 +73,15 @@ export function launch(carrier,actor){
     const rotate=-3*reach+1.2*lift
     const transform=scale=>' rotate('+rotate+'deg) scale('+scale*aspect+','+scale/aspect+')'
     plate.style.clipPath='inset('+(h/2-half)*(1-open)+'px '+(w/2-half)*(1-open)+'px round '+(24+66*Math.sin(Math.PI*open))*(1-open)+'px)'
-    caption.style.opacity=ease(t/115)*(1-ease((t-120)/198))
+    // Both faces blink together. Only one pair of eyes is visible on either side.
+    const blink=ease((t-575)/160)*(1-ease((t-790)/205))
+    eyes.setAttribute('transform','translate(0 49) scale(1 '+(1-.96*blink)+') translate(0 -49)')
+    eyes.style.opacity=1-ease((t-700)/38)
+    bot.eyeEls.forEach(eye=>eye.style.opacity=ease((t-765)/50))
     icon.style.transform='translate('+(x*rise)+'px,'+(y*rise+offset)+'px)'+transform(size/64)
-    boot.style.opacity=1-ease((t-640)/328)
+    boot.style.opacity=1-ease((t-667)/180)
     bot.iconMix=1-ease((t-458)/876)
-    bot.openingBlink=.94*ease((t-691)/123)*(1-ease((t-816)/197))
+    bot.openingBlink=.96*blink
     actor.edge(1-ease((t-500)/890))
     carrier.style.transform='translate3d('+(x*(rise-1))+'px,'+(y*(rise-1)+offset)+'px,0)'+transform(size/(target.width||120))
     frame=requestAnimationFrame(step)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.2 (2026-12-29)
+
+- [下载签名 APK](release/DeepSeek-Chat-4.0.2.apk)（versionCode 402）。
+- 修正开屏图标与会话角色过渡时出现的眼睛重影。两组眼睛在眨眼闭合时交接。
+- 统一原生和网页启动图标的圆角，移除短暂闪现的应用名。已在 22041211AC 上录屏复查。
+
 ## 4.0.1 (2026-12-29)
 
 - [下载签名 APK](release/DeepSeek-Chat-4.0.1.apk)（versionCode 401）。

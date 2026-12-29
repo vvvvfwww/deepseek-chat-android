@@ -184,8 +184,15 @@
 <body>
   <div id="boot" aria-hidden="true">
     <div id="boot-plate"></div>
-    <img src="./bot/icon.svg" width="88" height="88" alt="">
-    <span>DeepSeek Chat</span>
+    <svg id="boot-face" viewBox="0 0 88 88" width="88" height="88">
+      <g transform="translate(14 14) scale(.6) rotate(-9 50 50)">
+        <path fill="#080808" d="M50 2C78 2 97 22 98 49C99 77 79 98 50 98C23 98 2 79 2 51C2 22 22 2 50 2Z"/>
+        <g id="boot-eyes" fill="white">
+          <rect x="32" y="36" width="13.5" height="25" rx="6.75"/>
+          <path d="M58 52Q69 33 82 51Q85 57 76 56Q69 47 64 56Q57 60 58 52Z"/>
+        </g>
+      </g>
+    </svg>
   </div>
   <div id="root"></div>
   <script>
