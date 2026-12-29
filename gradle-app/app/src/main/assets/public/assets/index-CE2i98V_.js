@@ -1,6 +1,7 @@
 import {createMenus,motionTime,useSettingsMotion} from "../chat-menu.js";
 import { createHistory } from "../conversations.js";
 import { useCharacter } from "../bot/runtime.js";
+import {useSendMotion} from "../send-motion.js";
 import { createAppearance, appearanceSummary } from "../bot/settings.js";
 import {createPreferences} from "../preferences.js";
 import { exportBackup, inspectBackup, importBackup } from "../backup.js";
@@ -2824,6 +2825,7 @@ function To() {
   const we = n.find((g) => g.id === s), fe = we?.messages ?? [];
   const empty = fe.length === 0;
   useCharacter(x,s,fe,t[s],$||Z||A,I.webSearch);
+  const prepareSend=useSendMotion(x,s,fe);
   x.useLayoutEffect(() => {
     document.body.classList.toggle("flow-empty", empty);
   }, [empty]);
@@ -2985,6 +2987,9 @@ function To() {
     }
     le(null);
     const P = R ?? he(), W = M == null ? void 0 : M.map((me) => me.image && me.dataUrl ? { ...me, dataUrl: void 0 } : me);
+    const beforeSend=pe.getState();
+    const sendingChat=beforeSend.activeId===P&&beforeSend.getConversation(P);
+    if(sendingChat)prepareSend(P,sendingChat.messages.length,se.current);
     c(P, { role: "user", content: g, attachments: W, quote: quote ?? void 0 }), !R && E(null);
     const te = c(P, { role: "assistant", content: "" }), ne = new AbortController();
     p(P, true, ne);

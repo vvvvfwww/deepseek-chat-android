@@ -3843,7 +3843,7 @@
           if (!record.target.classList || !record.target.classList.contains('messages-list')) return;
           if (record.addedNodes.length !== 1 || record.removedNodes.length) return;
           var node = record.addedNodes[0];
-          if (node === record.target.lastElementChild && node.matches && node.matches('.message')) {
+          if (node === record.target.lastElementChild && node.matches && node.matches('.message-assistant:not(.sending-reply)')) {
             node.classList.add('ds-new');
             node.addEventListener('animationend', function done(e) {
               if (e.target !== node) return;

@@ -204,6 +204,10 @@ async function check(browser) {
   await page.locator('.sider.open').waitFor()
   await page.locator('.sider-mask.show').click({ position: { x: 350, y: 200 } })
   await page.locator('.sider.open').waitFor({ state: 'detached' })
+  // The main pane keeps translating for 440 ms after the drawer class changes.
+  await page.locator('.main').evaluate(async pane=>{
+    await Promise.all(pane.getAnimations().map(a=>a.finished.catch(()=>{})))
+  })
   for (const width of [320, 360, 412]) {
     await page.setViewportSize({ width, height: 680 })
     const boxes = await page.locator('.composer-tools button:visible').evaluateAll(nodes =>

@@ -48,7 +48,6 @@ html body #root .main .input-plus{background:transparent}
 @keyframes panel-in{from{transform:translateY(102%)}}
 @keyframes slide-detail{from{transform:translateX(22px);opacity:0}}
 @keyframes chat-in{from{transform:translateY(10px);opacity:.2}}
-@keyframes question-in{from{transform:translateY(19px);opacity:0}}
 @keyframes reveal-menu{from{transform:translateY(8px) scale(.97);opacity:0}}
 @keyframes reveal-shade{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
@@ -60,7 +59,9 @@ html body #root .main .input-plus{background:transparent}
  html[data-motion=full] body :is(.action-sheet-mask,.reading-panel){animation:reveal-shade .33s ease}
  html[data-motion=full] body :is(.attach-menu,.chip-menu,.find-bar,.modal,.dialog,.toast,.quote-banner){animation:reveal-menu .28s var(--slide)}
  html[data-motion=full] body #root .messages-list{animation:chat-in .41s var(--drawer)}
- html[data-motion=full] body #root .message-user.ds-new,html[data-motion=full] body #root .message-user:has(+.message-assistant .thinking-indicator){animation:question-in .46s var(--drawer)}
+ html[data-motion=full] body #root .message-user,
+ html[data-motion=full] body #root .messages-list.sending-turn,
+ html[data-motion=full] body #root .message-assistant.sending-reply{animation:none}
  html[data-motion=full] body #root .message-actions{animation:reveal-shade .44s ease}
  html[data-motion=full] body .ds-br-panel{transition:transform .46s var(--slide),opacity .33s ease!important}
  html[data-motion=full] body .ds-br-panel .ds-br-head{transition:transform .38s var(--slide),opacity .33s ease}

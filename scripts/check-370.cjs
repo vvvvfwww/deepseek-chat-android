@@ -45,6 +45,42 @@ async function exercise(browser, mode) {
     await page.locator(".send-btn").click();
     await page.waitForTimeout(120);
   };
+  if (mode === "motion") {
+    await page.evaluate(() => {
+      window.bubbles=[]
+      const animate=Element.prototype.animate
+      Element.prototype.animate=function(frames,options){
+        const effect=animate.call(this,frames,options)
+        if(this.matches('.user-bubble'))window.bubbles.push(effect)
+        return effect
+      }
+    })
+    for(let i=0;i<5;i++){
+      await send('Turn '+i)
+      await page.waitForFunction(i=>window.bubbles.length===i+1,i)
+      const [id,duration,offset]=await page.evaluate(()=>{
+        const a=window.bubbles.at(-1)
+        return [a.id,a.effect.getTiming().duration,a.effect.getKeyframes()[0].transform]
+      })
+      assert.equal(id,'outgoing-bubble')
+      assert.equal(duration,390)
+      assert.match(offset,/translateY\([1-9]/)
+      await page.evaluate(()=>{
+        const id=calls.at(-1).id
+        window.__stream.chunk(id,btoa(JSON.stringify({choices:[{message:{content:'Long reply. '.repeat(14)}}]})))
+        window.__stream.done(id)
+      })
+      await page.waitForTimeout(520)
+    }
+    assert.ok(await page.locator('.messages-container').evaluate(el=>el.scrollTop>0))
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await send('Quiet')
+    assert.equal(await page.evaluate(()=>window.bubbles.length),5)
+    assert.deepEqual(errors,[])
+    await page.close()
+    console.log('PASS first, follow-up, scrolling and quiet sends')
+    return
+  }
   await send("A1");
   if (mode === "draft") {
     assert.equal(await page.locator(".chat-textarea").inputValue(), "A1");
@@ -149,7 +185,7 @@ async function exercise(browser, mode) {
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
   try {
-    for (const mode of ["draft", "search", "queue"]) await exercise(browser, mode);
+    for (const mode of ["draft", "search", "queue", "motion"]) await exercise(browser, mode);
   } finally {
     await browser.close();
   }
