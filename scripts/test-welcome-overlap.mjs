@@ -6,7 +6,14 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTA
 try {
   const page=await browser.newPage({viewport:{width:390,height:844}})
   page.setDefaultTimeout(7000)
+  await page.addInitScript(()=>{
+    window.DshNative={splashReady(){window.readyForSplash=true}}
+  })
   await page.goto((process.env.CHAT_PREVIEW_URL||'http://127.0.0.1:8080/')+'?boot=1')
+  await page.waitForFunction(()=>window.readyForSplash)
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('#boot').getAttribute('data-stage'),null)
+  await page.evaluate(()=>window.__startBotIntro())
   await page.locator('#boot[data-stage=opening]').waitFor()
   await page.locator('#boot').waitFor({state:'detached'})
   const face=await page.locator('.home-face').boundingBox()

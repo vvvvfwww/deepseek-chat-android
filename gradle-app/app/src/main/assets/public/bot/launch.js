@@ -72,7 +72,7 @@ export function launch(carrier,actor){
     const rotate=-3*reach+1.2*lift
     const transform=scale=>' rotate('+rotate+'deg) scale('+scale*aspect+','+scale/aspect+')'
     plate.style.clipPath='inset('+(h/2-half)*(1-open)+'px '+(w/2-half)*(1-open)+'px round '+(24+66*Math.sin(Math.PI*open))*(1-open)+'px)'
-    caption.style.opacity=1-ease((t-120)/198)
+    caption.style.opacity=ease(t/115)*(1-ease((t-120)/198))
     icon.style.transform='translate('+(x*rise)+'px,'+(y*rise+offset)+'px)'+transform(size/64)
     boot.style.opacity=1-ease((t-640)/328)
     bot.iconMix=1-ease((t-458)/876)

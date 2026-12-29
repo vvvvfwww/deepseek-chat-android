@@ -191,7 +191,19 @@
   <script>
     (function(){
       const curtain=document.getElementById('boot')
-      window.__bootDone=()=>window.dispatchEvent(new Event('chat-ready'))
+      let started=false,ready=false,released=false
+      window.__startBotIntro=()=>{
+        released=true
+        if(started||!ready)return
+        started=true
+        requestAnimationFrame(()=>window.dispatchEvent(new Event('chat-ready')))
+      }
+      window.__bootDone=()=>{
+        ready=true
+        if(released||!window.DshNative?.splashReady)return window.__startBotIntro()
+        setTimeout(window.__startBotIntro,1900)
+        window.DshNative.splashReady()
+      }
       if((navigator.webdriver&&!location.search.includes('boot=1'))||
          matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off'){
         curtain.remove()

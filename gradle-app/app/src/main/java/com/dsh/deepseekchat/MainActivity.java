@@ -55,6 +55,18 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
+    private Runnable removeSplash;
+    private boolean splashAttached, pageDrawn, launchStarted;
+
+    private void handOffSplash() {
+        if (launchStarted || !splashAttached || !pageDrawn || webView == null) return;
+        launchStarted = true;
+        if (removeSplash != null) removeSplash.run();
+        removeSplash = null;
+        webView.postOnAnimation(() -> {
+            if (webView != null) webView.evaluateJavascript("window.__startBotIntro?.()", null);
+        });
+    }
     private static final String VIRTUAL_HOST = "appassets.local";
     private static final int FILE_CHOOSER_REQ = 1001;
     // 原生选图/选文件：不依赖 WebView 的 onShowFileChooser（部分机型的 WebView
@@ -76,6 +88,21 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
+        if (Build.VERSION.SDK_INT >= 31) {
+            getSplashScreen().setOnExitAnimationListener(splash -> {
+                if (launchStarted) { splash.remove(); return; }
+                removeSplash = splash::remove;
+                splashAttached = true;
+                handOffSplash();
+            });
+        } else {
+            splashAttached = true;
+        }
+        // Warm starts can omit the system splash. Never block a stalled renderer.
+        webView.postDelayed(() -> {
+            splashAttached = pageDrawn = true;
+            handOffSplash();
+        }, 1800);
         setContentView(webView);
         setupImeAnimation();
 
@@ -235,8 +262,7 @@ public class MainActivity extends Activity {
             }
         });
         // 和启动窗口背景同色，避免首帧闪白
-        int bg = getResources().getColor(R.color.launch_bg, getTheme());
-        webView.setBackgroundColor(bg);
+        webView.setBackgroundColor(Color.TRANSPARENT);
         // 原生网络桥：页面里的 API 请求改由 Android 直接发出，绕开 WebView 的 CORS 限制
         webView.addJavascriptInterface(new DshBridge(), "DshNative");
         webView.loadUrl("https://" + VIRTUAL_HOST + "/index.html");
@@ -444,6 +470,20 @@ public class MainActivity extends Activity {
     }
 
     private class DshBridge {
+        @JavascriptInterface
+        public void splashReady() {
+            if (!trustedCaller()) return;
+            runOnUiThread(() -> {
+                if (webView == null || launchStarted) return;
+                webView.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                    @Override public void onComplete(long requestId) {
+                        pageDrawn = true;
+                        handOffSplash();
+                    }
+                });
+            });
+        }
+
         /** 应用内主题变化时由网页推过来：把状态栏/导航栏刷成页面底色，
          *  并决定图标是深色还是浅色。这样系统浅色 + 应用深色也不会出现浅色断层。 */
         @JavascriptInterface

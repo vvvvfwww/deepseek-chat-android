@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.1 (2026-12-29)
+
+- [下载签名 APK](release/DeepSeek-Chat-4.0.1.apk)（versionCode 401）。
+- 统一启动窗口和网页开屏的首帧底色及图标，避免加载期间出现空白底。
+- Android 12 及以上等待 WebView 首帧可绘制后再移除系统启动页。加入超时保护和延迟交接回归测试。
+
 ## 4.0.0 (2026-12-28)
 
 - [下载签名 APK](release/DeepSeek-Chat-4.0.0.apk)（versionCode 400）。
