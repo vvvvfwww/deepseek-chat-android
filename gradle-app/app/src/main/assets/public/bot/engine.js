@@ -2186,10 +2186,11 @@ window.GROK_GEO.solids = {
       this.setState(this.state, { resetEyes: true });
       this._bindPointer();
       this._paint(this.t0);
-      this._raf = requestAnimationFrame((t) => this._tick(t));
+      if (!this.paused) this._raf = requestAnimationFrame((t) => this._tick(t));
     }
 
     destroy() {
+      this.paused = true;
       cancelAnimationFrame(this._raf);
       this._unbindPointer();
       this.particles?.clear();
@@ -2228,7 +2229,14 @@ window.GROK_GEO.solids = {
     }
 
     setPaused(v) {
+      if (this.paused === !!v) return;
       this.paused = !!v;
+      if (this.paused) {
+        cancelAnimationFrame(this._raf);
+      } else {
+        this.last = performance.now();
+        this._raf = requestAnimationFrame((t) => this._tick(t));
+      }
     }
 
     setEmphasis(v) {
@@ -2577,13 +2585,10 @@ window.GROK_GEO.solids = {
     }
 
     _tick(now) {
-      const dt = Math.min((now - this.last) / 1000, 0.1);
+      const dt = Math.max(0, Math.min((now - this.last) / 1000, 0.1));
       this.last = now;
 
-      if (this.paused) {
-        this._raf = requestAnimationFrame((t) => this._tick(t));
-        return;
-      }
+      if (this.paused) return;
 
       if (this.mode === "onboarding" && now - this.stateAt >= ONBOARDING_MS) {
         this.moodN += 1;

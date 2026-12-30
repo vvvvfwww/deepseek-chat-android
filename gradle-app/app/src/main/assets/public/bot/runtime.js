@@ -8,7 +8,7 @@ const replyMoods=['listening','curious','happy','shy']
 const ease=t=>t*t*(3-2*t)
 let look=readLook(),actor,slot,flight,oldRect,previous,sequence=0,clock
 let hidden=false
-let stampKey='',greeting,pendingHome
+let stampKey='',greeting,pendingHome,flightPose
 const carrier=document.createElement('div')
 const sizeObserver=new ResizeObserver(capture)
 let inView=true
@@ -50,6 +50,7 @@ function stopFlight(){
   document.querySelector('.bot-farewell')?.remove()
   if(flight)cancelAnimationFrame(flight)
   flight=null
+  flightPose=null
   carrier.removeAttribute('style')
   carrier.classList.remove('in-flight')
 }
@@ -61,6 +62,7 @@ function capture(){
 }
 function move(next,travel){
   const home=next.classList.contains('home-face')
+  const interrupted=flightPose
   const source=oldRect
   oldRect=null
   stopFlight()
@@ -91,34 +93,42 @@ function move(next,travel){
   if(!source||!travel||quiet()||hidden){dock();return}
   const zone=document.querySelector('.messages-container').getBoundingClientRect()
   const bottom=document.querySelector('.chat-input-container')?.getBoundingClientRect().top||zone.bottom
-  const startX=source.left+source.width/2
-  const startY=Math.max(zone.top+18,Math.min(bottom-18,source.top+source.height/2))
+  // A quick reversal starts at the actual painted pose, not its rotated bounding box.
+  const startX=interrupted?.x??source.left+source.width/2
+  const startY=interrupted?.y??Math.max(zone.top+18,Math.min(bottom-18,source.top+source.height/2))
+  const startSize=interrupted?.size??source.width
+  const startEdge=interrupted?.edge??(home?1:0)
+  const distance=interrupted?Math.max(.12,Math.abs((home?0:1)-startEdge)):1
   const now=performance.now()
   document.body.append(carrier)
-  const duration=home?910:805
+  const duration=root.dataset.motion==='light'?120:(home?910:805)*Math.sqrt(distance)
+  const fade=Math.min(300,duration)
   if(home){
     greeting=next.closest('.welcome')?.querySelector('h1')?.animate(
       [{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],
-      {duration:300,delay:duration-300,fill:'backwards',easing:'ease-out'})
-  }else{
+      {duration:fade,delay:duration-fade,fill:'backwards',easing:'ease-out'})
+  }else if(!interrupted){
     const welcome=document.createElement('span')
     welcome.className='bot-farewell'
     welcome.textContent='今天聊点什么？'
     welcome.style.top=(source.bottom+10)+'px'
     document.body.append(welcome)
-    welcome.animate([{opacity:1},{opacity:0,transform:'translateY(-7px)'}],{duration:200,fill:'forwards'}).finished.then(()=>welcome.remove())
+    welcome.animate([{opacity:1},{opacity:0,transform:'translateY(-7px)'}],{duration:Math.min(duration,200),fill:'forwards'}).onfinish=()=>welcome.remove()
   }
   carrier.classList.add('in-flight')
   function step(time){
-    if(!next.isConnected||hidden){dock();return}
+    if(!next.isConnected||hidden||quiet()||document.hidden){dock();return}
     const rect=next.getBoundingClientRect()
-    const t=Math.min(1,Math.max(0,(time-now)/duration)),f=ease(t),bend=Math.sin(Math.PI*f)
+    const t=Math.min(1,Math.max(0,(time-now)/duration)),f=ease(t),bend=Math.sin(Math.PI*f)*distance
     if(t===1){dock();return}
     const x=startX+(rect.left+rect.width/2-startX)*f+bend*innerWidth*(home?.09:-.075)
     const y=startY+(rect.top+rect.height/2-startY)*f+30*bend
-    const scale=(source.width+(rect.width-source.width)*f)*(1+.045*bend)/152
-    carrier.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+bend*(home?14:-19)+'deg) scale('+scale+')'
-    actor.edge(home?1-f:f)
+    const size=(startSize+(rect.width-startSize)*f)*(1+.045*bend)
+    const angle=(interrupted?.angle??0)*(1-f)+bend*(home?14:-19)
+    const edge=startEdge+((home?0:1)-startEdge)*f
+    flightPose={x,y,size,angle,edge}
+    carrier.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg) scale('+(size/152)+')'
+    actor.edge(edge)
     flight=requestAnimationFrame(step)
   }
   step(now)
@@ -173,7 +183,7 @@ function sync(state){
   const departing=!home&&pendingHome?.active===state.active&&pendingHome?.rect
   if(departing)oldRect=departing
   pendingHome=null
-  const cross=changed&&oldRect&&prior&&!document.getElementById('boot')&&(prior.empty!==home||!!departing)
+  const cross=changed&&oldRect&&prior&&!hidden&&!quiet()&&!document.getElementById('boot')&&(prior.empty!==home||!!departing)
   const wasLive=prior?.id===state.id&&prior?.stream
   if(changed)move(next,cross)
   carrier.classList.toggle('in-flight',!!flight)
@@ -189,13 +199,13 @@ function sync(state){
   if(paused)return
   if(home){
     pose(cross?'playful':'curious')
-    if(cross)after(900,()=>{pose('curious');if(!quiet())actor.bot.bounceOnce();after(1500,idle)})
+    if(cross)after(root.dataset.motion==='light'?120:900,()=>{pose('curious');if(!quiet()&&root.dataset.motion==='full')actor.bot.bounceOnce();after(1500,idle)})
     else after(document.getElementById('boot')?3300:1500,idle)
   }else if(state.stream){
     if(state.hasText)pose('writing')
     else {
       pose(cross?'excited':state.web?'searching':'working')
-      after(cross?780:10,()=>{pose(state.web?'searching':'working');after(950,()=>pose('thinking'))})
+      after(cross?(root.dataset.motion==='light'?120:780):10,()=>{pose(state.web?'searching':'working');after(950,()=>pose('thinking'))})
     }
   }else if(ended&&!quiet()){
     pose('celebrate')

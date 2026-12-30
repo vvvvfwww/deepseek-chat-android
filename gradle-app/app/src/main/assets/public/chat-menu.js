@@ -12,7 +12,24 @@ export function createMenus(React,portal){
     const [editing,setEditing]=React.useState(false)
     const timer=React.useRef()
     const close=()=>{setOpen(false);setEditing(false)}
-    React.useEffect(()=>()=>clearTimeout(timer.current),[])
+    React.useEffect(()=>{
+      function cancel(e){
+        if(e?.target?.closest?.('.topbar-title'))return
+        clearTimeout(timer.current)
+        timer.current=null
+      }
+      document.addEventListener('pointerdown',cancel,true)
+      document.addEventListener('visibilitychange',cancel)
+      document.addEventListener('keydown',cancel)
+      window.addEventListener('blur',cancel)
+      return ()=>{
+        cancel()
+        document.removeEventListener('pointerdown',cancel,true)
+        document.removeEventListener('visibilitychange',cancel)
+        document.removeEventListener('keydown',cancel)
+        window.removeEventListener('blur',cancel)
+      }
+    },[])
     React.useEffect(()=>{
       if(!open)return
       const prev=window.__dshSubBack
@@ -34,7 +51,10 @@ export function createMenus(React,portal){
     function row(icon,label,selector){
       const target=document.querySelector(selector)
       if(!target)return null
-      return h('button',{className:'action-sheet-item',onClick:()=>{close();requestAnimationFrame(()=>target.click())}},h(Icon,{name:icon}),label)
+      return h('button',{className:'action-sheet-item',onClick:()=>{
+        close()
+        requestAnimationFrame(()=>{if(target.isConnected)target.click()})
+      }},h(Icon,{name:icon}),label)
     }
     return h(React.Fragment,null,
       h('button',{className:'topbar-title',onClick:click,'aria-expanded':open},
@@ -57,23 +77,50 @@ export function createMenus(React,portal){
   return {ChatTitle,Icon}
 }
 
-// A removed portal can finish sliding out without keeping the original controls active.
+// Sample the current frame before React detaches the sheet and cancels its CSS animation.
+const sheets='.action-sheet-mask,.reading-panel'
+const lastFrame=new WeakMap()
+function rememberSheet(){
+  const overlay=document.querySelector(sheets)
+  const panel=overlay?.querySelector('.action-sheet,.reading-sheet')
+  if(!panel)return
+  lastFrame.set(overlay,{time:performance.now(),offset:getComputedStyle(panel).transform,
+    opacity:getComputedStyle(overlay).opacity,scroll:panel.scrollTop})
+}
+document.addEventListener('click',rememberSheet,true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')rememberSheet()},true)
+
+// Only a single inert exit layer may survive, even on rapid close/reopen.
+let leaving
 const exiting=new MutationObserver(records=>{
+  if(leaving&&document.querySelector(sheets)){
+    leaving.remove()
+    leaving=null
+  }
   const duration=motionTime(380)
   if(!duration)return
   for(const change of records)for(const el of change.removedNodes){
-    if(!el.matches?.('.action-sheet-mask,.reading-panel')||el.isConnected||el.inert)continue
+    if(!el.matches?.(sheets)||el.isConnected||el.hasAttribute('aria-hidden'))continue
     const panel=el.querySelector('.action-sheet,.reading-sheet')
-    if(!panel||document.querySelector('.action-sheet-mask,.reading-panel'))continue
+    if(!panel||document.querySelector(sheets))continue
+    const sample=lastFrame.get(el)
+    const from=sample&&performance.now()-sample.time<80?sample:null
+    const reading=el.classList.contains('reading-panel')
+    leaving?.remove()
+    leaving=el
     el.inert=true
     el.setAttribute('aria-hidden','true')
     el.className='leaving-overlay'
-    panel.className='leaving-sheet'
+    panel.className=reading?'leaving-reading':'leaving-sheet'
     el.style.pointerEvents='none'
     document.body.append(el)
-    el.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-out'})
-    panel.animate([{transform:'translateY(0)'},{transform:'translateY(102%)'}],
-      {duration,easing:'cubic-bezier(.21,.8,.21,1)'}).finished.then(()=>el.remove(),()=>el.remove())
+    panel.scrollTop=from?.scroll||0
+    const opacity=Number(from?.opacity??1)
+    const ms=duration*Math.max(.3,opacity)
+    el.animate([{opacity},{opacity:0}],{duration:ms,easing:'ease-out'})
+    const dispose=()=>{el.remove();if(leaving===el)leaving=null}
+    panel.animate([{transform:from?.offset||'none'},{transform:'translateY(102%)'}],
+      {duration:ms,easing:'cubic-bezier(.21,.8,.21,1)'}).finished.then(dispose,dispose)
   }
 })
 exiting.observe(document.body,{childList:true})
@@ -84,8 +131,10 @@ export function useSettingsMotion(React,page){
     const returning=page==='home'
     const panel=document.querySelector('.settings-transition .settings-page')
     if(panel&&page!==last.current&&motionTime(320)){
-      panel.animate([{transform:'translateX('+(returning?-22:22)+'px)',opacity:.45},{transform:'none',opacity:1}],
+      const effect=panel.animate([{transform:'translateX('+(returning?-22:22)+'px)',opacity:.45},{transform:'none',opacity:1}],
         {duration:motionTime(320),easing:'cubic-bezier(.22,.8,.24,1)'})
+      last.current=page
+      return ()=>effect.cancel()
     }
     last.current=page
   },[page])

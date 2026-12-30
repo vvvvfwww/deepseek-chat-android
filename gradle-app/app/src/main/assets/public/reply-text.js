@@ -259,8 +259,10 @@
     window.addEventListener('preferences-restored',wake);
     reduce.addEventListener?.('change',wake);
     new MutationObserver(wake).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','data-motion']});
-    var observer = new MutationObserver(function () {
-      updateReply();
+    var observer = new MutationObserver(function (records) {
+      // Ignore SVG decorations and gestures. Batch streamed text reads into the next frame.
+      if (records.every(record=>record.target instanceof SVGElement ||
+          record.target.classList?.contains('bot-carrier'))) return;
       wake();
     });
     observer.observe(document.body, {childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class']});

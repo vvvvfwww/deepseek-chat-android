@@ -2734,7 +2734,10 @@ async function Io(n, s, t) {
 }
 function To() {
   const { conversations: n, activeId: s, streamingIds: t, folders: r, setActive: a, startFresh: i, createConversation: o, addMessage: c, updateMessage: u, appendToMessage: m, appendReasoning: f, setStreaming: p, stopStream: h, renameConversation: v, branchConversation: y, deleteMessages: L, persistError: b } = pe(), { settings: I } = ke(), [$, C] = x.useState(false), [A, z] = x.useState(false), B = x.useCallback(() => {
-    z(true), setTimeout(() => {
+    if (closeTimer.current != null) return;
+    z(true)
+    closeTimer.current=setTimeout(() => {
+      closeTimer.current=null
       ee(false), z(false);
     }, motionTime(460));
   }, []), [_, D] = x.useState(false), [q, E] = x.useState(null), [H, O] = x.useState(false), [G, J] = x.useState(/* @__PURE__ */ new Set()), V = x.useRef({ n: 0, t: 0 }), X = x.useRef(0), re = x.useCallback(() => {
@@ -2750,6 +2753,8 @@ function To() {
     const M = V.current;
     M.n = g - M.t < 1500 ? M.n + 1 : 1, M.t = g, M.n >= 5 && (M.n = 0, D((R) => !R));
   }, [Z, ee] = x.useState(false), ae = x.useRef(null);
+  const closeTimer=x.useRef(null)
+  x.useEffect(()=>()=>clearTimeout(closeTimer.current),[])
   x.useLayoutEffect(() => {
     const g = window.visualViewport, M = document.documentElement;
     let R = M.clientHeight, P = g ? Math.round(g.height) : window.innerHeight, W = 0;
@@ -2760,14 +2765,16 @@ function To() {
       be && be.style.getPropertyValue("--welcome-lift") && be.style.setProperty("--welcome-lift", "0px");
     };
     let de = -1, Ae = 0, Ve = -1, Ke = 0, Le = 0, mt = 0;
-    const Ye = 240, me = (be) => 1 - Math.pow(1 - be, 3), Me = (be) => {
+    const me = (be) => 1 - Math.pow(1 - be, 3), Me = (be) => {
       M.style.setProperty("--app-h", Math.round(be) + "px"), te(Math.round(be)), ne();
     }, Te = (be) => {
-      const Ee = Math.min(1, (be - Ke) / Ye);
+      const Ee = Math.max(0, Math.min(1, (be - Ke) / insetDuration));
       de = Ae + (Ve - Ae) * me(Ee), Me(de), Le = Ee < 1 ? requestAnimationFrame(Te) : 0;
     }, De = (be, Ee) => {
       const ze = performance.now(), pn = Ee && Ve >= 0 && ze - mt < 100;
-      if (Ee && (mt = ze), de < 0 || pn || be === Ve) {
+      if (be === Ve && Le) return;
+      insetDuration = motionTime(240);
+      if (Ee && (mt = ze), de < 0 || pn || be === Ve || !insetDuration) {
         de = be, Ve = be, Le && (cancelAnimationFrame(Le), Le = 0), Me(be);
         return;
       }
@@ -2777,6 +2784,7 @@ function To() {
       js.count++, js.last = `${be}/${Ee}/${ze} @${Math.round(performance.now())}ms`, M.classList.add("insets-native"), M.style.setProperty("--bar-top", Gr + "px"), M.style.setProperty("--bar-bottom", ys + "px"), De(Xr, true);
       return true;
     };
+    let insetDuration = 240;
     window.__insets = Ce;
     const Be = window.DshNative;
     if (Be && typeof Be.getInsets == "function") {

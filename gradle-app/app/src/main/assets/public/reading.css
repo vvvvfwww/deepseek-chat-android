@@ -43,21 +43,21 @@ html body .reading-index { flex:none; width:42px; height:44px; display:grid; pla
   position:fixed; inset:0; height:var(--app-h,100%); z-index:2147483000;
   display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.28);
 }
-.reading-sheet {
+:is(.reading-sheet,.leaving-reading) {
   width:min(100%,560px); max-height:85%; overflow:auto; overscroll-behavior:contain;
   border-radius:22px 22px 0 0; background:var(--bg-elevated); color:var(--text-primary);
   padding:0 18px calc(18px + env(safe-area-inset-bottom,0px));
   animation:dsEnter .22s var(--ds-ease-smooth);
 }
-.reading-sheet header { position:sticky; top:0; z-index:1; background:inherit; padding:14px 0 8px; }
-.reading-sheet strong { display:flex; align-items:center; justify-content:space-between; font-size:18px; }
-.reading-sheet button { color:inherit; min-height:44px; }
-.reading-sheet strong button { width:44px; font-size:24px; }
-.reading-sheet input { width:100%; padding:12px; border-radius:12px; background:rgba(var(--tint),.11); color:inherit; font-size:16px; }
-.reading-sheet .question { display:flex; width:100%; gap:12px; padding:14px 0; text-align:left; border-bottom:1px solid rgba(var(--tint),.16); }
+:is(.reading-sheet,.leaving-reading) header { position:sticky; top:0; z-index:1; background:inherit; padding:14px 0 8px; }
+:is(.reading-sheet,.leaving-reading) strong { display:flex; align-items:center; justify-content:space-between; font-size:18px; }
+:is(.reading-sheet,.leaving-reading) button { color:inherit; min-height:44px; }
+:is(.reading-sheet,.leaving-reading) strong button { width:44px; font-size:24px; }
+:is(.reading-sheet,.leaving-reading) input { width:100%; padding:12px; border-radius:12px; background:rgba(var(--tint),.11); color:inherit; font-size:16px; }
+:is(.reading-sheet,.leaving-reading) .question { display:flex; width:100%; gap:12px; padding:14px 0; text-align:left; border-bottom:1px solid rgba(var(--tint),.16); }
 .question small { color:var(--text-secondary); font-variant-numeric:tabular-nums; }
 .question span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.reading-sheet h3 { font-size:14px; margin:18px 0 8px; color:var(--text-secondary); }
+:is(.reading-sheet,.leaving-reading) h3 { font-size:14px; margin:18px 0 8px; color:var(--text-secondary); }
 .reading-options { display:flex; gap:6px; }
 .reading-options button { flex:1; border-radius:8px; font-size:14px; background:rgba(var(--tint),.08); }
 .reading-options button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--mark); background:rgba(var(--tint),.14); font-weight:600; }
