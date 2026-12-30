@@ -5,6 +5,14 @@ export function motionTime(ms){
   return mode==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches?0:mode==='light'?120:ms
 }
 
+// Native back can arrive between a title tap and the double-tap deadline.
+let pendingTitle=null
+export function cancelTitleTap(){
+  if(!pendingTitle)return false
+  pendingTitle()
+  return true
+}
+
 export function createMenus(React,portal){
   const h=React.createElement,Icon=conversationIcons(h)
   function ChatTitle({title,id,onTap,rename}){
@@ -12,24 +20,27 @@ export function createMenus(React,portal){
     const [editing,setEditing]=React.useState(false)
     const timer=React.useRef()
     const close=()=>{setOpen(false);setEditing(false)}
+    const cancel=React.useCallback(()=>{
+      clearTimeout(timer.current)
+      timer.current=null
+      if(pendingTitle===cancel)pendingTitle=null
+    },[])
     React.useEffect(()=>{
-      function cancel(e){
-        if(e?.target?.closest?.('.topbar-title'))return
-        clearTimeout(timer.current)
-        timer.current=null
+      function elsewhere(e){
+        if(!e.target.closest('.topbar-title'))cancel()
       }
-      document.addEventListener('pointerdown',cancel,true)
+      document.addEventListener('pointerdown',elsewhere,true)
       document.addEventListener('visibilitychange',cancel)
       document.addEventListener('keydown',cancel)
       window.addEventListener('blur',cancel)
       return ()=>{
         cancel()
-        document.removeEventListener('pointerdown',cancel,true)
+        document.removeEventListener('pointerdown',elsewhere,true)
         document.removeEventListener('visibilitychange',cancel)
         document.removeEventListener('keydown',cancel)
         window.removeEventListener('blur',cancel)
       }
-    },[])
+    },[id,cancel])
     React.useEffect(()=>{
       if(!open)return
       const prev=window.__dshSubBack
@@ -45,8 +56,9 @@ export function createMenus(React,portal){
     const click=()=>{
       onTap()
       if(!id)return
-      if(timer.current){clearTimeout(timer.current);timer.current=null;return}
-      timer.current=setTimeout(()=>{timer.current=null;setOpen(true)},350)
+      if(timer.current){cancel();return}
+      pendingTitle=cancel
+      timer.current=setTimeout(()=>{cancel();setOpen(true)},350)
     }
     function row(icon,label,selector){
       const target=document.querySelector(selector)
@@ -57,7 +69,7 @@ export function createMenus(React,portal){
       }},h(Icon,{name:icon}),label)
     }
     return h(React.Fragment,null,
-      h('button',{className:'topbar-title',onClick:click,'aria-expanded':open},
+      h('button',{className:'topbar-title',onClick:click,'aria-expanded':id?open:undefined,'aria-haspopup':id?'dialog':undefined},
         h('span',null,title),id&&h(Icon,{name:'ChevronDown',size:15})),
       open&&portal(h('div',{className:'action-sheet-mask',onClick:close},
         h('div',{className:'action-sheet',role:'dialog','aria-label':'会话菜单',onClick:e=>e.stopPropagation()},

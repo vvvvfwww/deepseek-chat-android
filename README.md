@@ -3,7 +3,7 @@
 一个基于 OpenAI 兼容 API 的 Android 聊天客户端。配置自己的服务地址、API Key 和模型，即可在手机上进行流式对话。项目独立维护，不是 DeepSeek 官方 Android 应用，也不代表官方背书。
 
 <p>
-  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-4.0.7.apk"><strong>下载 4.0.7 APK</strong></a>
+  <a href="https://github.com/vvvvfwww/deepseek-chat-android/raw/refs/heads/main/release/DeepSeek-Chat-4.0.8.apk"><strong>下载 4.0.8 APK</strong></a>
   ·
   <a href="https://github.com/vvvvfwww/deepseek-chat-android/releases">查看 Releases</a>
 </p>
@@ -21,7 +21,7 @@
 
 ## 快速开始
 
-1. 下载仓库内已签名的 [`release/DeepSeek-Chat-4.0.7.apk`](release/DeepSeek-Chat-4.0.7.apk)。当前版本为 **4.0.7**（`versionCode 407`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
+1. 下载仓库内已签名的 [`release/DeepSeek-Chat-4.0.8.apk`](release/DeepSeek-Chat-4.0.8.apk)。当前版本为 **4.0.8**（`versionCode 408`），包名 `com.dsh.deepseekchat`，最低支持 Android 7.0（API 24），使用原发布签名，支持覆盖安装 `2.7.4` 及其后续发布版本。
 2. 首次打开后，在应用设置中填写你自己的 OpenAI 兼容服务地址、API Key 和模型名称。
 3. 发起对话。请求会发送到你配置的模型服务；请先确认该服务可信，并遵守其服务条款。
 
@@ -31,7 +31,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 发布版本 | `4.0.7`（`versionCode 407`） |
+| 发布版本 | `4.0.8`（`versionCode 408`） |
 | Android 包名 | `com.dsh.deepseekchat` |
 | 最低 Android 版本 | Android 7.0（API 24） |
 | 当前分支 | `main` |
@@ -43,7 +43,13 @@
 a741942382aebdde34da119fc2504619e541619aff2b529eb5d60789ffd2fb11
 ```
 
-## 4.0.7 更新
+## 4.0.8 更新
+
+- 简化侧栏遮罩，减少滑动期间的重复绘制。设置进入途中可直接从当前位置返回。标题菜单弹出前按系统返回键可取消操作。
+- 扩大附件、发送、思考、搜索和消息操作的触控范围，保持图标大小。调整输入提示文字的明暗对比。
+- [真机帧耗时与回归记录](docs/4.0.8.md)
+
+### 4.0.7 过渡优化
 
 - 侧栏、正文与遮罩同步移动。修复快速开关菜单和连续返回时的动画中断，调整深色输入框和按压反馈。
 - Bot 飞行中返回时沿当前位置转向。移出可视区域或进入后台时，暂停角色的逐帧刷新。
@@ -139,9 +145,9 @@ bash scripts/build-apk.sh --legacy
 
 | 目录 / 文件 | 说明 |
 | --- | --- |
-| `gradle-app/` | **4.0.7 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 407`，`allowBackup=false`） |
+| `gradle-app/` | **4.0.8 标准 Gradle Android 工程**（`com.dsh.deepseekchat`，`versionCode 408`，`allowBackup=false`） |
 | `gradle-app/app/src/main/assets/public/bot/` | 角色引擎、会话动效和外观设置 |
-| `release/DeepSeek-Chat-4.0.7.apk` | 4.0.7 已签名发布包 |
+| `release/DeepSeek-Chat-4.0.8.apk` | 4.0.8 已签名发布包 |
 | `reference/react-source/` | React 18 + TypeScript + Vite 参考工程；包含协议层修复和可独立构建的前端源码 |
 | `reference/android-java/` | Java WebView 壳参考源码 |
 | `android/assets/public/` | 2.7.4 实际发布版前端资源快照，作为后续发布前端的历史基线 |
@@ -181,11 +187,11 @@ npm run dev
 
 ## 修复与测试
 
-4.0.7 通过 9 组发布回归测试，覆盖连续发送、快速中断、侧栏与菜单、重复返回、角色动效、深浅色及窄屏布局等。已核对原签名、APK 对齐及 57 个前端资源，在 22041211AC 上覆盖安装并检查设置往返、键盘升降和草稿保留。在线对话使用本地模拟回复进行测试。
+4.0.8 通过 10 组发布回归测试。新增明暗主题、130% 正文字号、触控命中和快速返回检查。已核对原签名、APK 对齐及 57 个前端资源，在 22041211AC 上覆盖安装并检查侧栏、设置往返、附件菜单和草稿保留。对话测试使用本地模拟回复。
 
 在参考工程安装依赖后，从仓库根目录运行 `node scripts/test-release.cjs`。默认使用 Playwright Chromium，已安装 Edge 时可设置 `BROWSER_CHANNEL=msedge` 并将 `CHROMIUM_EXECUTABLE` 指向 msedge.exe。测试直接加载发布资源，模拟消息与流式状态，不调用模型服务。
 
-4.0.7 APK 文件 SHA-256：`e510ca1feed91359acc13f74f117b5595658e1f4c112268576557e86451e1cb6`。
+4.0.8 APK 文件 SHA-256：`b40a93f807c1981f104a893f88a5ec2b395e318cd894cc39b9ad08f25f79abf8`。
 
 这些结果不代表所有设备和全部功能均经过完整自动化测试。更多版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 

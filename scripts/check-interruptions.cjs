@@ -34,6 +34,13 @@ async function check(browser){
   assert.equal(await page.locator('.bot-farewell').count(),0)
   await page.evaluate(()=>window.testConversation())
   await page.locator('.reply-face .bot-carrier').waitFor()
+  // Back during single/double tap arbitration must consume the pending menu.
+  assert.equal(await page.evaluate(()=>{
+    document.querySelector('.topbar-title').click()
+    return window.__androidBack()
+  }),'1')
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.action-sheet-mask').count(),0)
   await page.locator('.topbar-title').click()
   await page.locator('[title="历史对话"]').click()
   await page.waitForTimeout(470)
@@ -51,7 +58,14 @@ async function check(browser){
   await page.locator('[title="历史对话"]').click()
   await page.locator('.sider-footer button').first().click()
   await page.locator('.settings-transition').waitFor()
-  await page.evaluate(()=>{window.__androidBack();window.__androidBack()})
+  const drift=await page.evaluate(async()=>{
+    const el=document.querySelector('.settings-transition')
+    const before=el.getBoundingClientRect().left
+    window.__androidBack();window.__androidBack()
+    await new Promise(requestAnimationFrame)
+    return before-el.getBoundingClientRect().left
+  })
+  assert.ok(drift<6,'settings snapped back to the start of its exit')
   await page.locator('.settings-transition').waitFor({state:'detached'})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.evaluate(()=>window.__dsStore.getState().startFresh())

@@ -1,4 +1,4 @@
-import {createMenus,motionTime,useSettingsMotion} from "../chat-menu.js";
+import {createMenus,motionTime,useSettingsMotion,cancelTitleTap} from "../chat-menu.js";
 import { createHistory } from "../conversations.js";
 import { useCharacter } from "../bot/runtime.js";
 import {useSendMotion} from "../send-motion.js";
@@ -2735,11 +2735,26 @@ async function Io(n, s, t) {
 function To() {
   const { conversations: n, activeId: s, streamingIds: t, folders: r, setActive: a, startFresh: i, createConversation: o, addMessage: c, updateMessage: u, appendToMessage: m, appendReasoning: f, setStreaming: p, stopStream: h, renameConversation: v, branchConversation: y, deleteMessages: L, persistError: b } = pe(), { settings: I } = ke(), [$, C] = x.useState(false), [A, z] = x.useState(false), B = x.useCallback(() => {
     if (closeTimer.current != null) return;
+    const panel=document.querySelector('.settings-transition')
+    const entering=panel?.getAnimations().find(effect=>effect.animationName==='screen-in')
+    let duration=motionTime(460)
+    if(entering&&duration){
+      // Hold this frame until React commits the reverse transition.
+      const {transform,opacity}=getComputedStyle(panel)
+      const visible=1-panel.getBoundingClientRect().left/Math.max(panel.offsetWidth,1)
+      duration=Math.round(duration*Math.sqrt(Math.max(.06,Math.min(1,visible))))
+      panel.style.setProperty('--exit-from',transform)
+      panel.style.setProperty('--exit-alpha',opacity)
+      panel.style.setProperty('--exit-duration',duration+'ms')
+      panel.style.transform=transform
+      panel.style.opacity=opacity
+      entering.cancel()
+    }
     z(true)
     closeTimer.current=setTimeout(() => {
       closeTimer.current=null
       ee(false), z(false);
-    }, motionTime(460));
+    }, duration);
   }, []), [_, D] = x.useState(false), [q, E] = x.useState(null), [H, O] = x.useState(false), [G, J] = x.useState(/* @__PURE__ */ new Set()), V = x.useRef({ n: 0, t: 0 }), X = x.useRef(0), re = x.useCallback(() => {
     const g = T.current;
     se.current = true, U.current = performance.now(), g && g.scrollTo({ top: g.scrollHeight, behavior: "smooth" });
@@ -2814,6 +2829,7 @@ function To() {
       cancelAnimationFrame(W), Le && cancelAnimationFrame(Le), g && (g.removeEventListener("resize", ft), g.removeEventListener("scroll", ft)), window.removeEventListener("resize", ft), delete window.__insets;
     };
   }, []), x.useEffect(() => (window.__androidBack = () => {
+    if(cancelTitleTap())return "1"
     const mask=document.querySelector('.action-sheet-mask')
     if(mask){mask.click();return "1"}
     const g = window.__dshSubBack;
