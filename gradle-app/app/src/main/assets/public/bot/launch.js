@@ -11,7 +11,7 @@ export function launch(carrier,actor){
   if(!boot)return
   if(quiet()||document.hidden){boot.remove();return}
   if(!actor){
-    boot.animate([{opacity:1},{opacity:0}],{duration:240}).onfinish=()=>boot.remove()
+    boot.animate([{opacity:1},{opacity:0}],{duration:160}).onfinish=()=>boot.remove()
     return
   }
   const home=carrier.parentElement
@@ -22,7 +22,7 @@ export function launch(carrier,actor){
   const {bot}=actor
   const effects=[]
   const short=document.documentElement.dataset.motion==='light'
-  const speed=short?3:1
+  const speed=short?4:1.5
   bot.setState('idle',{resetEyes:true})
   bot.blinkQueue.length=0
   bot.blinkUntil=start+2520
@@ -49,9 +49,9 @@ export function launch(carrier,actor){
     if(node)effects.push(node.animate([{opacity:0,translate:'0 '+y+'px'},{opacity:1,translate:'0 0'}],
       {delay:delay/speed,duration:duration/speed,easing:'ease-in-out',fill:'backwards'}))
   }
-  reveal(title,5,640,470)
-  reveal(document.querySelector('.main .topbar'),-5,180,660)
-  reveal(document.querySelector('.chat-input-container'),9,180,660)
+  reveal(title,5,565,470)
+  reveal(document.querySelector('.main .topbar'),-5,60,660)
+  reveal(document.querySelector('.chat-input-container'),9,60,660)
   boot.dataset.stage='opening'
   function step(now){
     const t=Math.max(0,(now-start)*speed)
@@ -60,7 +60,10 @@ export function launch(carrier,actor){
     }
     const target=home.getBoundingClientRect()
     const w=innerWidth,h=innerHeight
-    const grow=ease(t/940),rise=ease(t/1000)
+    // Start with a gentle nonzero velocity, keeping the landing at rest.
+    const lead=p=>1-Math.pow(1-Math.min(p,1),2)
+    const grow=.42*lead(t/940)+.58*ease(t/940)
+    const rise=.42*lead(t/1000)+.58*ease(t/1000)
     const lift=ease(t/790)*(1-ease((t-790)/370))
     const offset=-1.8*lift
     const x=target.left+target.width/2-w/2,y=target.top+target.height/2-h/2

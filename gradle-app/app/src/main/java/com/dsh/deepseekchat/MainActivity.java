@@ -55,17 +55,13 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
-    private Runnable removeSplash;
     private boolean splashAttached, pageDrawn, launchStarted;
 
     private void handOffSplash() {
         if (launchStarted || !splashAttached || !pageDrawn || webView == null) return;
         launchStarted = true;
-        if (removeSplash != null) removeSplash.run();
-        removeSplash = null;
-        webView.postOnAnimation(() -> {
-            if (webView != null) webView.evaluateJavascript("window.__startBotIntro?.()", null);
-        });
+        webView.setForeground(null);
+        webView.evaluateJavascript("window.__startBotIntro?.()", null);
     }
     private static final String VIRTUAL_HOST = "appassets.local";
     private static final int FILE_CHOOSER_REQ = 1001;
@@ -88,10 +84,11 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
+        // Show the mark on the first app draw, including launchers that omit the system icon.
+        webView.setForeground(getDrawable(R.drawable.launch_window));
         if (Build.VERSION.SDK_INT >= 31) {
             getSplashScreen().setOnExitAnimationListener(splash -> {
-                if (launchStarted) { splash.remove(); return; }
-                removeSplash = splash::remove;
+                splash.remove();
                 splashAttached = true;
                 handOffSplash();
             });
@@ -102,7 +99,7 @@ public class MainActivity extends Activity {
         webView.postDelayed(() -> {
             splashAttached = pageDrawn = true;
             handOffSplash();
-        }, 1800);
+        }, 1100);
         setContentView(webView);
         setupImeAnimation();
 

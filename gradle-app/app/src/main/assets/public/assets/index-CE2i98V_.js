@@ -2957,11 +2957,11 @@ function To() {
   }, [I.theme, I.scheme, I.styleId, I.glass, I.textScale, I.density]), x.useEffect(() => {
     let g = false;
     const M = () => {
-      g || requestAnimationFrame(() => requestAnimationFrame(() => {
+      g || requestAnimationFrame(() => {
         if (g) return;
         const W = window.__bootDone;
         typeof W == "function" && W();
-      }));
+      });
     }, R = () => ke.persist.hasHydrated() && pe.persist.hasHydrated();
     if (R()) return M(), () => {
       g = true;
